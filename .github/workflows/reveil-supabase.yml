@@ -1,0 +1,22 @@
+# Empêche la mise en pause automatique du projet Supabase gratuit
+# (Supabase met en pause les projets gratuits restés une semaine sans activité).
+# Tous les 3 jours, GitHub envoie une petite requête à la base. Aucune donnée n'est lue.
+# Les valeurs sont lues dans config.js : rien à modifier ici.
+name: Réveil Supabase
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping
+        run: |
+          URL=$(grep -o 'SUPABASE_URL: *"[^"]*"' config.js | sed 's/.*"\(.*\)"/\1/')
+          KEY=$(grep -o 'SUPABASE_ANON_KEY: *"[^"]*"' config.js | sed 's/.*"\(.*\)"/\1/')
+          curl -sf -X POST "$URL/rest/v1/rpc/ping" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}'
+          echo " -> base réveillée"
