@@ -71,8 +71,12 @@ aside h2:first-child{margin-top:0}
 .idx input.inl{flex:1;min-height:30px;padding:3px 8px;font-size:14px;margin:3px 0;border-color:var(--acc)}
 #undo{position:fixed;left:18px;bottom:18px;z-index:21;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:min(520px,92vw)}
 #undo button{min-height:34px;padding:4px 12px;background:var(--bg);color:var(--ink);border:0;font-weight:600}
-.idx li.csel{background:var(--accbg)}.idx li.csel>button{color:var(--acc)}
-#csel-bar{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;background:var(--accbg);border-radius:6px;padding:6px 8px;margin-bottom:6px}#csel-t{flex:1 1 100%;font-weight:600;color:var(--acc)}
+.idx li.csel>button{color:var(--acc)}
+#csel-bar{position:sticky;top:76px;z-index:4;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;background:var(--accbg);border:1px solid var(--acc);border-radius:8px;padding:8px;margin-bottom:8px}#csel-t{flex:1 1 100%;font-weight:600;color:var(--acc)}
+#csel-bar .small{min-height:32px;padding:3px 10px}
+#csel-mode[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.idx .cbx{flex:none;width:18px;height:18px;min-height:0;margin:0 6px 0 2px;padding:0;accent-color:var(--acc);cursor:pointer}
+.idx li.csel{background:var(--accbg)}
 #ctx{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:5px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #ctx .h{font-size:12.5px;color:var(--ink);padding:6px 10px 7px;border-bottom:1px solid var(--rule);margin-bottom:4px;max-width:300px}
 #ctx button{display:block;width:100%;text-align:left;border:0;min-height:36px;padding:6px 10px;font-size:14px;background:none;border-radius:5px}
@@ -204,9 +208,9 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
    <option value="q">Auteur / « Qui ? »</option><option value="r">Référence</option><option value="k">Mots-clés</option>
   </select>
   <h2 class="h2row"><span>Classement</span><span><button class="mini" id="exp-all" type="button">Tout déplier</button><button class="mini" id="col-all" type="button">Tout replier</button></span></h2>
-  <div style="margin:-2px 0 8px" id="add-rub-wrap" hidden><button class="mini" id="add-rub" type="button">+ Nouvelle rubrique</button><button class="mini" id="man-open" type="button" hidden>Gérer</button>
-   <p class="tiphelp">Double-clic ou F2 : renommer · ＋ : ajouter dedans · glisser : déplacer · clic droit ou ⋯ : plus</p></div>
-  <div id="csel-bar" hidden><span id="csel-t"></span><button class="mini" id="csel-move" type="button">Ranger dans…</button><button class="mini" id="csel-clear" type="button">Désélectionner</button></div>
+  <div style="margin:-2px 0 8px" id="add-rub-wrap" hidden><button class="mini" id="add-rub" type="button">+ Nouvelle rubrique</button> <button class="mini" id="csel-mode" type="button" hidden aria-pressed="false">Sélectionner</button><button class="mini" id="man-open" type="button" hidden>Gérer</button>
+   <p class="tiphelp">Double-clic ou F2 : renommer · ＋ : ajouter dedans · glisser : déplacer · Maj / <span class="modk">Ctrl</span>+clic ou « Sélectionner » : plusieurs · clic droit ou ⋯ : plus</p></div>
+  <div id="csel-bar" hidden><span id="csel-t"></span><button class="small pri" id="csel-move" type="button">Ranger dans…</button><button class="small danger" id="csel-del" type="button" hidden>Supprimer</button><button class="small" id="csel-clear" type="button">Désélectionner</button><span class="tiphelp" style="flex:1 1 100%;margin:2px 0 0">Maj+clic : plage · <span class="modk">Ctrl</span>+clic : ajouter · vous pouvez aussi faire glisser la sélection</span></div>
   <ul class="idx" id="tree"></ul>
  </aside>
  <main>
@@ -349,6 +353,8 @@ const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const STOP=new Set('de du la le les des à a et en d l au aux un une sur par pour dans ou'.split(' '));
 let tm;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('toast').classList.remove('on'),2200)};
 document.title=CFG.TITRE||document.title;
+const IS_MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent);
+for(const e of document.querySelectorAll('.modk'))e.textContent=IS_MAC?'Cmd':'Ctrl';
 for(const e of document.querySelectorAll('.titre'))e.textContent=CFG.TITRE||'Fichier de citations';
 
 /* ===== Mise en forme : seules les balises gras / italique / souligné sont gardées ===== */
@@ -542,7 +548,8 @@ function offerUndo(msg,fn){
  clearTimeout(undoT);undoFn=fn;$('undo-t').textContent=msg;$('undo').hidden=false;
  undoT=setTimeout(()=>{$('undo').hidden=true;undoFn=null},8000);
 }
-let TREE=[],NODES=new Map();const CSEL=new Map();   // catégories sélectionnées (Ctrl+clic)
+let TREE=[],NODES=new Map();const CSEL=new Map();   // catégories sélectionnées
+let CMODE=false,CLAST=null;                          // mode « Sélectionner » (cases à cocher), dernière cliquée
 function buildGroups(){
  NODES=new Map();const roots=new Map();
  const get=(P,o)=>{let n=NODES.get(pk(P));
@@ -569,7 +576,8 @@ function treeHTML(nodes,ed){
   if(EDIT&&EDIT.mode==='ren'&&EDIT.key===key)
    return `<li class="row l${L}">${tog}<input class="inl" id="inl" value="${esc(n.name)}" aria-label="Nouveau nom"></li>`+(open?treeHTML(named,ed):'');
   const acts=ed&&n.name?`<span class="ra">${L<MAXD()-1?`<button class="ra-b" data-addin="${J}" title="Ajouter une ${LVL[L+1]} dans « ${esc(n.name)} »" aria-label="Ajouter dedans">+</button>`:''}<button class="ra-b" data-more="${J}" title="Plus d’actions" aria-label="Plus d’actions">⋯</button></span>`:'';
-  return `<li class="row l${L}${CSEL.has(key)?' csel':''}"${ed&&n.name?` data-drag="${J}"`:''}>${tog}<button class="${L?'sb':'rb'}" data-p="${J}" aria-pressed="${on}"><span>${esc(n.name||'Sans rubrique')}</span><span class="n">${n.n}</span></button>${acts}</li>`+
+  const cbx=CMODE&&ed&&n.name?`<input type="checkbox" class="cbx" data-cbx="${J}" ${CSEL.has(key)?'checked':''} aria-label="Sélectionner ${esc(n.name)}">`:'';
+  return `<li class="row l${L}${CSEL.has(key)?' csel':''}"${ed&&n.name?` data-drag="${J}"`:''}>${tog}${cbx}<button class="${L?'sb':'rb'}" data-p="${J}" aria-pressed="${on}"><span>${esc(n.name||'Sans rubrique')}</span><span class="n">${n.n}</span></button>${acts}</li>`+
    (open||adding?treeHTML(named,ed)+(adding?`<li class="row l${L+1}"><span class="tog none"></span><input class="inl" id="inl" placeholder="Nom de la ${LVL[L+1]}" aria-label="Nom de la nouvelle ${LVL[L+1]}"></li>`:''):'');
  }).join('');
 }
@@ -579,7 +587,9 @@ function sidebar(){
  for(const [k,P] of CSEL)if(!NODES.has(k))CSEL.delete(k);
  $('tree').innerHTML=treeHTML(TREE,ed)+(EDIT&&EDIT.mode==='new'&&EDIT.key==='__root__'?`<li class="row l0"><span class="tog none"></span><input class="inl" id="inl" placeholder="Nom de la rubrique" aria-label="Nom de la nouvelle rubrique"></li>`:'');
  const inl=$('inl');if(inl){inl.focus();if(EDIT.mode==='ren')inl.select();else if(EDIT.key==='__root__')inl.scrollIntoView({block:'nearest'})}
- $('csel-bar').hidden=!CSEL.size;$('csel-t').textContent=`${CSEL.size} catégorie${CSEL.size>1?'s':''} sélectionnée${CSEL.size>1?'s':''} (Ctrl+clic pour en ajouter)`;
+ $('csel-bar').hidden=!CSEL.size;$('csel-t').textContent=`${CSEL.size} catégorie${CSEL.size>1?'s':''} sélectionnée${CSEL.size>1?'s':''}`;
+ $('csel-del').hidden=!CSEL.size||[...CSEL.values()].some(P=>(nodeAt(P)?.n||0)>0);
+ $('csel-mode').hidden=!ed;$('csel-mode').setAttribute('aria-pressed',String(CMODE));$('csel-mode').textContent=CMODE?'Terminer':'Sélectionner';
  const c={};for(const d of DATA){if(d.bib)continue;const a=d.qui||'(sans auteur)';c[a]=(c[a]||0)+1}
  const A=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr'));
  const k={};for(const d of DATA)for(const w of d.kw)k[w]=(k[w]||0)+1;
@@ -945,7 +955,7 @@ let drag=null,noClick=false;
 const dragRows=()=>[...$('tree').querySelectorAll('li.row[data-drag]')];
 const clearDrop=()=>{for(const li of dragRows())li.classList.remove('drop-before','drop-after','drop-in')};
 $('tree').addEventListener('pointerdown',e=>{
- if(ROLE!=='editeur'||e.pointerType!=='mouse'||e.button!==0||e.target.closest('.tog,.ra,input'))return;
+ if(ROLE!=='editeur'||e.pointerType!=='mouse'||e.button!==0||e.target.closest('.tog,.ra,input,.cbx'))return;
  const li=e.target.closest('li.row[data-drag]');if(!li)return;
  drag={li,P:JSON.parse(li.dataset.drag),y:e.clientY,active:false,to:null};
 });
@@ -1039,7 +1049,33 @@ function openMoveMany(){
  $('dlg-act').showModal();$('a-p0').focus();
 }
 $('csel-move').addEventListener('click',openMoveMany);
-$('csel-clear').addEventListener('click',()=>{CSEL.clear();sidebar()});
+$('csel-clear').addEventListener('click',selClear);
+
+/* sélection de plusieurs catégories */
+function selToggle(P,range){
+ const key=pk(P);
+ if(range&&CLAST&&NODES.has(CLAST)){
+  const keys=[...$('tree').querySelectorAll('li.row[data-drag]')].map(li=>pk(JSON.parse(li.dataset.drag)));
+  let a=keys.indexOf(CLAST),b=keys.indexOf(key);if(a>b)[a,b]=[b,a];
+  if(a>=0&&b>=0)for(const k of keys.slice(a,b+1))CSEL.set(k,NODES.get(k).path);
+ }else{if(CSEL.has(key))CSEL.delete(key);else CSEL.set(key,P)}
+ CLAST=key;sidebar();
+}
+function selClear(){CSEL.clear();CLAST=null;sidebar()}
+$('csel-mode').addEventListener('click',()=>{CMODE=!CMODE;if(!CMODE)CSEL.clear();sidebar()});
+$('tree').addEventListener('change',e=>{const c=e.target.closest('input[data-cbx]');if(!c)return;e.stopPropagation();selToggle(JSON.parse(c.dataset.cbx),false)});
+$('csel-del').addEventListener('click',async()=>{
+ const list=topSel();if(!list.length)return;
+ const rows=CATS.filter(c=>list.some(P=>under(P,catPath(c))));
+ if(rows.length){const {error}=await sb.from('categories').delete().in('id',rows.map(c=>c.id));if(error){toast('Suppression impossible : '+error.message);return}}
+ CATS=CATS.filter(c=>!rows.includes(c));if(list.some(P=>under(P,st.path)))st.path=[];CSEL.clear();sidebar();run(true);
+ offerUndo(`${list.length} catégorie${list.length>1?'s':''} supprimée${list.length>1?'s':''}`,async()=>{
+  const back=rows.map(({id,cree_le,...r})=>r);
+  if(back.length){const {data,error}=await sb.from('categories').insert(back).select();if(error)throw error;
+   for(const c of data)CATS.push({...c,sous_rubrique:c.sous_rubrique||'',section:c.section||'',sous_section:c.sous_section||''})}
+  sidebar();run(true);toast('Annulé')});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CSEL.size&&!document.querySelector('dialog[open]')&&$('ctx').hidden&&!EDIT){selClear()}});
 
 /* saisie sur place : renommer / ajouter */
 function startRename(P){if(ROLE!=='editeur'||!P[0])return;closeCtx();EDIT={mode:'ren',key:pk(P),P};sidebar()}
@@ -1372,11 +1408,10 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.closest('dialog'))return;
  if(b.dataset.tog!==undefined){const k=pk(JSON.parse(b.dataset.tog));st.open[k]=!st.open[k];sidebar();save()}
  else if(b.dataset.add!==undefined){openCat(JSON.parse(b.dataset.add))}
+ else if(b.dataset.p!==undefined&&ROLE==='editeur'&&b.closest('#tree li.row[data-drag]')&&(CMODE||e.shiftKey||(IS_MAC?e.metaKey:(e.ctrlKey||e.metaKey)))){selToggle(JSON.parse(b.dataset.p),e.shiftKey)}
  else if(b.dataset.p!==undefined&&e.detail>=2&&ROLE==='editeur'&&b.closest('#tree li.row[data-drag]')){startRename(JSON.parse(b.dataset.p))}
- else if(b.dataset.p!==undefined&&!b.closest('#man-list')&&(e.ctrlKey||e.metaKey)&&ROLE==='editeur'&&b.closest('li.row[data-drag]')){
-  const P=JSON.parse(b.dataset.p),k=pk(P);if(CSEL.has(k))CSEL.delete(k);else CSEL.set(k,P);sidebar()}
  else if(b.dataset.p!==undefined&&!b.closest('#man-list')){
-  const P=JSON.parse(b.dataset.p);if(CSEL.size)CSEL.clear();
+  const P=JSON.parse(b.dataset.p);if(CSEL.size){CSEL.clear();CLAST=null}
   if(eqP(st.path,P))st.path=P.slice(0,-1);else{st.path=P;for(let k=1;k<=P.length;k++)st.open[pk(P.slice(0,k))]=true}
   sidebar();run();window.scrollTo(0,0)}
  else if(b.dataset.pren){openAct('ren',st.path)}
