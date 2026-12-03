@@ -60,6 +60,17 @@ aside h2:first-child{margin-top:0}
 .idx .tog:hover{color:var(--acc)}.idx .tog:focus-visible{outline:2px solid var(--acc)}
 .idx .tog.none{cursor:default}
 .idx li.dragging{opacity:.45}
+.tiphelp{font-size:11.5px;color:var(--mute);margin:6px 2px 0;line-height:1.35}
+.idx li.row{align-items:center}
+.idx .ra{flex:none;display:flex;gap:1px;opacity:0;transition:opacity .12s}
+.idx li.row:hover .ra,.idx li.row:focus-within .ra{opacity:1}
+@media(hover:none){.idx .ra{opacity:1}}
+.idx .ra-b{all:unset;box-sizing:border-box;width:26px;height:26px;display:grid;place-items:center;border-radius:5px;color:var(--mute);cursor:pointer;font-size:16px;line-height:1}
+.idx .ra-b:hover,.idx .ra-b:focus-visible{background:var(--accbg);color:var(--acc)}
+.idx .ra-b:focus-visible{outline:2px solid var(--acc)}
+.idx input.inl{flex:1;min-height:30px;padding:3px 8px;font-size:14px;margin:3px 0;border-color:var(--acc)}
+#undo{position:fixed;left:18px;bottom:18px;z-index:21;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:min(520px,92vw)}
+#undo button{min-height:34px;padding:4px 12px;background:var(--bg);color:var(--ink);border:0;font-weight:600}
 .idx li.csel{background:var(--accbg)}.idx li.csel>button{color:var(--acc)}
 #csel-bar{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;background:var(--accbg);border-radius:6px;padding:6px 8px;margin-bottom:6px}#csel-t{flex:1 1 100%;font-weight:600;color:var(--acc)}
 #ctx{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:5px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
@@ -176,7 +187,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   <button id="menu-btn" aria-haspopup="true" aria-expanded="false">Menu</button>
   <div class="menu-list" id="menu-list" hidden>
    <div class="who-am-i" id="whoami"></div>
-   <button id="m-man" hidden>Gérer le classement</button>
+   <button id="m-man" hidden style="display:none">Gérer le classement</button>
    <button id="m-export">Exporter en Excel</button>
    <button id="m-reload">Recharger les fiches</button>
    <button id="m-pass">Changer mon mot de passe</button>
@@ -193,7 +204,8 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
    <option value="q">Auteur / « Qui ? »</option><option value="r">Référence</option><option value="k">Mots-clés</option>
   </select>
   <h2 class="h2row"><span>Classement</span><span><button class="mini" id="exp-all" type="button">Tout déplier</button><button class="mini" id="col-all" type="button">Tout replier</button></span></h2>
-  <div style="margin:-2px 0 8px;display:flex;gap:6px;flex-wrap:wrap" id="add-rub-wrap" hidden><button class="mini" id="add-rub" type="button">+ Nouvelle rubrique</button><button class="mini" id="man-open" type="button">⚙ Gérer le classement</button></div>
+  <div style="margin:-2px 0 8px" id="add-rub-wrap" hidden><button class="mini" id="add-rub" type="button">+ Nouvelle rubrique</button><button class="mini" id="man-open" type="button" hidden>Gérer</button>
+   <p class="tiphelp">Double-clic ou F2 : renommer · ＋ : ajouter dedans · glisser : déplacer · clic droit ou ⋯ : plus</p></div>
   <div id="csel-bar" hidden><span id="csel-t"></span><button class="mini" id="csel-move" type="button">Ranger dans…</button><button class="mini" id="csel-clear" type="button">Désélectionner</button></div>
   <ul class="idx" id="tree"></ul>
  </aside>
@@ -324,6 +336,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 
 <div id="ctx" role="menu" hidden></div>
 <div id="toast" role="status"></div>
+<div id="undo" role="status" hidden><span id="undo-t"></span><button type="button" id="undo-b">Annuler</button></div>
 
 <script src="config.js"></script>
 <script src="lib/supabase.js"></script>
@@ -488,7 +501,7 @@ async function start(session){
  $('add').hidden=ROLE!=='editeur';
  $('login').hidden=true;$('app').hidden=false;
  $('q').value=st.q;$('field').value=st.field;$('sort').value=st.sort;
- $('add-rub-wrap').hidden=ROLE!=='editeur';$('m-man').hidden=ROLE!=='editeur';$('sel-btn').hidden=ROLE!=='editeur';
+ $('add-rub-wrap').hidden=ROLE!=='editeur';$('sel-btn').hidden=ROLE!=='editeur';
  try{DATA=await fetchAll();detectCols();await fetchCats()}catch(e){$('list').innerHTML='<div class="empty">Impossible de charger les fiches : '+esc(e.message)+'</div>';return}
  sidebar();run();
 }
@@ -521,6 +534,14 @@ const catPath=c=>{const P=[c.rubrique];for(let i=1;i<COLS.length;i++){const v=c[
 const under=(P,Q)=>Q.length>=P.length&&P.every((v,i)=>Q[i]===v);   // Q est dans P (ou égal)
 const eqP=(P,Q)=>P.length===Q.length&&under(P,Q);
 const catAt=P=>CATS.find(c=>eqP(catPath(c),P));
+// mises à jour locales (pas de rechargement complet)
+function setPath(d,N){for(let i=0;i<COLS.length;i++)d[COLS[i]]=N[i]||'';prep(d)}
+function setCatPath(c,N){c.rubrique=N[0];for(let i=1;i<COLS.length;i++)c[COLS[i]]=N[i]||''}
+let undoT=null,undoFn=null;
+function offerUndo(msg,fn){
+ clearTimeout(undoT);undoFn=fn;$('undo-t').textContent=msg;$('undo').hidden=false;
+ undoT=setTimeout(()=>{$('undo').hidden=true;undoFn=null},8000);
+}
 let TREE=[],NODES=new Map();const CSEL=new Map();   // catégories sélectionnées (Ctrl+clic)
 function buildGroups(){
  NODES=new Map();const roots=new Map();
@@ -536,22 +557,28 @@ function buildGroups(){
 }
 const nodeAt=P=>NODES.get(pk(P));
 const kidsOf=P=>P.length?(nodeAt(P)?.kids||[]):TREE;
+let EDIT=null;   // {mode:'ren'|'new', key, P} : saisie sur place dans le panneau
 function treeHTML(nodes,ed){
  return nodes.map(n=>{
   const P=n.path,L=P.length-1,key=pk(P),open=!!st.open[key],J=esc(JSON.stringify(P));
   const named=n.kids.filter(k=>k.name);
-  const canOpen=named.length||(ed&&n.name&&L<MAXD()-1);
-  const tog=canOpen?`<button class="tog" data-tog="${J}" aria-expanded="${open}" title="${open?'Replier':'Déplier'}">${open?'▾':'▸'}</button>`:'<span class="tog none"></span>';
+  const adding=EDIT&&EDIT.mode==='new'&&EDIT.key===key;
+  const canOpen=named.length||adding;
+  const tog=canOpen?`<button class="tog" data-tog="${J}" aria-expanded="${open||adding}" title="${open?'Replier':'Déplier'}">${open||adding?'▾':'▸'}</button>`:'<span class="tog none"></span>';
   const on=eqP(st.path,P);
-  return `<li class="row l${L}${CSEL.has(key)?' csel':''}"${ed&&n.name?` data-drag="${J}" title="Maintenez le clic pour faire glisser : sur le bord d’une ligne pour réordonner, au milieu pour ranger dedans"`:''}>${tog}<button class="${L?'sb':'rb'}" data-p="${J}" aria-pressed="${on}"><span>${esc(n.name||'Sans rubrique')}</span><span class="n">${n.n}</span></button></li>`+
-   (open?treeHTML(named,ed)+(ed&&n.name&&L<MAXD()-1?`<li><button class="addsub${L>1?' l3':L?' l2':''}" data-add="${J}">+ Nouvelle ${LVL[L+1]}</button></li>`:''):'');
+  if(EDIT&&EDIT.mode==='ren'&&EDIT.key===key)
+   return `<li class="row l${L}">${tog}<input class="inl" id="inl" value="${esc(n.name)}" aria-label="Nouveau nom"></li>`+(open?treeHTML(named,ed):'');
+  const acts=ed&&n.name?`<span class="ra">${L<MAXD()-1?`<button class="ra-b" data-addin="${J}" title="Ajouter une ${LVL[L+1]} dans « ${esc(n.name)} »" aria-label="Ajouter dedans">+</button>`:''}<button class="ra-b" data-more="${J}" title="Plus d’actions" aria-label="Plus d’actions">⋯</button></span>`:'';
+  return `<li class="row l${L}${CSEL.has(key)?' csel':''}"${ed&&n.name?` data-drag="${J}"`:''}>${tog}<button class="${L?'sb':'rb'}" data-p="${J}" aria-pressed="${on}"><span>${esc(n.name||'Sans rubrique')}</span><span class="n">${n.n}</span></button>${acts}</li>`+
+   (open||adding?treeHTML(named,ed)+(adding?`<li class="row l${L+1}"><span class="tog none"></span><input class="inl" id="inl" placeholder="Nom de la ${LVL[L+1]}" aria-label="Nom de la nouvelle ${LVL[L+1]}"></li>`:''):'');
  }).join('');
 }
 function sidebar(){
  buildGroups();
  const ed=ROLE==='editeur';
  for(const [k,P] of CSEL)if(!NODES.has(k))CSEL.delete(k);
- $('tree').innerHTML=treeHTML(TREE,ed);
+ $('tree').innerHTML=treeHTML(TREE,ed)+(EDIT&&EDIT.mode==='new'&&EDIT.key==='__root__'?`<li class="row l0"><span class="tog none"></span><input class="inl" id="inl" placeholder="Nom de la rubrique" aria-label="Nom de la nouvelle rubrique"></li>`:'');
+ const inl=$('inl');if(inl){inl.focus();if(EDIT.mode==='ren')inl.select();else if(EDIT.key==='__root__')inl.scrollIntoView({block:'nearest'})}
  $('csel-bar').hidden=!CSEL.size;$('csel-t').textContent=`${CSEL.size} catégorie${CSEL.size>1?'s':''} sélectionnée${CSEL.size>1?'s':''} (Ctrl+clic pour en ajouter)`;
  const c={};for(const d of DATA){if(d.bib)continue;const a=d.qui||'(sans auteur)';c[a]=(c[a]||0)+1}
  const A=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr'));
@@ -832,26 +859,36 @@ async function relocate(P,T){
  const depth=Math.max(P.length,...fiches.map(d=>pathOf(d).length),...CATS.filter(c=>under(P,catPath(c))).map(c=>catPath(c).length))-P.length;
  if(T.length+depth>MAXD())throw new Error(`Trop de niveaux : « ${P[P.length-1]} » contient des sous-catégories qui dépasseraient ${MAXD()} niveaux.`);
  const merging=!!nodeAt(T);
- const topOrd=catOrdre(T.slice(0,-1));
+ const topOrd=catOrdre(T.slice(0,-1)),prevOrd=catAt(P)?catAt(P).ordre:null;
+ const byId=new Map(DATA.map(d=>[d.id,d]));
  await ensurePath(T.slice(0,-1));
  // fiches : un envoi par nouveau chemin
  const groups=new Map();
  for(const d of fiches){const N=T.concat(pathOf(d).slice(P.length));const k=pk(N);if(!groups.has(k))groups.set(k,{N,ids:[]});groups.get(k).ids.push(d.id)}
- for(const {N,ids} of groups.values()){const r=await sb.from('citations').update(citCols(N)).in('id',ids);if(r.error)throw r.error}
+ for(const {N,ids} of groups.values()){const r=await sb.from('citations').update(citCols(N)).in('id',ids);if(r.error)throw r.error;for(const id of ids){const d=byId.get(id);if(d)setPath(d,N)}}
  // lignes de classement
  if(CATS_OK){
   const top=catAt(P);const del=[];
   for(const c of CATS.filter(c=>under(P,catPath(c)))){
    const N=T.concat(catPath(c).slice(P.length));
    if(CATS.some(x=>x!==c&&!under(P,catPath(x))&&eqP(catPath(x),N))||(c===top&&merging))del.push(c.id);
-   else{const r=await sb.from('categories').update({...catCols(N),...(c===top?{ordre:topOrd}:{})}).eq('id',c.id);if(r.error)throw r.error}
+   else{const r=await sb.from('categories').update({...catCols(N),...(c===top?{ordre:topOrd}:{})}).eq('id',c.id);if(r.error)throw r.error;setCatPath(c,N);if(c===top)c.ordre=topOrd}
   }
-  if(del.length){const r=await sb.from('categories').delete().in('id',del);if(r.error)throw r.error}
+  if(del.length){const r=await sb.from('categories').delete().in('id',del);if(r.error)throw r.error;CATS=CATS.filter(c=>!del.includes(c.id))}
  }
  // garder la sélection et les dépliages
  if(under(P,st.path))st.path=T.concat(st.path.slice(P.length));
  for(const k of Object.keys(st.open)){const Q=k.split('\u0001');if(under(P,Q)){const v=st.open[k];delete st.open[k];st.open[pk(T.concat(Q.slice(P.length)))]=v}}
  for(let k=1;k<T.length;k++)st.open[pk(T.slice(0,k))]=true;
+ return {merging,prevOrd};
+}
+// déplacer / renommer avec possibilité d'annuler
+async function doMove(P,T,msg){
+ const info=await relocate(P,T);buildGroups();sidebar();run(true);
+ if(info.merging){toast(msg+' (fusion)');return}
+ offerUndo(msg,async()=>{await relocate(T,P);
+  const c=catAt(P);if(c&&info.prevOrd!=null){await sb.from('categories').update({ordre:info.prevOrd}).eq('id',c.id);c.ordre=info.prevOrd}
+  sidebar();run(true);toast('Annulé')});
 }
 function drawMan(){
  buildGroups();
@@ -896,10 +933,11 @@ async function rangerLivres(P){
  for(const [nm,ids] of [...groups].sort((a,b)=>BOOK_IDX.get(a[0])-BOOK_IDX.get(b[0]))){
   await ensurePath(P.concat(nm));
   const r=await sb.from('citations').update({section:nm}).in('id',ids);if(r.error)throw r.error;
+  for(const d of DATA)if(ids.includes(d.id)){d.section=nm;prep(d)}
   st.open[pk(P)]=true;
  }
  const n=[...groups.values()].reduce((a,x)=>a+x.length,0);
- await resync();toast(`${n} fiche${n>1?'s':''} rangée${n>1?'s':''} dans ${groups.size} section${groups.size>1?'s':''} : ${[...groups.keys()].join(', ')}`);
+ sidebar();run(true);if($('dlg-man').open)drawMan();toast(`${n} fiche${n>1?'s':''} rangée${n>1?'s':''} dans ${groups.size} section${groups.size>1?'s':''} : ${[...groups.keys()].join(', ')}`);
 }
 /* glisser-déposer dans le panneau Classement (souris) :
    bord haut / bas d'une ligne = se placer avant / après ; milieu = ranger dedans */
@@ -907,7 +945,7 @@ let drag=null,noClick=false;
 const dragRows=()=>[...$('tree').querySelectorAll('li.row[data-drag]')];
 const clearDrop=()=>{for(const li of dragRows())li.classList.remove('drop-before','drop-after','drop-in')};
 $('tree').addEventListener('pointerdown',e=>{
- if(ROLE!=='editeur'||e.pointerType!=='mouse'||e.button!==0||e.target.closest('.tog'))return;
+ if(ROLE!=='editeur'||e.pointerType!=='mouse'||e.button!==0||e.target.closest('.tog,.ra,input'))return;
  const li=e.target.closest('li.row[data-drag]');if(!li)return;
  drag={li,P:JSON.parse(li.dataset.drag),y:e.clientY,active:false,to:null};
 });
@@ -955,9 +993,8 @@ document.addEventListener('pointerup',async e=>{
   :`Faire de « ${me} » une rubrique ?`;
  showCtx(e.clientX,e.clientY,q,[
   {label:merge?'Oui, fusionner':'Oui, déplacer',run:async()=>{
-   await relocate(P,T);await resync();
-   try{await place()}catch(err){}
-   toast(merge?'Catégories fusionnées':'Catégorie déplacée')}},
+   await doMove(P,T,merge?'Catégories fusionnées':'Catégorie déplacée');
+   try{await place()}catch(err){}}},
   {label:'Annuler',run:()=>{}}]);
 });
 $('tree').addEventListener('click',e=>{if(noClick){e.stopPropagation();e.preventDefault()}},true);
@@ -974,14 +1011,17 @@ function topSel(){ // sans celles déjà contenues dans une autre sélectionnée
  const all=[...CSEL.values()];return all.filter(P=>!all.some(Q=>Q!==P&&under(Q,P)&&!eqP(Q,P)));
 }
 async function moveMany(list,parent){
- let done=0;const errs=[];
+ let done=0;const errs=[],moved=[];
  for(const P of list){
   const T=parent.concat(P[P.length-1]);
   if(eqP(T,P)){done++;continue}
-  try{buildGroups();await relocate(P,T);await resync();done++}catch(err){errs.push(`« ${P[P.length-1]} » : ${err.message||err}`)}
+  try{buildGroups();const info=await relocate(P,T);moved.push({P,T,info});done++}catch(err){errs.push(`« ${P[P.length-1]} » : ${err.message||err}`)}
  }
- CSEL.clear();sidebar();
+ CSEL.clear();sidebar();run(true);
  if(errs.length)toast(`${done} déplacée${done>1?'s':''} ; impossible pour ${errs.join(' ; ')}`);
+ else if(moved.length&&moved.every(m=>!m.info.merging))offerUndo(`${done} catégorie${done>1?'s':''} déplacée${done>1?'s':''}`,async()=>{
+  for(const m of moved.slice().reverse()){await relocate(m.T,m.P);const c=catAt(m.P);if(c&&m.info.prevOrd!=null){await sb.from('categories').update({ordre:m.info.prevOrd}).eq('id',c.id);c.ordre=m.info.prevOrd}}
+  sidebar();run(true);toast('Annulé')});
  else toast(`${done} catégorie${done>1?'s':''} déplacée${done>1?'s':''}`);
 }
 function openMoveMany(){
@@ -1001,6 +1041,89 @@ function openMoveMany(){
 $('csel-move').addEventListener('click',openMoveMany);
 $('csel-clear').addEventListener('click',()=>{CSEL.clear();sidebar()});
 
+/* saisie sur place : renommer / ajouter */
+function startRename(P){if(ROLE!=='editeur'||!P[0])return;closeCtx();EDIT={mode:'ren',key:pk(P),P};sidebar()}
+function startNew(parent){if(ROLE!=='editeur')return;closeCtx();
+ if(!CATS_OK){toast('Lancez d’abord « mise-a-jour-categories.sql » dans Supabase (voir le guide)');return}
+ EDIT={mode:'new',key:parent.length?pk(parent):'__root__',P:parent};if(parent.length)st.open[pk(parent)]=true;sidebar()}
+let committing=false;
+async function commitEdit(save){
+ if(!EDIT||committing)return;const E=EDIT,inl=$('inl'),v=inl?inl.value.trim():'';
+ if(!save||!v||(E.mode==='ren'&&v===E.P[E.P.length-1])){EDIT=null;sidebar();return}
+ committing=true;
+ try{
+  if(E.mode==='ren'){
+   const T=E.P.slice(0,-1).concat(v);
+   if(nodeAt(T)){EDIT=null;sidebar();
+    const r=document.querySelector(`#tree li.row[data-drag='${CSS.escape(JSON.stringify(E.P))}']`)?.getBoundingClientRect()||{left:120,bottom:200};
+    showCtx(r.left+40,r.bottom,`« ${v} » existe déjà ici. Fusionner les deux ?`,[{label:'Oui, fusionner',run:()=>doMove(E.P,T,'Catégories fusionnées')},{label:'Annuler',run:()=>{}}]);return}
+   EDIT=null;await doMove(E.P,T,`Renommée en « ${v} »`);
+  }else{
+   const T=E.P.concat(v);
+   if(T.length>MAXD())throw new Error('niveau maximal atteint');
+   if(nodeAt(T)){toast(`« ${v} » existe déjà à cet endroit`);inl.select();committing=false;return}
+   await ensurePath(T);EDIT=null;st.open[pk(E.P)]=true;sidebar();
+   const c=catAt(T);
+   offerUndo(`${LVL[T.length-1][0].toUpperCase()+LVL[T.length-1].slice(1)} « ${v} » créée`,async()=>{if(c){await sb.from('categories').delete().eq('id',c.id);CATS=CATS.filter(x=>x!==c)}sidebar();run(true);toast('Annulé')});
+  }
+ }catch(err){EDIT=null;sidebar();toast('Impossible : '+(err.message||err));try{await resync()}catch(e2){}}
+ finally{committing=false}
+}
+$('tree').addEventListener('keydown',e=>{
+ if(e.target.id==='inl'){
+  if(e.key==='Enter'){e.preventDefault();commitEdit(true)}
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();commitEdit(false)}
+  return}
+ const li=e.target.closest('li.row[data-drag]');if(!li||ROLE!=='editeur')return;
+ const P=JSON.parse(li.dataset.drag);
+ if(e.key==='F2'){e.preventDefault();startRename(P)}
+ else if((e.key==='Delete')&&!(nodeAt(P)?.n)){e.preventDefault();deleteEmpty(P)}
+ else if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();stepCat(P,e.key==='ArrowUp'?-1:1)}
+});
+$('tree').addEventListener('focusout',e=>{if(e.target.id==='inl')setTimeout(()=>{if(EDIT&&document.activeElement?.id!=='inl')commitEdit(true)},120)});
+$('tree').addEventListener('click',e=>{
+ const a=e.target.closest('button[data-addin]'),m=e.target.closest('button[data-more]');
+ if(a){e.stopPropagation();startNew(JSON.parse(a.dataset.addin))}
+ else if(m){e.stopPropagation();const r=m.getBoundingClientRect();openCatMenu(JSON.parse(m.dataset.more),r.left,r.bottom+4)}
+});
+async function stepCat(P,dir){
+ try{buildGroups();const sib=kidsOf(P.slice(0,-1)).filter(n=>n.name).map(n=>n.name);
+  const i=sib.indexOf(P[P.length-1]),j=i+dir;if(i<0||j<0||j>=sib.length)return;
+  [sib[i],sib[j]]=[sib[j],sib[i]];await reorderSiblings(P.slice(0,-1),sib);
+  document.querySelector(`#tree li.row[data-drag='${CSS.escape(JSON.stringify(P))}'] button[data-p]`)?.focus()}
+ catch(err){toast('Impossible : '+(err.message||err))}
+}
+async function deleteEmpty(P){
+ const rows=CATS.filter(c=>under(P,catPath(c)));
+ if(rows.length){const {error}=await sb.from('categories').delete().in('id',rows.map(c=>c.id));if(error){toast('Suppression impossible : '+error.message);return}}
+ CATS=CATS.filter(c=>!rows.includes(c));if(under(P,st.path))st.path=P.slice(0,-1);sidebar();run(true);
+ offerUndo(`« ${P[P.length-1]} » supprimée`,async()=>{
+  const back=rows.map(({id,cree_le,...r})=>r);
+  if(back.length){const {data,error}=await sb.from('categories').insert(back).select();if(error)throw error;
+   for(const c of data)CATS.push({...c,sous_rubrique:c.sous_rubrique||'',section:c.section||'',sous_section:c.sous_section||''})}
+  sidebar();run(true);toast('Annulé')});
+}
+// menu des actions d'une catégorie (clic droit ou ⋯)
+function openCatMenu(P,x,y){
+ buildGroups();const L=P.length-1,n=nodeAt(P)?.n||0,items=[];
+ if(CSEL.size>1&&CSEL.has(pk(P)))items.push({label:`Ranger les ${CSEL.size} catégories sélectionnées…`,run:openMoveMany});
+ items.push({label:'Renommer',run:()=>startRename(P)});
+ if(L<MAXD()-1)items.push({label:'Ajouter une '+LVL[L+1],run:()=>startNew(P)});
+ const sib=kidsOf(P.slice(0,-1)).filter(k=>k.name),i=sib.findIndex(k=>eqP(k.path,P));
+ if(i>0)items.push({label:'Monter',run:()=>stepCat(P,-1)});
+ if(i>=0&&i<sib.length-1)items.push({label:'Descendre',run:()=>stepCat(P,1)});
+ if(L===0)items.push({label:'Fusionner avec…',run:()=>openAct('merge',P)});
+ items.push({label:L===0?'Rétrograder / déplacer…':'Déplacer / fusionner…',run:()=>openAct('move',P)});
+ if(L===1&&SEC_OK&&DATA.some(d=>d.bib&&under(P,pathOf(d))))items.push({label:'Ranger par livre biblique',run:()=>rangerLivres(P)});
+ items.push({label:'Nouvelle citation ici',run:()=>openEdit(null,{rubrique:P[0],sous_rubrique:P[1]||'',section:P[2]||'',sous_section:P[3]||''})});
+ if(!n)items.push({label:'Supprimer (vide)',danger:true,run:()=>deleteEmpty(P)});
+ showCtx(x,y,P.join(' › '),items);
+}
+$('undo-b').addEventListener('click',async()=>{
+ const fn=undoFn;$('undo').hidden=true;undoFn=null;clearTimeout(undoT);
+ if(fn){try{await fn()}catch(err){toast('Annulation impossible : '+(err.message||err));try{await resync()}catch(e2){}}}
+});
+
 /* menu du clic droit */
 let ctxAt=0;
 function closeCtx(){$('ctx').hidden=true}
@@ -1017,20 +1140,7 @@ function showCtx(x,y,title,items){
 document.addEventListener('contextmenu',e=>{
  if(ROLE!=='editeur')return;
  const li=e.target.closest('#tree li.row[data-drag]'),au=e.target.closest('#authors button[data-a]');
- if(li){e.preventDefault();buildGroups();
-  const P=JSON.parse(li.dataset.drag),L=P.length-1,n=nodeAt(P)?.n||0,items=[];
-  if(CSEL.size>1&&CSEL.has(pk(P)))items.push({label:`Ranger les ${CSEL.size} catégories sélectionnées…`,run:openMoveMany});
-  items.push({label:'Renommer…',run:()=>openAct('ren',P)});
-  if(L<MAXD()-1)items.push({label:'Nouvelle '+LVL[L+1]+'…',run:()=>openCat(P)});
-  if(L===0)items.push({label:'Fusionner avec…',run:()=>openAct('merge',P)});
-  items.push({label:L===0?'Rétrograder / déplacer…':'Déplacer / fusionner…',run:()=>openAct('move',P)});
-  if(L===1&&SEC_OK&&DATA.some(d=>d.bib&&under(P,pathOf(d))))items.push({label:'Ranger par livre biblique',run:()=>rangerLivres(P)});
-  items.push({label:'Nouvelle citation ici',run:()=>openEdit(null,{rubrique:P[0],sous_rubrique:P[1]||'',section:P[2]||'',sous_section:P[3]||''})});
-  if(!n)items.push({label:'Supprimer (vide)',danger:true,confirm:'Confirmer la suppression',run:async()=>{
-   const ids=CATS.filter(c=>under(P,catPath(c))).map(c=>c.id);
-   if(ids.length){const {error}=await sb.from('categories').delete().in('id',ids);if(error)throw error}
-   if(under(P,st.path))st.path=P.slice(0,-1);await resync();toast('Catégorie supprimée')}});
-  showCtx(e.clientX,e.clientY,P.join(' › '),items);return}
+ if(li){e.preventDefault();openCatMenu(JSON.parse(li.dataset.drag),e.clientX,e.clientY);return}
  if(au&&au.dataset.a!=='(sans auteur)'){e.preventDefault();const a=au.dataset.a;
   showCtx(e.clientX,e.clientY,a,[{label:'Renommer partout…',run:()=>openRen(a)}]);return}
 });
@@ -1078,9 +1188,9 @@ $('act-cancel').addEventListener('click',()=>$('dlg-act').close());
 $('act-form').addEventListener('submit',async e=>{
  e.preventDefault();const {kind,P}=ACT;if(kind==='movemany'){} $('act-go').disabled=true;$('act-err').textContent='';
  try{
-  if(kind==='ren'){const v=$('a-name').value.trim();if(!v)throw new Error('Donnez un nom.');await relocate(P,P.slice(0,-1).concat(v))}
-  else if(kind==='merge'){const T=$('a-rub').value;if(!T)throw new Error('Choisissez une rubrique.');await relocate(P,[T])}
-  else if(kind==='move'){await relocate(P,readPath(['a-p0','a-p1','a-p2','a-p3']))}
+  if(kind==='ren'){const v=$('a-name').value.trim();if(!v)throw new Error('Donnez un nom.');await doMove(P,P.slice(0,-1).concat(v),'Catégorie renommée')}
+  else if(kind==='merge'){const T=$('a-rub').value;if(!T)throw new Error('Choisissez une rubrique.');await doMove(P,[T],'Rubriques fusionnées')}
+  else if(kind==='move'){await doMove(P,readPath(['a-p0','a-p1','a-p2','a-p3']),'Catégorie déplacée')}
   else if(kind==='movemany'){
    const v=[0,1,2].slice(0,MAXD()-1).map(i=>$('a-p'+i)?$('a-p'+i).value.trim():'');
    let k=v.length;while(k>0&&!v[k-1])k--;
@@ -1090,11 +1200,14 @@ $('act-form').addEventListener('submit',async e=>{
   }
   else if(kind==='movesel'){
    const T=readPath(['a-p0','a-p1','a-p2','a-p3']);await ensurePath(T);
-   const r=await sb.from('citations').update({...citCols(T),ordre:newOrdre(T,null)}).in('id',[...SEL]);if(r.error)throw r.error;
+   const o=newOrdre(T,null),ids=[...SEL];
+   const r=await sb.from('citations').update({...citCols(T),ordre:o}).in('id',ids);if(r.error)throw r.error;
+   for(const d of DATA)if(SEL.has(d.id)){setPath(d,T);d.ordre=o}
+   toast(`${ids.length} fiche${ids.length>1?'s':''} déplacée${ids.length>1?'s':''}`);
    for(let k=1;k<=T.length;k++)st.open[pk(T.slice(0,k))]=true;
    SEL.clear();selMode=false;updSel();
   }
-  $('dlg-act').close();await resync();toast('Classement mis à jour');
+  $('dlg-act').close();sidebar();run(true);if($('dlg-man').open)drawMan();
  }catch(err){$('act-err').textContent='Impossible : '+(err.message||err);try{await resync()}catch(e2){}}
  finally{$('act-go').disabled=false}
 });
@@ -1109,8 +1222,8 @@ $('man-list').addEventListener('click',async e=>{
   if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer';return}
   const ids=CATS.filter(c=>under(P,catPath(c))).map(c=>c.id);
   if(ids.length){const {error}=await sb.from('categories').delete().in('id',ids);if(error){$('man-err').textContent='Suppression impossible : '+error.message;return}}
-  if(under(P,st.path))st.path=P.slice(0,-1);
-  await resync();return}
+  CATS=CATS.filter(c=>!ids.includes(c.id));if(under(P,st.path))st.path=P.slice(0,-1);
+  sidebar();run(true);drawMan();return}
  openAct(a,P);
 });
 $('man-open').addEventListener('click',openMan);
@@ -1155,7 +1268,7 @@ $('cat-form').addEventListener('submit',async e=>{
  $('dlg-cat').close();sidebar();run();window.scrollTo(0,0);
  const w=LVL[T.length-1];toast(w[0].toUpperCase()+w.slice(1)+' créée');
 });
-$('add-rub').addEventListener('click',()=>openCat([]));
+$('add-rub').addEventListener('click',()=>startNew([]));
 $('exp-all').addEventListener('click',()=>{for(const n of allNodes())if(n.name&&(n.kids.some(k=>k.name)||n.path.length===1))st.open[pk(n.path)]=true;sidebar();save()});
 $('col-all').addEventListener('click',()=>{st.open={};sidebar();save()});
 
@@ -1259,6 +1372,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.closest('dialog'))return;
  if(b.dataset.tog!==undefined){const k=pk(JSON.parse(b.dataset.tog));st.open[k]=!st.open[k];sidebar();save()}
  else if(b.dataset.add!==undefined){openCat(JSON.parse(b.dataset.add))}
+ else if(b.dataset.p!==undefined&&e.detail>=2&&ROLE==='editeur'&&b.closest('#tree li.row[data-drag]')){startRename(JSON.parse(b.dataset.p))}
  else if(b.dataset.p!==undefined&&!b.closest('#man-list')&&(e.ctrlKey||e.metaKey)&&ROLE==='editeur'&&b.closest('li.row[data-drag]')){
   const P=JSON.parse(b.dataset.p),k=pk(P);if(CSEL.has(k))CSEL.delete(k);else CSEL.set(k,P);sidebar()}
  else if(b.dataset.p!==undefined&&!b.closest('#man-list')){
