@@ -85,7 +85,8 @@ aside h2:first-child{margin-top:0}
 .chip{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);background:none;min-height:auto}
 .chip.ren{border-style:dashed}
 .grp{font:500 22px/1.2 'EB Garamond',Georgia,serif;margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
-.grp:first-child{margin-top:0}.grp span{color:var(--mute)}
+.grp:first-child{margin-top:0}
+.grp .selg{font:500 13px/1.2 Inter,sans-serif;margin-left:10px;vertical-align:middle}.grp span{color:var(--mute)}
 .livre{font:600 13px/1.3 Inter,sans-serif;color:var(--acc);margin:18px 0 10px;letter-spacing:.01em}.livre span{color:var(--mute);font-weight:400}
 .hint{font-size:12.5px;color:var(--acc);min-height:1.2em;margin-top:4px}
 .isbnrow{display:flex;gap:6px}.isbnrow input{flex:1}.isbnrow button{flex:none}
@@ -611,7 +612,8 @@ function render(terms){
  let html='',last=null,lastBk=null;
  for(const d of res.slice(0,shown)){
   if(st.sort==='file'){const P=pathOf(d),g=pk(P);
-   if(g!==last){html+=`<h3 class="grp">${esc(P[0]||'Sans rubrique')}${P.slice(1).map(x=>' <span>› '+esc(x)+'</span>').join('')}</h3>`;last=g;lastBk=null}}
+   if(g!==last){const ng=selMode?res.filter(x=>pk(pathOf(x))===g).length:0;
+    html+=`<h3 class="grp">${esc(P[0]||'Sans rubrique')}${P.slice(1).map(x=>' <span>› '+esc(x)+'</span>').join('')}${selMode?` <button class="small selg" data-selg="${esc(g)}">Tout cocher dans ce groupe (${ng})</button>`:''}</h3>`;last=g;lastBk=null}}
   if((st.sort==='file'||st.sort==='author')&&d.bib&&d.bib.idx!==lastBk){html+=`<h4 class="livre">${esc(d.bib.name)} <span>(${esc(d.bib.ab)})</span></h4>`;lastBk=d.bib.idx}
   html+=card(d,terms);
  }
@@ -1079,6 +1081,9 @@ $('m-out').addEventListener('click',()=>sb.auth.signOut());
 $('rand').addEventListener('click',()=>{if(!DATA.length)return;const d=DATA[Math.floor(Math.random()*DATA.length)];res=[d];shown=1;
  $('list').innerHTML=card(d,[]);$('count').innerHTML='<b>Une fiche au hasard</b> — <button class="chip" data-clear="none">revenir à la liste</button>';window.scrollTo(0,0)});
 $('list').addEventListener('click',e=>{
+ const g=e.target.closest('button[data-selg]');
+ if(g){const k=g.dataset.selg;const ids=res.filter(x=>pk(pathOf(x))===k).map(x=>x.id);const all=ids.every(i=>SEL.has(i));
+  for(const i of ids)all?SEL.delete(i):SEL.add(i);updSel();run(true);return}
  const b=e.target.closest('button[data-x]');if(!b)return;
  const d=DATA.find(x=>x.id==b.closest('.fiche').dataset.id);
  if(b.dataset.x==='open'){b.closest('.fiche').querySelector('.txt').classList.remove('cut');b.remove()}
