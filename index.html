@@ -134,6 +134,10 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .txt.cut{max-height:12.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .ref{font-size:13.5px;color:var(--mute);margin:0 0 10px;max-width:80ch;white-space:pre-line}
 .orig{font:16px/1.5 'EB Garamond',serif;color:var(--mute);border-left:2px solid var(--rule);padding-left:12px;margin:0 0 12px;white-space:pre-line}
+.origbtn{all:unset;cursor:pointer;display:block;font:16px/1.5 'EB Garamond',serif;color:var(--mute);white-space:normal;border-radius:4px}
+.origbtn:hover .olab{color:var(--acc)}.origbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.origbtn .olab{font:600 12.5px/1.3 Inter,sans-serif;color:var(--mute)}.origbtn .ar{font-size:12px}
+.orig-c{white-space:normal}.o-full{margin-top:4px;white-space:pre-line}
 .foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .small{font-size:13px;min-height:36px;padding:4px 10px}
@@ -635,6 +639,14 @@ function hl(text,terms){
  for(const [s,e] of marks){if(s<p)continue;out+=esc(text.slice(p,s))+'<mark>'+esc(text.slice(s,e))+'</mark>';p=e}
  return out+esc(text.slice(p));
 }
+// texte original : premiers mots, à dérouler
+function origHTML(d,terms){
+ const words=d.p.o.trim().split(/\s+/);
+ const hit=terms.length&&terms.some(t=>d.n.o.includes(t));
+ if(words.length<=14)return `<div class="orig">${fmt(d.langue_originale,terms)}</div>`;
+ const short=esc(words.slice(0,12).join(' '))+'…';
+ return `<div class="orig orig-c"><button type="button" class="origbtn" data-xo aria-expanded="${hit}"><span class="ar">${hit?'▾':'▸'}</span> <span class="olab">Texte original</span><span class="o-short"${hit?' hidden':''}> — ${short}</span></button><div class="o-full"${hit?'':' hidden'}>${fmt(d.langue_originale,terms)}</div></div>`;
+}
 function card(d,terms){
  const long=d.p.t.length>700;const ed=ROLE==='editeur';
  const place=pathOf(d).filter(Boolean).join(' › ');
@@ -642,7 +654,7 @@ function card(d,terms){
  ${selMode?`<label class="pick"><input type="checkbox" data-pick="${d.id}" ${SEL.has(d.id)?'checked':''}> Sélectionner cette fiche</label>`:''}
  <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}">${hl(d.qui||'Sans auteur',terms)}</button><span class="no">${esc(place)}${d.ligne_excel?' · ligne '+d.ligne_excel:''}</span></div>
  <div class="txt${long?' cut':''}">${d.texte?fmt(d.texte,terms):'(pas de texte)'}</div>
- ${d.langue_originale?`<div class="orig">${fmt(d.langue_originale,terms)}</div>`:''}
+ ${d.langue_originale?origHTML(d,terms):''}
  ${d.reference||d.date_isbn?`<div class="ref">${fmt(d.reference,terms)}${d.date_isbn?(d.reference?' · ':'')+esc(d.date_isbn):''}</div>`:''}
  <div class="foot"><div class="tags">${d.kw.map(w=>`<button class="tag" data-k="${esc(w)}" aria-pressed="${st.kw===w}">${esc(w)}</button>`).join('')}</div>
  <div class="acts">${long?'<button class="small" data-x="open">Lire tout</button>':''}<button class="small" data-x="copy">Copier</button>${ed?'<button class="small" data-x="same" title="Nouvelle fiche dans le même groupe, avec le même auteur et la même référence">+ Même livre</button><button class="small" data-x="edit">Modifier</button>':''}</div></div>
@@ -1408,6 +1420,9 @@ $('m-out').addEventListener('click',()=>sb.auth.signOut());
 $('rand').addEventListener('click',()=>{if(!DATA.length)return;const d=DATA[Math.floor(Math.random()*DATA.length)];res=[d];shown=1;
  $('list').innerHTML=card(d,[]);$('count').innerHTML='<b>Une fiche au hasard</b> — <button class="chip" data-clear="none">revenir à la liste</button>';window.scrollTo(0,0)});
 $('list').addEventListener('click',e=>{
+ const xo=e.target.closest('button[data-xo]');
+ if(xo){const box=xo.parentElement,open=xo.getAttribute('aria-expanded')!=='true';xo.setAttribute('aria-expanded',String(open));
+  xo.querySelector('.ar').textContent=open?'▾':'▸';xo.querySelector('.o-short').hidden=open;box.querySelector('.o-full').hidden=!open;return}
  const g=e.target.closest('button[data-selg]');
  if(g){const k=g.dataset.selg;const ids=res.filter(x=>pk(pathOf(x))===k).map(x=>x.id);const all=ids.every(i=>SEL.has(i));
   for(const i of ids)all?SEL.delete(i):SEL.add(i);updSel();run(true);return}
