@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Réorganisation du classement</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10141b);--ink:light-dark(#17181b,#e9e6df);--mute:light-dark(#5d6068,#a3a7b0);--rule:light-dark(#dfe1e6,#2a313d);--acc:light-dark(#1d3a6b,#8fb0e8);--accbg:light-dark(#e9eef7,#1c2638);--bad:light-dark(#a3122a,#ff8a9a);--ok:light-dark(#11663d,#7fd8a6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px max(4vw,16px) 80px}
+h1{font:500 34px/1.1 'EB Garamond',Georgia,serif;margin:0 0 6px}
+h2{font:500 24px/1.2 'EB Garamond',Georgia,serif;margin:30px 0 8px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+p.lead{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.box{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;margin:12px 0}
+.warn{border-color:var(--bad);color:var(--bad)}
+.good{border-color:var(--ok);color:var(--ok)}
+button{font:inherit;min-height:42px;padding:8px 16px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+ul.tree{list-style:none;margin:0;padding:0}
+ul.tree ul{list-style:none;margin:0;padding-left:22px;border-left:1px solid var(--rule)}
+ul.tree li{padding:2px 0}
+.t0{font-weight:600;font-size:16px;margin-top:8px}.t1{font-weight:500}.t2,.t3{color:var(--ink)}
+.n{color:var(--mute);font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+.new{background:var(--accbg);color:var(--acc);font-size:11px;padding:1px 6px;border-radius:99px;margin-left:6px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.arrow{color:var(--mute)}
+details summary{cursor:pointer;font-weight:600;margin:6px 0}
+.log{font:12.5px/1.5 ui-monospace,monospace;white-space:pre-wrap;background:var(--accbg);padding:10px;border-radius:6px;max-height:240px;overflow:auto}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+ <h1>Réorganisation du classement</h1>
+ <p class="lead">Cette page applique la nouvelle organisation des catégories décidée ensemble. Elle ne modifie rien tant que vous n'avez pas cliqué sur « Appliquer ». Vérifiez d'abord l'aperçu ci-dessous.</p>
+ <div id="status" class="box">Chargement…</div>
+ <div id="main" hidden>
+  <h2>1. Nouvel arbre</h2>
+  <p class="lead">Les catégories marquées <span class="new">nouvelle</span> n'existent pas encore. Les nombres sont des nombres de fiches.</p>
+  <div id="tree"></div>
+  <h2>2. D'où viennent les fiches</h2>
+  <details><summary>Voir le détail, catégorie par catégorie</summary><div id="moves"></div></details>
+  <div id="untouched"></div>
+  <h2>3. Appliquer</h2>
+  <div id="checks"></div>
+  <div class="actions">
+   <button class="pri" id="apply">Appliquer la réorganisation</button>
+   <span class="n" id="apply-note">Une sauvegarde sera téléchargée juste avant.</span>
+  </div>
+  <div id="log" class="log" hidden></div>
+  <h2>Restaurer une sauvegarde</h2>
+  <p class="lead">Si le résultat ne vous convient pas, choisissez le fichier de sauvegarde téléchargé (« sauvegarde-classement-….json ») pour remettre chaque fiche et chaque catégorie à sa place d'avant.</p>
+  <div class="actions"><input type="file" id="restore-file" accept=".json,application/json"><button id="restore">Restaurer</button></div>
+ </div>
+ <p><a href="./">← Retour au fichier de citations</a></p>
+</main>
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+{
+const CFG=window.CITATIONS_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,"'");
+const ordOf=d=>d.ordre??(1e7+d.id);
+/* ---------- Références bibliques : livre, chapitre, verset, dans l'ordre de la Bible ---------- */
+// [abréviation affichée, nom, variantes acceptées]. Ordre : canon catholique (Bible de Jérusalem).
+const BOOKS=[
+ ['Gn','Genèse','gen ge genese'],['Ex','Exode','exo exode'],['Lv','Lévitique','lev levitique'],['Nb','Nombres','nomb nombres no'],
+ ['Dt','Deutéronome','deut deuteronome'],['Jos','Josué','josue'],['Jg','Juges','jug juges'],['Rt','Ruth','ru ruth'],
+ ['1 S','1 Samuel','1sam 1sm 1samuel'],['2 S','2 Samuel','2sam 2sm 2samuel'],['1 R','1 Rois','1rois 1ro'],['2 R','2 Rois','2rois 2ro'],
+ ['1 Ch','1 Chroniques','1chr 1chroniques 1par'],['2 Ch','2 Chroniques','2chr 2chroniques 2par'],['Esd','Esdras','esdras'],['Ne','Néhémie','neh nehemie'],
+ ['Tb','Tobie','tob tobie'],['Jdt','Judith','judith'],['Est','Esther','esth esther'],['1 M','1 Maccabées','1mac 1maccabees'],['2 M','2 Maccabées','2mac 2maccabees'],
+ ['Jb','Job','job'],['Ps','Psaumes','psaume psaumes'],['Pr','Proverbes','prov proverbes'],['Qo','Qohélet','qoh qohelet eccl ecc ecclesiaste'],
+ ['Ct','Cantique des cantiques','cant cantique'],['Sg','Sagesse','sag sagesse'],['Si','Siracide','sir siracide eccli ecclesiastique'],
+ ['Is','Isaïe','isa isaie es esaie'],['Jr','Jérémie','jer jeremie'],['Lm','Lamentations','lam lamentations'],['Ba','Baruch','bar baruch'],
+ ['Ez','Ézéchiel','ezk ezech ezechiel'],['Dn','Daniel','dan daniel'],['Os','Osée','osee'],['Jl','Joël','joel'],['Am','Amos','amos'],['Ab','Abdias','abd abdias'],
+ ['Jon','Jonas','jonas'],['Mi','Michée','mich michee'],['Na','Nahum','nah nahum'],['Ha','Habacuc','hab habacuc'],['So','Sophonie','soph sophonie'],
+ ['Ag','Aggée','agg aggee'],['Za','Zacharie','zac zach zacharie'],['Ml','Malachie','mal malachie'],
+ ['Mt','Matthieu','matt mat matthieu'],['Mc','Marc','marc'],['Lc','Luc','luc'],['Jn','Jean','jean'],['Ac','Actes des Apôtres','act actes'],
+ ['Rm','Romains','rom romains'],['1 Co','1 Corinthiens','1cor 1corinthiens'],['2 Co','2 Corinthiens','2cor 2corinthiens'],['Ga','Galates','gal galates'],
+ ['Ep','Éphésiens','eph ephesiens'],['Ph','Philippiens','phil philippiens'],['Col','Colossiens','colossiens'],
+ ['1 Th','1 Thessaloniciens','1thes 1thess 1thessaloniciens'],['2 Th','2 Thessaloniciens','2thes 2thess 2thessaloniciens'],
+ ['1 Tm','1 Timothée','1tim 1timothee'],['2 Tm','2 Timothée','2tim 2timothee'],['Tt','Tite','tite'],['Phm','Philémon','philem philemon'],
+ ['He','Hébreux','heb hebreux'],['Jc','Jacques','jac jacques'],['1 P','1 Pierre','1pi 1pierre'],['2 P','2 Pierre','2pi 2pierre'],
+ ['1 Jn','1 Jean','1jean'],['2 Jn','2 Jean','2jean'],['3 Jn','3 Jean','3jean'],['Jude','Jude','jud jude'],['Ap','Apocalypse','apoc apocalypse']];
+const BOOK_KEY=new Map();   // clé normalisée -> n° du livre
+const bkey=s=>norm(s).replace(/[\s.]/g,'');
+BOOKS.forEach(([ab,name,alts],i)=>{
+ const k=bkey(ab);BOOK_KEY.set(k,i);
+ for(const a of alts.split(' '))if(!BOOK_KEY.has(a))BOOK_KEY.set(a,i);
+});
+// Une fiche est « biblique » si « Qui ? » commence par un livre suivi d'un chapitre (Gn 34,5),
+// ou si elle est rangée dans une rubrique AT / NT (« Rm », « Psaumes »).
+// Ainsi « Jean Cassien » ou « Jean-Paul II » ne sont pas pris pour l'Évangile de Jean.
+const BIB_RUB=new Set(['at','nt','ancien testament','nouveau testament','bible','ecriture']);
+const TOKEN=/(?:^|[\s;(\/])((?:[1-3]\s?|i{1,3}\s))?([a-zà-ÿ]+)\.?(?=$|[\s\d,.;)])\s*(\d+)?(?:\s*[,.:]\s*(\d+))?/gi;
+function parseBible(qui,rub){
+ const s=String(qui||'').trim();if(!s)return null;
+ const inBible=BIB_RUB.has(norm(rub||''));
+ TOKEN.lastIndex=0;let m,first=null;
+ while((m=TOKEN.exec(s))){
+  let pre=(m[1]||'').replace(/\s/g,'').toLowerCase();pre=pre==='iii'?'3':pre==='ii'?'2':pre==='i'?'1':pre;
+  const k=pre+norm(m[2]);
+  if(!BOOK_KEY.has(k)){if(!first)return null;continue}   // le 1er mot doit être un livre
+  const idx=BOOK_KEY.get(k),chap=m[3]?+m[3]:0,vers=m[4]?+m[4]:0;
+  if(!first){
+   if(m.index>0&&s.slice(0,m.index).trim())return null;
+   if(!chap&&!inBible)return null;
+   if(!chap&&/^[\s]*-/.test(s.slice(TOKEN.lastIndex)))return null;    // « Jean-Paul »
+   first={idx,chap,vers};
+   if(chap)break;
+  }else if(idx===first.idx&&chap){first.chap=chap;first.vers=vers;break}  // « Psaumes dont Ps 1,1 »
+  else break;
+ }
+ if(!first)return null;
+ const b=BOOKS[first.idx];
+ return {...first,ab:b[0],name:b[1]};
+}
+// Comparaison : sans référence d'abord, puis livre, chapitre, verset ; à égalité, l'ordre du fichier
+function bibCmp(a,b){
+ const A=a.bib,B=b.bib;
+ if(A&&B)return A.idx-B.idx||A.chap-B.chap||A.vers-B.vers;
+ if(A||B)return A?1:-1;
+ return 0;
+}
+const inGroup=(a,b)=>bibCmp(a,b)||ordOf(a)-ordOf(b);
+const BOOK_IDX=new Map(BOOKS.map((b,i)=>[b[1],i]));
+
+const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+const COLS=['rubrique','sous_rubrique','section','sous_section'];
+const pk=P=>P.join(' › ');
+const pathOf=d=>{const P=[d.rubrique||''];for(let i=1;i<4;i++){const v=d[COLS[i]]||'';if(!v)break;P.push(v)}return P};
+
+/* ===== La nouvelle organisation ===== */
+const E='Écriture sainte',AT='Ancien Testament',NT='Nouveau Testament',PE='Pères de l’Église et du désert',MG='Magistère',DT='Docteurs et théologiens',CA='Carmel',VS='Vie spirituelle',PH='Philosophie',DV='Divers';
+const TOP=[E,PE,MG,DT,CA,VS,PH,DV];
+const ORDER={ // ordre des sous-catégories
+ [E]:[AT,NT],[pk([E,AT])]:['Pentateuque','Livres historiques','Livres sapientiaux','Prophètes et autres'],[pk([E,AT,'Livres sapientiaux'])]:['Psaumes','Cantique des cantiques'],[pk([E,NT])]:['Évangiles','Épîtres'],
+ [PE]:["Pères de l'Église",'Pères du désert'],[pk([PE,'Pères du désert'])]:['Jean Cassien','Vrac'],
+ [MG]:['Vatican II – CEC','Jean-Paul II','Benoît XVI'],
+ [DT]:['Thomas d’Aquin','Cardinal Journet','Henri de Lubac','Adrienne von Speyr','Jean-Gabriel Ranquet','Autres théologiens'],
+ [CA]:['Thérèse d’Avila','Jean de la Croix','Thérèse de Lisieux','Élisabeth de la Trinité','Edith Stein','Thérèse des Andes','Bx Marie-Eugène','Marie de la Trinité','Philippe de la Trinité','Bse Thérèse de Saint-Augustin','Carmel divers'],
+ [pk([CA,'Thérèse de Lisieux'])]:['Écrits','Études','Sa famille','Autres'],
+ [pk([CA,'Thérèse de Lisieux','Écrits'])]:['Ms ABC','LT','Derniers entretiens','CSG'],
+ [pk([CA,'Thérèse de Lisieux','Études'])]:['COMBES, Les grandes lois','COMBES, Introduction','Réalisme spirituel, SION','10 attitudes'],
+ [pk([CA,'Thérèse de Lisieux','Sa famille'])]:['Pauline – Mère Agnès','Céline','Marie du Sacré-Cœur','Marie Guérin','Autres'],
+ [VS]:['Jean-Pierre de Caussade','Charles Péguy','Jean-Baptiste Chautard','Henri Caffarel','François de Sales','Vierge Marie','Vie consacrée et vœux','Témoins','Autres auteurs spirituels'],
+ [pk([VS,'Témoins'])]:['Claire de Castelbajac','Anna Schäffer','Sr Marie-Ange','Catherine Labouré','Ste Faustine'],
+ [PH]:['Josef Pieper','Nicolás Gómez Dávila','Blaise Pascal','Philosophie divers'],
+};
+const SIMPLE={ // rubrique actuelle -> nouvelle place (le reste du chemin est gardé)
+ "Pères de l'Église":[PE,"Pères de l'Église"],'Pères du désert':[PE,'Pères du désert'],'Jean Cassien':[PE,'Pères du désert','Jean Cassien'],
+ 'Vatican II – CEC':[MG,'Vatican II – CEC'],'Jean-Paul II':[MG,'Jean-Paul II'],'Benoît XVI':[MG,'Benoît XVI'],
+ 'Journet':[DT,'Cardinal Journet'],'Théologie divers Ranquet':[DT,'Jean-Gabriel Ranquet'],
+ 'Thérèse d’Avila':[CA,'Thérèse d’Avila'],'Jean de la Croix':[CA,'Jean de la Croix'],'Bx Marie-Eugène':[CA,'Bx Marie-Eugène'],
+ 'Thérèse des Andes':[CA,'Thérèse des Andes'],'Philippe de la Trinité':[CA,'Philippe de la Trinité'],'Edith Stein':[CA,'Edith Stein'],
+ 'Carmel divers':[CA,'Carmel divers'],'Élisabeth de Dijon':[CA,'Élisabeth de la Trinité'],
+ 'Marie de la Trinité Marie-Jeanne de Montsabert':[CA,'Marie de la Trinité'],'Thérèse de St Aug':[CA,'Bse Thérèse de Saint-Augustin'],
+ 'Thérèse – sa famille':[CA,'Thérèse de Lisieux','Sa famille'],
+ 'Péguy':[VS,'Charles Péguy'],'Charles Péguy':[VS,'Charles Péguy'],'Caffarel':[VS,'Henri Caffarel'],'De Maria numquam satis':[VS,'Vierge Marie'],
+ 'Claire de Castelbajac':[VS,'Témoins','Claire de Castelbajac'],'Anna Schäffer':[VS,'Témoins','Anna Schäffer'],
+ 'Josef Pieper':[PH,'Josef Pieper'],'Nicolás Gómez Dávila':[PH,'Nicolás Gómez Dávila'],'Philosophie divers':[PH,'Philosophie divers'],
+};
+const DIVERS_QUI={'Sr Marie-Ange':[VS,'Témoins','Sr Marie-Ange'],'Cardinal Journet':[DT,'Cardinal Journet'],'François de Sales':[VS,'François de Sales'],
+ 'Catherine Labouré':[VS,'Témoins','Catherine Labouré'],'Henri de Lubac':[DT,'Henri de Lubac'],'Adrienne von Speyr':[DT,'Adrienne von Speyr'],
+ 'Blaise Pascal':[PH,'Blaise Pascal'],'Raniero Cantalamessa':[VS,'Autres auteurs spirituels'],'Ste Faustine':[VS,'Témoins','Ste Faustine'],
+ 'Yves de Montcheuil':[DT,'Autres théologiens']};
+const ECRITS=new Set(['Ms ABC','LT','Derniers entretiens','CSG']),ETUDES=new Set(['COMBES, Les grandes lois','COMBES, Introduction','Réalisme spirituel, SION','10 attitudes']);
+const bookName=d=>{const b=parseBible(d.qui,'AT');return b?BOOKS[b.idx][1]:''};
+// nouvelle place d'une fiche (null = inchangée)
+function target(d){
+ const r=d.rubrique||'',s=d.sous_rubrique||'',rest=pathOf(d).slice(1);
+ if(TOP.includes(r))return null;                                  // déjà réorganisée
+ if(r==='AT'){
+  if(s==='Pentateuque'){const b=bookName(d)||d.section||'';return [E,AT,'Pentateuque'].concat(b?[b]:[])}
+  if(s==='Ruth')return [E,AT,'Livres historiques','Ruth'];
+  if(s==='Ps')return [E,AT,'Livres sapientiaux','Psaumes'];
+  if(s==='Ct')return [E,AT,'Livres sapientiaux','Cantique des cantiques'];
+  return [E,AT].concat(rest).slice(0,4);
+ }
+ if(r==='NT'){
+  if(s==='Évangiles'||s==='épîtres'||s==='Épîtres'){const b=bookName(d)||d.section||'';return [E,NT,s==='Évangiles'?'Évangiles':'Épîtres'].concat(b?[b]:[])}
+  return [E,NT].concat(rest).slice(0,4);
+ }
+ if(r==='Thomas d’Aquin')return [DT,'Thomas d’Aquin'].concat(rest.map(x=>x==='Évangile de Jean'?'Commentaire sur l’Évangile de Jean':x));
+ if(r==='Thérèse de Lisieux')return [CA,'Thérèse de Lisieux'].concat(ECRITS.has(s)?['Écrits'].concat(rest):ETUDES.has(s)?['Études'].concat(rest):rest);
+ if(r==="L'Abandon"){
+  if(d.qui==='Caussade')return [VS,'Jean-Pierre de Caussade'];
+  if(/deut/i.test(norm(d.qui)))return [E,AT,'Pentateuque','Deutéronome'];
+  return [VS,'Autres auteurs spirituels'];
+ }
+ if(r==='Vœux, Vie religieuse')return d.qui==='Jean-Baptiste Chautard'?[VS,'Jean-Baptiste Chautard']:[VS,'Vie consacrée et vœux'];
+ if(r==='Auteurs divers')return DIVERS_QUI[d.qui]||[DV];
+ if(SIMPLE[r])return SIMPLE[r].concat(rest);
+ return null;                                                      // rubrique inconnue : on n'y touche pas
+}
+
+/* ===== chargement ===== */
+let DATA=[],CATS=[],PLAN=[],USER='',NORD=new Map();
+async function fetchAll(){let all=[],from=0;for(;;){const {data,error}=await sb.from('citations').select('*').order('id').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}return all}
+async function start(){
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){$('status').innerHTML='Vous n’êtes pas connecté. <a href="./">Connectez-vous d’abord sur le fichier de citations</a>, puis revenez sur cette page.';return}
+ USER=session.user.email;
+ const {data:role}=await sb.rpc('mon_role');
+ if(role!=='editeur'){$('status').className='box warn';$('status').textContent='Ce compte n’a pas le droit de modifier le classement.';return}
+ DATA=await fetchAll();
+ const c=await sb.from('categories').select('*');CATS=c.error?[]:c.data;
+ if(DATA.length&&!('sous_section' in DATA[0])){$('status').className='box warn';$('status').innerHTML='Le 4ᵉ niveau n’est pas encore activé dans Supabase. Lancez d’abord le script « mise-a-jour-4-niveaux.sql », puis rechargez cette page.';return}
+ if(c.error){$('status').className='box warn';$('status').innerHTML='La table des catégories n’existe pas encore. Lancez d’abord « mise-a-jour-categories.sql », puis rechargez cette page.';return}
+ plan();
+}
+function plan(){
+ PLAN=[];const moves=new Map(),untouched=new Map();let over=0;
+ for(const d of DATA){
+  const T=target(d),P=pathOf(d);
+  if(!T){if(!TOP.includes(d.rubrique))untouched.set(pk(P.slice(0,1)),(untouched.get(pk(P.slice(0,1)))||0)+1);continue}
+  if(T.length>4){over++;continue}
+  if(pk(T)!==pk(P))PLAN.push({d,T});
+  const k=pk(P)+'\u0000'+pk(T);moves.set(k,(moves.get(k)||0)+1);
+ }
+ // arbre final
+ NORD=new Map();for(const d of DATA){const T=target(d)||(TOP.includes(d.rubrique)?pathOf(d):null);if(!T)continue;for(let i=1;i<=T.length;i++){const k=pk(T.slice(0,i));NORD.set(k,Math.min(NORD.get(k)??1e9,ordOf(d)))}}
+ const tree=new Map();const add=(P)=>{let m=tree;for(let i=0;i<P.length;i++){if(!m.has(P[i]))m.set(P[i],{n:0,k:new Map()});const x=m.get(P[i]);x.n++;m=x.k}};
+ for(const d of DATA){const T=target(d);if(T&&T.length<=4)add(T)}
+ const exists=new Set();for(const d of DATA){const P=pathOf(d);for(let i=1;i<=P.length;i++)exists.add(pk(P.slice(0,i)))}
+ for(const c of CATS){const P=pathOf(c);for(let i=1;i<=P.length;i++)exists.add(pk(P.slice(0,i)))}
+ const sortK=(parent,m)=>{const o=ORDER[pk(parent)]||(parent.length?[]:TOP);return [...m.entries()].sort((a,b)=>{const ia=o.indexOf(a[0]),ib=o.indexOf(b[0]);
+  const ba=BOOK_IDX.has(a[0])?BOOK_IDX.get(a[0]):null,bb=BOOK_IDX.has(b[0])?BOOK_IDX.get(b[0]):null;
+  if(ia>=0||ib>=0)return (ia<0?999:ia)-(ib<0?999:ib);if(ba!=null&&bb!=null)return ba-bb;return (NORD.get(pk(parent.concat(a[0])))??1e9)-(NORD.get(pk(parent.concat(b[0])))??1e9)})};
+ const draw=(parent,m)=>`<ul class="tree">${sortK(parent,m).map(([nm,x])=>{const P=parent.concat(nm);
+  return `<li><span class="t${P.length-1}">${esc(nm)}</span><span class="n">${x.n}</span>${exists.has(pk(P))?'':'<span class="new">nouvelle</span>'}${x.k.size?draw(P,x.k):''}</li>`}).join('')}</ul>`;
+ $('tree').innerHTML=draw([],tree);
+ $('moves').innerHTML=`<table><tr><th>Aujourd’hui</th><th></th><th>Demain</th><th class="num">Fiches</th></tr>${[...moves].sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([k,n])=>{const [a,b]=k.split('\u0000');return `<tr><td>${esc(a)}</td><td class="arrow">→</td><td>${a===b?'<i>inchangé</i>':esc(b)}</td><td class="num">${n}</td></tr>`}).join('')}</table>`;
+ $('untouched').innerHTML=untouched.size?`<div class="box">Rubriques non prévues dans la réorganisation, laissées telles quelles : ${[...untouched].map(([k,n])=>`<b>${esc(k)}</b> (${n})`).join(', ')}. Vous pourrez les ranger ensuite à la main.</div>`:'';
+ const moved=PLAN.length;
+ $('checks').innerHTML=`<div class="box ${over?'warn':'good'}">${moved} fiche${moved>1?'s':''} vont changer de place sur ${DATA.length}.${over?` ${over} fiche(s) dépasseraient 4 niveaux et ne seront pas déplacées.`:' Aucune ne dépasse 4 niveaux.'} Le texte des fiches n’est pas modifié.</div>`;
+ $('apply').disabled=!moved;
+ $('status').className='box';$('status').textContent=`Connecté : ${USER} · ${DATA.length} fiches et ${CATS.length} lignes de classement chargées.`;
+ $('main').hidden=false;
+}
+
+/* ===== sauvegarde / application / restauration ===== */
+function download(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const cols=(P,empty)=>({rubrique:P[0]||(empty??null),sous_rubrique:P[1]||(empty??null),section:P[2]||(empty??null),sous_section:P[3]||(empty??null)});
+const log=t=>{$('log').hidden=false;$('log').textContent+=t+'\n';$('log').scrollTop=1e9};
+async function updateByPath(groups){
+ let done=0;
+ for(const {P,ids} of groups){for(let i=0;i<ids.length;i+=150){const r=await sb.from('citations').update(cols(P)).in('id',ids.slice(i,i+150));if(r.error)throw r.error}done+=ids.length;log(`  ${pk(P)} : ${ids.length} fiche(s)`)}
+ return done;
+}
+$('apply').addEventListener('click',async()=>{
+ const b=$('apply');if(!b.dataset.sure){b.dataset.sure='1';b.textContent=`Confirmer : déplacer ${PLAN.length} fiches`;return}
+ b.disabled=true;$('apply-note').textContent='En cours… ne fermez pas la page.';
+ try{
+  const backup={date:new Date().toISOString(),fiches:DATA.map(d=>({id:d.id,...cols(pathOf(d))})),categories:CATS.map(({id,cree_le,...r})=>r)};
+  try{localStorage.setItem('sauvegarde-classement',JSON.stringify(backup))}catch(e){}
+  download('sauvegarde-classement-'+backup.date.slice(0,16).replace(/[:T]/g,'-')+'.json',backup);
+  log('Sauvegarde téléchargée.');
+  // 1. fiches
+  const g=new Map();for(const {d,T} of PLAN){const k=pk(T);if(!g.has(k))g.set(k,{P:T,ids:[]});g.get(k).ids.push(d.id)}
+  log('Déplacement des fiches :');const n=await updateByPath([...g.values()]);
+  // 2. lignes de classement : on remplace celles des rubriques réorganisées
+  const touchedTops=new Set([...TOP,...PLAN.map(x=>x.d.rubrique)]);
+  const old=CATS.filter(c=>touchedTops.has(c.rubrique));
+  if(old.length){const r=await sb.from('categories').delete().in('id',old.map(c=>c.id));if(r.error)throw r.error}
+  const nodes=new Map();for(const d of DATA){const T=target(d)||null;const P=T&&T.length<=4?T:(TOP.includes(d.rubrique)?pathOf(d):null);if(!P)continue;for(let i=1;i<=P.length;i++)nodes.set(pk(P.slice(0,i)),P.slice(0,i))}
+  for(const c of old){const P=pathOf(c);if(TOP.includes(P[0]))for(let i=1;i<=P.length;i++)nodes.set(pk(P.slice(0,i)),P.slice(0,i))}
+  const rows=[...nodes.values()].map(P=>{const nm=P[P.length-1],par=P.slice(0,-1);const o=(par.length?ORDER[pk(par)]:TOP)||[];
+   const i=o.indexOf(nm);const ord=i>=0?i+1:(P.length===4&&BOOK_IDX.has(nm))?1e6+BOOK_IDX.get(nm):100+(NORD.get(pk(P))??5000)/1e4;
+   return {...cols(P,''),ordre:ord}});
+  for(let i=0;i<rows.length;i+=200){const r=await sb.from('categories').insert(rows.slice(i,i+200));if(r.error)throw r.error}
+  log(`Classement : ${rows.length} catégories enregistrées dans le nouvel ordre.`);
+  $('status').className='box good';$('status').innerHTML=`Réorganisation terminée : ${n} fiches déplacées. <a href="./">Ouvrez le fichier de citations</a> et rechargez la page (Cmd+Maj+R).`;
+  $('apply-note').textContent='Terminé.';
+  DATA=await fetchAll();const c=await sb.from('categories').select('*');CATS=c.data||[];
+ }catch(err){
+  log('ERREUR : '+(err.message||err));$('status').className='box warn';
+  $('status').textContent='La réorganisation s’est interrompue : '+(err.message||err)+'. Utilisez « Restaurer » avec le fichier de sauvegarde téléchargé.';
+ }
+});
+$('restore').addEventListener('click',async()=>{
+ const f=$('restore-file').files[0];let backup=null;
+ try{backup=f?JSON.parse(await f.text()):JSON.parse(localStorage.getItem('sauvegarde-classement')||'null')}catch(e){}
+ if(!backup||!backup.fiches){alertBox('Choisissez un fichier de sauvegarde valide.');return}
+ const b=$('restore');if(!b.dataset.sure){b.dataset.sure='1';b.textContent=`Confirmer la restauration du ${new Date(backup.date).toLocaleString('fr-FR')}`;return}
+ b.disabled=true;
+ try{
+  const cur=new Map((await fetchAll()).map(d=>[d.id,pk(pathOf(d))]));
+  const g=new Map();for(const x of backup.fiches){const P=[x.rubrique,x.sous_rubrique,x.section,x.sous_section].filter(Boolean);if(cur.get(x.id)===pk(P))continue;const k=pk(P);if(!g.has(k))g.set(k,{P,ids:[]});g.get(k).ids.push(x.id)}
+  log('Restauration des fiches :');await updateByPath([...g.values()]);
+  const all=(await sb.from('categories').select('id')).data||[];
+  if(all.length){const r=await sb.from('categories').delete().in('id',all.map(c=>c.id));if(r.error)throw r.error}
+  for(let i=0;i<backup.categories.length;i+=200){const r=await sb.from('categories').insert(backup.categories.slice(i,i+200));if(r.error)throw r.error}
+  $('status').className='box good';$('status').innerHTML='Classement restauré tel qu’il était. <a href="./">Retour au fichier</a>.';
+ }catch(err){log('ERREUR : '+(err.message||err));$('status').className='box warn';$('status').textContent='Restauration interrompue : '+(err.message||err)}
+ b.disabled=false;
+});
+function alertBox(t){$('status').className='box warn';$('status').textContent=t}
+start().catch(e=>{$('status').className='box warn';$('status').textContent='Erreur : '+(e.message||e)});
+}
+</script>
+</body>
+</html>
