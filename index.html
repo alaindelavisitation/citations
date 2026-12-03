@@ -57,6 +57,9 @@ aside h2:first-child{margin-top:0}
 .idx .tog{all:unset;box-sizing:border-box;flex:none;width:30px;display:grid;place-items:center;cursor:pointer;color:var(--mute);font-size:12px}
 .idx .tog:hover{color:var(--acc)}.idx .tog:focus-visible{outline:2px solid var(--acc)}
 .idx .tog.none{cursor:default}
+.idx li.dragging{opacity:.45}
+.idx li.drop-before{box-shadow:inset 0 3px 0 var(--acc)}.idx li.drop-after{box-shadow:inset 0 -3px 0 var(--acc)}
+body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .idx .addsub{color:var(--acc);font-size:13px;padding-left:34px;font-weight:500}
 .h2row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mini{all:unset;cursor:pointer;font:500 12px/1.3 Inter,sans-serif;color:var(--acc);padding:3px 4px;border-radius:4px}
@@ -530,7 +533,7 @@ function treeHTML(nodes,ed){
   const canOpen=named.length||(ed&&n.name&&L<MAXD()-1);
   const tog=canOpen?`<button class="tog" data-tog="${J}" aria-expanded="${open}" title="${open?'Replier':'Déplier'}">${open?'▾':'▸'}</button>`:'<span class="tog none"></span>';
   const on=eqP(st.path,P);
-  return `<li class="row l${L}">${tog}<button class="${L?'sb':'rb'}" data-p="${J}" aria-pressed="${on}"><span>${esc(n.name||'Sans rubrique')}</span><span class="n">${n.n}</span></button></li>`+
+  return `<li class="row l${L}"${ed&&n.name?` data-drag="${J}" title="Maintenez le clic pour faire glisser"`:''}>${tog}<button class="${L?'sb':'rb'}" data-p="${J}" aria-pressed="${on}"><span>${esc(n.name||'Sans rubrique')}</span><span class="n">${n.n}</span></button></li>`+
    (open?treeHTML(named,ed)+(ed&&n.name&&L<MAXD()-1?`<li><button class="addsub${L?' l2':''}" data-add="${J}">+ Nouvelle ${LVL[L+1]}</button></li>`:''):'');
  }).join('');
 }
@@ -885,6 +888,49 @@ async function rangerLivres(P){
  }
  const n=[...groups.values()].reduce((a,x)=>a+x.length,0);
  await resync();toast(`${n} fiche${n>1?'s':''} rangée${n>1?'s':''} dans ${groups.size} section${groups.size>1?'s':''} : ${[...groups.keys()].join(', ')}`);
+}
+/* glisser-déposer dans le panneau Classement (souris, même niveau) */
+let drag=null,noClick=false;
+const dragRows=()=>[...$('tree').querySelectorAll('li.row[data-drag]')];
+$('tree').addEventListener('pointerdown',e=>{
+ if(ROLE!=='editeur'||e.pointerType!=='mouse'||e.button!==0||e.target.closest('.tog'))return;
+ const li=e.target.closest('li.row[data-drag]');if(!li)return;
+ drag={li,P:JSON.parse(li.dataset.drag),y:e.clientY,active:false,to:null};
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.active){if(Math.abs(e.clientY-drag.y)<6)return;
+  if(!CATS_OK){drag=null;toast('Lancez d’abord « mise-a-jour-categories.sql » dans Supabase (voir le guide)');return}
+  drag.active=true;drag.li.classList.add('dragging');document.body.classList.add('dragmode')}
+ e.preventDefault();
+ const par=pk(drag.P.slice(0,-1)),L=drag.P.length;
+ const sib=dragRows().filter(li=>{const Q=JSON.parse(li.dataset.drag);return Q.length===L&&pk(Q.slice(0,-1))===par});
+ for(const li of sib)li.classList.remove('drop-before','drop-after');
+ let idx=sib.length;for(let i=0;i<sib.length;i++){const r=sib[i].getBoundingClientRect();if(e.clientY<r.top+r.height/2){idx=i;break}}
+ drag.to={sib,idx};
+ if(idx<sib.length)sib[idx].classList.add('drop-before');else if(sib.length)sib[sib.length-1].classList.add('drop-after');
+ // défilement automatique du panneau
+ const box=$('tree').getBoundingClientRect();if(e.clientY<box.top+24)$('tree').scrollTop-=12;else if(e.clientY>box.bottom-24)$('tree').scrollTop+=12;
+});
+document.addEventListener('pointerup',async()=>{
+ if(!drag)return;const d=drag;drag=null;
+ document.body.classList.remove('dragmode');for(const li of dragRows())li.classList.remove('dragging','drop-before','drop-after');
+ if(!d.active||!d.to)return;
+ noClick=true;setTimeout(()=>noClick=false,50);
+ const names=d.to.sib.map(li=>JSON.parse(li.dataset.drag).slice(-1)[0]);
+ const me=d.P[d.P.length-1],from=names.indexOf(me);let to=d.to.idx;if(to>from)to--;
+ if(from<0||to===from)return;
+ names.splice(from,1);names.splice(to,0,me);
+ try{await reorderSiblings(d.P.slice(0,-1),names);toast('Ordre enregistré')}catch(err){toast('Impossible : '+(err.message||err))}
+});
+$('tree').addEventListener('click',e=>{if(noClick){e.stopPropagation();e.preventDefault()}},true);
+async function reorderSiblings(parent,names){
+ await ensureCats();
+ const rows=names.map(nm=>catAt(parent.concat(nm))).filter(Boolean);
+ const v=rows.map(r=>r.ordre??0).sort((a,b)=>a-b);
+ for(let i=1;i<v.length;i++)if(v[i]<=v[i-1])v[i]=v[i-1]+1e-6;
+ for(let i=0;i<rows.length;i++)if(rows[i].ordre!==v[i]){const r=await sb.from('categories').update({ordre:v[i]}).eq('id',rows[i].id);if(r.error)throw r.error;rows[i].ordre=v[i]}
+ sidebar();run(true);
 }
 /* fenêtre d'action générique */
 let ACT=null;
