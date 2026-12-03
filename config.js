@@ -9,7 +9,7 @@
 //  Ne mettez JAMAIS ici la clé « secret » (sb_secret_…) ni « service_role ».
 // ============================================================
 window.CITATIONS_CONFIG = {
-  SUPABASE_URL: "https://ufkkjrzuehkbhgrnacdu.supabase.co/rest/v1/",
+  SUPABASE_URL: "https://ufkkjrzuehkbhgrnacdu.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_ALFU_jqlh4YDAh_5EaVNsg_yi6QqZ4Z",
   TITRE: "Fichier de citations"
 };
