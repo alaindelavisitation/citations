@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fichier de citations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400;1,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10141b);--paper:light-dark(#ffffff,#161b24);--ink:light-dark(#17181b,#e9e6df);
+--mute:light-dark(#5d6068,#a3a7b0);--rule:light-dark(#dfe1e6,#2a313d);--acc:light-dark(#1d3a6b,#8fb0e8);
+--accbg:light-dark(#e9eef7,#1c2638);--mark:light-dark(#fff0b3,#5a4a12);--bad:light-dark(#a3122a,#ff8a9a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+input,select,button,textarea{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea,.rich{min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);width:100%}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+button.danger{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.55;cursor:wait}
+label,.lab{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+label small,.lab small{font-weight:400;color:var(--mute)}
+.err{color:var(--bad);font-size:14px;min-height:1.4em;margin:8px 0 0}
+
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+#login form{width:min(400px,100%)}
+#login h1{font:500 40px/1.05 'EB Garamond',Georgia,serif;margin:0 0 6px}
+#login p{color:var(--mute);margin:0 0 18px}
+.linkbtn{all:unset;cursor:pointer;color:var(--acc);font-size:14px;text-decoration:underline;margin-top:14px;display:inline-block}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:12px max(4vw,16px)}
+.top{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+h1.t{font:500 26px/1.05 'EB Garamond',Georgia,serif;margin:0;flex:none}
+.searchbox{flex:1 1 300px;display:flex;gap:8px}
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:50px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:6px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:6}
+.menu-list button{display:block;width:100%;text-align:left;border:0}
+.menu-list .who-am-i{font-size:13px;color:var(--mute);padding:6px 14px 8px;border-bottom:1px solid var(--rule);margin-bottom:4px;white-space:normal}
+.wrap{max-width:1280px;margin:auto;padding:20px max(4vw,16px) 60px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:32px}
+aside h2{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);margin:20px 0 8px}
+aside h2:first-child{margin-top:0}
+.idx{list-style:none;margin:0;padding:0;max-height:44vh;overflow:auto;border-top:1px solid var(--rule)}
+.idx button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:8px;width:100%;padding:6px 4px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:14px}
+.idx button:hover,.idx button[aria-pressed=true]{color:var(--acc);background:var(--accbg)}
+.idx .rb{font-weight:600}
+.idx .sb{padding-left:20px;font-size:13.5px}
+.idx .n{color:var(--mute);font-variant-numeric:tabular-nums;font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{all:unset;cursor:pointer;font-size:13px;padding:3px 9px;border-radius:99px;background:var(--accbg);color:var(--acc)}
+.tag[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.count{font-size:15px;color:var(--mute)}.count b{color:var(--ink)}
+.active{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);background:none;min-height:auto}
+.grp{font:500 22px/1.2 'EB Garamond',Georgia,serif;margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.grp:first-child{margin-top:0}.grp span{color:var(--mute)}
+.livre{font:600 13px/1.3 Inter,sans-serif;color:var(--acc);margin:18px 0 10px;letter-spacing:.01em}.livre span{color:var(--mute);font-weight:400}
+.hint{font-size:12.5px;color:var(--acc);min-height:1.2em;margin-top:4px}
+.fiche{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:20px 22px 16px;margin-bottom:14px;box-shadow:0 1px 0 var(--rule),0 3px 0 -1px var(--paper),0 4px 0 -1px var(--rule)}
+.who{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.who button.a{all:unset;cursor:pointer;font:600 14px/1.3 Inter,sans-serif;color:var(--acc)}
+.who .no{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.txt{font:400 19px/1.5 'EB Garamond',Georgia,serif;margin:10px 0 12px;white-space:pre-line;max-width:70ch}
+.txt b{font-weight:700}
+.txt.cut{max-height:12.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.ref{font-size:13.5px;color:var(--mute);margin:0 0 10px;max-width:80ch;white-space:pre-line}
+.orig{font:16px/1.5 'EB Garamond',serif;color:var(--mute);border-left:2px solid var(--rule);padding-left:12px;margin:0 0 12px;white-space:pre-line}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.small{font-size:13px;min-height:36px;padding:4px 10px}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+.more{display:block;margin:20px auto}
+.empty,.load{padding:60px 0;text-align:center;color:var(--mute);font-size:17px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1}
+
+dialog{border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);padding:0;width:min(820px,96vw);max-height:94vh}
+dialog::backdrop{background:rgba(10,14,20,.45)}
+dialog form{padding:22px 24px}
+dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+.rich{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:46vh}
+.rich:empty::before{content:attr(data-ph);color:var(--mute)}
+#f-texte{font:19px/1.5 'EB Garamond',Georgia,serif;min-height:220px}
+#f-ref{min-height:64px}#f-orig{min-height:64px;font:17px/1.5 'EB Garamond',serif}
+.tb{display:flex;gap:4px;margin:0 0 6px}
+.tb button{min-height:34px;min-width:38px;padding:2px 8px;font-size:15px}
+.dlg-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:20px;padding-top:16px;border-top:1px solid var(--rule)}
+.dlg-foot div{display:flex;gap:8px;flex-wrap:wrap}
+.refs{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.refs button{all:unset;cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0;white-space:normal}
+.meta{font-size:12.5px;color:var(--mute);margin-top:10px}
+.mobfilters{display:none}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}
+ aside{display:none}aside.open{display:block}.mobfilters{display:inline-flex}.idx{max-height:36vh}.txt{font-size:18px}}
+@media(max-width:600px){header{position:static}.grid2{grid-template-columns:minmax(0,1fr)}dialog form{padding:18px 16px}}
+</style>
+</head>
+<body>
+
+<!-- ============ CONNEXION ============ -->
+<section id="login" hidden>
+ <form id="login-form">
+  <h1 class="titre">Fichier de citations</h1>
+  <p>Accès réservé. Connectez-vous avec le compte qui vous a été donné.</p>
+  <label for="l-email">Adresse e-mail</label>
+  <input id="l-email" type="email" autocomplete="username" required>
+  <label for="l-pass">Mot de passe</label>
+  <input id="l-pass" type="password" autocomplete="current-password" required>
+  <div style="margin-top:18px"><button class="pri" id="l-go" type="submit" style="width:100%">Se connecter</button></div>
+  <p class="err" id="l-err" role="alert"></p>
+  <button class="linkbtn" type="button" id="l-forgot">Mot de passe oublié ?</button>
+ </form>
+</section>
+
+<!-- ============ APPLICATION ============ -->
+<div id="app" hidden>
+<header><div class="top">
+ <h1 class="t titre">Fichier de citations</h1>
+ <div class="searchbox">
+  <input id="q" type="search" placeholder="Rechercher un mot, un auteur, une référence…" aria-label="Rechercher" autocomplete="off">
+  <button id="rand" title="Une fiche au hasard">Au hasard</button>
+ </div>
+ <button class="pri" id="add" hidden>+ Nouvelle citation</button>
+ <div class="menu">
+  <button id="menu-btn" aria-haspopup="true" aria-expanded="false">Menu</button>
+  <div class="menu-list" id="menu-list" hidden>
+   <div class="who-am-i" id="whoami"></div>
+   <button id="m-export">Exporter en Excel</button>
+   <button id="m-reload">Recharger les fiches</button>
+   <button id="m-pass">Changer mon mot de passe</button>
+   <button id="m-out">Se déconnecter</button>
+  </div>
+ </div>
+</div></header>
+
+<div class="wrap">
+ <aside id="side">
+  <h2>Chercher dans</h2>
+  <select id="field" aria-label="Champ de recherche">
+   <option value="all">Tous les champs</option><option value="t">Texte de la citation</option>
+   <option value="q">Auteur / « Qui ? »</option><option value="r">Référence</option><option value="k">Mots-clés</option>
+  </select>
+  <h2>Classement</h2>
+  <ul class="idx" id="tree"></ul>
+  <h2 id="bible-h">Livres de la Bible <small style="font-weight:400">ordre biblique</small></h2>
+  <ul class="idx" id="bible"></ul>
+  <h2>Qui ? <small style="font-weight:400">hors références bibliques</small></h2>
+  <input id="afilter" type="search" placeholder="Filtrer la liste…" aria-label="Filtrer les auteurs" style="margin-bottom:6px">
+  <ul class="idx" id="authors"></ul>
+  <h2>Mots-clés fréquents</h2>
+  <div class="tags" id="kws"></div>
+ </aside>
+ <main>
+  <div class="bar">
+   <div class="count" id="count">Chargement…</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="mobfilters" id="mob">Filtres</button>
+    <select id="sort" aria-label="Trier" style="width:auto">
+     <option value="file">Classement du fichier</option><option value="recent">Dernières modifiées</option>
+     <option value="author">Par « Qui ? »</option><option value="short">Plus courtes d'abord</option><option value="long">Plus longues d'abord</option>
+    </select>
+   </div>
+  </div>
+  <div class="active" id="active"></div>
+  <div id="list"><div class="load" id="load">Ouverture du fichier…</div></div>
+ </main>
+</div>
+</div>
+
+<!-- ============ FORMULAIRE DE SAISIE ============ -->
+<dialog id="dlg">
+ <form id="edit-form" method="dialog">
+  <h2 id="dlg-title">Nouvelle citation</h2>
+  <div class="grid2">
+   <div><label for="f-rub">Rubrique <small>ex. AT, Thomas d’Aquin</small></label>
+    <input id="f-rub" list="dl-rub" autocomplete="off"><datalist id="dl-rub"></datalist></div>
+   <div><label for="f-srub">Sous-rubrique <small>facultatif</small></label>
+    <input id="f-srub" list="dl-srub" autocomplete="off"><datalist id="dl-srub"></datalist></div>
+   <div><label for="f-qui">Qui ? <small>auteur ou référence biblique</small></label>
+    <input id="f-qui" list="dl-qui" autocomplete="off"><datalist id="dl-qui"></datalist>
+    <div class="hint" id="f-bib" aria-live="polite"></div></div>
+   <div><label for="f-date">Date / ISBN</label><input id="f-date" autocomplete="off"></div>
+  </div>
+
+  <div class="lab" id="lab-ref">Référence &amp; renvois</div>
+  <div class="tb" data-for="f-ref"><button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>G</b></button><button type="button" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné (Ctrl+U)"><u>S</u></button></div>
+  <div class="rich" id="f-ref" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-ref"></div>
+  <div class="refs" id="f-refs"></div>
+
+  <div class="lab" id="lab-texte">Citation</div>
+  <div class="tb" data-for="f-texte"><button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>G</b></button><button type="button" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné (Ctrl+U)"><u>S</u></button></div>
+  <div class="rich" id="f-texte" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-texte" data-ph="Tapez ou collez la citation (la mise en forme de Word est conservée)"></div>
+
+  <label for="f-kw">Mots clefs / marqueurs <small>séparés par des espaces</small></label>
+  <input id="f-kw" autocomplete="off">
+
+  <div class="lab" id="lab-orig">Dans la langue originale <small>facultatif</small></div>
+  <div class="tb" data-for="f-orig"><button type="button" data-cmd="bold" title="Gras"><b>G</b></button><button type="button" data-cmd="italic" title="Italique"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné"><u>S</u></button></div>
+  <div class="rich" id="f-orig" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-orig"></div>
+
+  <div class="meta" id="f-meta"></div>
+  <p class="err" id="f-err" role="alert"></p>
+  <div class="dlg-foot">
+   <div><button type="button" class="danger" id="f-del" hidden>Supprimer</button></div>
+   <div><button type="button" id="f-cancel">Annuler</button><button type="submit" class="pri" id="f-save">Enregistrer</button></div>
+  </div>
+ </form>
+</dialog>
+
+<!-- ============ MOT DE PASSE ============ -->
+<dialog id="dlg-pass" style="width:min(440px,96vw)">
+ <form id="pass-form" method="dialog">
+  <h2>Nouveau mot de passe</h2>
+  <label for="p-new">Mot de passe <small>8 caractères minimum</small></label>
+  <input id="p-new" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="p-new2">Le retaper</label>
+  <input id="p-new2" type="password" autocomplete="new-password" minlength="8" required>
+  <p class="err" id="p-err" role="alert"></p>
+  <div class="dlg-foot"><div></div><div><button type="button" id="p-cancel">Annuler</button><button type="submit" class="pri">Enregistrer</button></div></div>
+ </form>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
+<script>
+{
+const CFG=window.CITATIONS_CONFIG||{};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,"'");
+const STOP=new Set('de du la le les des à a et en d l au aux un une sur par pour dans ou'.split(' '));
+let tm;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('toast').classList.remove('on'),2200)};
+document.title=CFG.TITRE||document.title;
+for(const e of document.querySelectorAll('.titre'))e.textContent=CFG.TITRE||'Fichier de citations';
+
+/* ===== Mise en forme : seules les balises gras / italique / souligné sont gardées ===== */
+const parser=new DOMParser();
+const parse=h=>parser.parseFromString('<body>'+String(h??'')+'</body>','text/html').body;
+const BLOCK=new Set(['DIV','P','LI','TR','H1','H2','H3','H4','H5','H6','BLOCKQUOTE']);
+// Transforme n'importe quel HTML (stocké, collé depuis Word, tapé) en texte sûr avec <b> <i> <u> et des sauts de ligne
+function clean(node,terms){
+ let out='';
+ for(const n of node.childNodes){
+  if(n.nodeType===3){out+=terms?hl(n.nodeValue,terms):esc(n.nodeValue);continue}
+  if(n.nodeType!==1)continue;
+  const tag=n.tagName;
+  if(tag==='SCRIPT'||tag==='STYLE'||tag==='TEMPLATE')continue;
+  if(tag==='BR'){out+='\n';continue}
+  let inner=clean(n,terms);
+  const s=n.style||{};
+  const fw=String(s.fontWeight||'');
+  const isB=tag==='B'||tag==='STRONG'||fw==='bold'||parseInt(fw)>=600;
+  const isI=tag==='I'||tag==='EM'||s.fontStyle==='italic';
+  const isU=tag==='U'||String(s.textDecoration||s.textDecorationLine||'').includes('underline');
+  if(inner.trim()){
+   if(isU)inner='<u>'+inner+'</u>';
+   if(isI)inner='<i>'+inner+'</i>';
+   if(isB)inner='<b>'+inner+'</b>';
+  }
+  if(BLOCK.has(tag)&&out&&!out.endsWith('\n'))out+='\n';
+  out+=inner;
+  if(BLOCK.has(tag)&&!out.endsWith('\n'))out+='\n';
+ }
+ return out;
+}
+const tidy=s=>s.replace(/ /g,' ').replace(/\n{3,}/g,'\n\n').replace(/^\s+|\s+$/g,'');
+const fmt=(h,terms)=>clean(parse(h),terms);                 // pour l'affichage
+const toPlain=h=>parse(h).textContent;                        // pour la recherche
+const toEditor=h=>clean(parse(h)).replace(/\n/g,'<br>');      // pour l'éditeur
+const fromEditor=el=>{const v=tidy(clean(el));return v||null};
+
+if(!CFG.SUPABASE_URL||CFG.SUPABASE_URL.includes('VOTRE-PROJET')){
+ document.body.innerHTML='<div class="empty" style="padding:60px 20px">Le logiciel n\'est pas encore relié à la base : remplissez le fichier <b>config.js</b> (voir le guide d\'installation).</div>';
+ throw new Error('config manquante');
+}
+const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+
+let DATA=[],res=[],shown=40,ROLE=null,EMAIL='',editing=null,started=false,GROUPS=[];
+const st={q:'',field:'all',author:'',kw:'',rub:'',srub:null,livre:'',sort:'file'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('citst2')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('citst2',JSON.stringify(st))}catch(e){}};
+
+/* ---------- données ---------- */
+function prep(d){
+ d.p={t:toPlain(d.texte),r:toPlain(d.reference),o:toPlain(d.langue_originale)};
+ d.n={t:norm(d.p.t),q:norm(d.qui),r:norm(d.p.r),k:norm(d.mots_cles),o:norm(d.p.o)};
+ d.kw=[...new Set(d.n.k.split(/[\s,;/]+/).filter(w=>w.length>2&&!STOP.has(w)))];
+ d.rubrique=d.rubrique||'';d.sous_rubrique=d.sous_rubrique||'';
+ d.bib=parseBible(d.qui,d.rubrique);
+ return d;
+}
+async function fetchAll(){
+ let all=[],from=0;
+ for(;;){
+  const {data,error}=await sb.from('citations').select('*').order('ordre',{ascending:true,nullsFirst:false}).order('id').range(from,from+999);
+  if(error)throw error;
+  all=all.concat(data);const l=$('load');if(l)l.textContent='Ouverture du fichier… '+all.length+' fiches';
+  if(data.length<1000)break;from+=1000;
+ }
+ return all.map(prep);
+}
+const ordOf=d=>d.ordre??(1e7+d.id);
+
+/* ---------- Références bibliques : livre, chapitre, verset, dans l'ordre de la Bible ---------- */
+// [abréviation affichée, nom, variantes acceptées]. Ordre : canon catholique (Bible de Jérusalem).
+const BOOKS=[
+ ['Gn','Genèse','gen ge genese'],['Ex','Exode','exo exode'],['Lv','Lévitique','lev levitique'],['Nb','Nombres','nomb nombres no'],
+ ['Dt','Deutéronome','deut deuteronome'],['Jos','Josué','josue'],['Jg','Juges','jug juges'],['Rt','Ruth','ru ruth'],
+ ['1 S','1 Samuel','1sam 1sm 1samuel'],['2 S','2 Samuel','2sam 2sm 2samuel'],['1 R','1 Rois','1rois 1ro'],['2 R','2 Rois','2rois 2ro'],
+ ['1 Ch','1 Chroniques','1chr 1chroniques 1par'],['2 Ch','2 Chroniques','2chr 2chroniques 2par'],['Esd','Esdras','esdras'],['Ne','Néhémie','neh nehemie'],
+ ['Tb','Tobie','tob tobie'],['Jdt','Judith','judith'],['Est','Esther','esth esther'],['1 M','1 Maccabées','1mac 1maccabees'],['2 M','2 Maccabées','2mac 2maccabees'],
+ ['Jb','Job','job'],['Ps','Psaumes','psaume psaumes'],['Pr','Proverbes','prov proverbes'],['Qo','Qohélet','qoh qohelet eccl ecc ecclesiaste'],
+ ['Ct','Cantique des cantiques','cant cantique'],['Sg','Sagesse','sag sagesse'],['Si','Siracide','sir siracide eccli ecclesiastique'],
+ ['Is','Isaïe','isa isaie es esaie'],['Jr','Jérémie','jer jeremie'],['Lm','Lamentations','lam lamentations'],['Ba','Baruch','bar baruch'],
+ ['Ez','Ézéchiel','ezk ezech ezechiel'],['Dn','Daniel','dan daniel'],['Os','Osée','osee'],['Jl','Joël','joel'],['Am','Amos','amos'],['Ab','Abdias','abd abdias'],
+ ['Jon','Jonas','jonas'],['Mi','Michée','mich michee'],['Na','Nahum','nah nahum'],['Ha','Habacuc','hab habacuc'],['So','Sophonie','soph sophonie'],
+ ['Ag','Aggée','agg aggee'],['Za','Zacharie','zac zach zacharie'],['Ml','Malachie','mal malachie'],
+ ['Mt','Matthieu','matt mat matthieu'],['Mc','Marc','marc'],['Lc','Luc','luc'],['Jn','Jean','jean'],['Ac','Actes des Apôtres','act actes'],
+ ['Rm','Romains','rom romains'],['1 Co','1 Corinthiens','1cor 1corinthiens'],['2 Co','2 Corinthiens','2cor 2corinthiens'],['Ga','Galates','gal galates'],
+ ['Ep','Éphésiens','eph ephesiens'],['Ph','Philippiens','phil philippiens'],['Col','Colossiens','colossiens'],
+ ['1 Th','1 Thessaloniciens','1thes 1thess 1thessaloniciens'],['2 Th','2 Thessaloniciens','2thes 2thess 2thessaloniciens'],
+ ['1 Tm','1 Timothée','1tim 1timothee'],['2 Tm','2 Timothée','2tim 2timothee'],['Tt','Tite','tite'],['Phm','Philémon','philem philemon'],
+ ['He','Hébreux','heb hebreux'],['Jc','Jacques','jac jacques'],['1 P','1 Pierre','1pi 1pierre'],['2 P','2 Pierre','2pi 2pierre'],
+ ['1 Jn','1 Jean','1jean'],['2 Jn','2 Jean','2jean'],['3 Jn','3 Jean','3jean'],['Jude','Jude','jud jude'],['Ap','Apocalypse','apoc apocalypse']];
+const BOOK_KEY=new Map();   // clé normalisée -> n° du livre
+const bkey=s=>norm(s).replace(/[\s.]/g,'');
+BOOKS.forEach(([ab,name,alts],i)=>{
+ const k=bkey(ab);BOOK_KEY.set(k,i);
+ for(const a of alts.split(' '))if(!BOOK_KEY.has(a))BOOK_KEY.set(a,i);
+});
+// Une fiche est « biblique » si « Qui ? » commence par un livre suivi d'un chapitre (Gn 34,5),
+// ou si elle est rangée dans une rubrique AT / NT (« Rm », « Psaumes »).
+// Ainsi « Jean Cassien » ou « Jean-Paul II » ne sont pas pris pour l'Évangile de Jean.
+const BIB_RUB=new Set(['at','nt','ancien testament','nouveau testament','bible','ecriture']);
+const TOKEN=/(?:^|[\s;(\/])((?:[1-3]\s?|i{1,3}\s))?([a-zà-ÿ]+)\.?(?=$|[\s\d,.;)])\s*(\d+)?(?:\s*[,.:]\s*(\d+))?/gi;
+function parseBible(qui,rub){
+ const s=String(qui||'').trim();if(!s)return null;
+ const inBible=BIB_RUB.has(norm(rub||''));
+ TOKEN.lastIndex=0;let m,first=null;
+ while((m=TOKEN.exec(s))){
+  let pre=(m[1]||'').replace(/\s/g,'').toLowerCase();pre=pre==='iii'?'3':pre==='ii'?'2':pre==='i'?'1':pre;
+  const k=pre+norm(m[2]);
+  if(!BOOK_KEY.has(k)){if(!first)return null;continue}   // le 1er mot doit être un livre
+  const idx=BOOK_KEY.get(k),chap=m[3]?+m[3]:0,vers=m[4]?+m[4]:0;
+  if(!first){
+   if(m.index>0&&s.slice(0,m.index).trim())return null;
+   if(!chap&&!inBible)return null;
+   if(!chap&&/^[\s]*-/.test(s.slice(TOKEN.lastIndex)))return null;    // « Jean-Paul »
+   first={idx,chap,vers};
+   if(chap)break;
+  }else if(idx===first.idx&&chap){first.chap=chap;first.vers=vers;break}  // « Psaumes dont Ps 1,1 »
+  else break;
+ }
+ if(!first)return null;
+ const b=BOOKS[first.idx];
+ return {...first,ab:b[0],name:b[1]};
+}
+// Comparaison : sans référence d'abord, puis livre, chapitre, verset ; à égalité, l'ordre du fichier
+function bibCmp(a,b){
+ const A=a.bib,B=b.bib;
+ if(A&&B)return A.idx-B.idx||A.chap-B.chap||A.vers-B.vers;
+ if(A||B)return A?1:-1;
+ return 0;
+}
+const inGroup=(a,b)=>bibCmp(a,b)||ordOf(a)-ordOf(b);
+const coll=new Intl.Collator('fr',{numeric:true,sensitivity:'base'});
+
+/* ---------- connexion ---------- */
+function showLogin(msg){$('app').hidden=true;$('login').hidden=false;$('l-err').textContent=msg||'';started=false}
+async function start(session){
+ if(started)return;started=true;
+ EMAIL=session.user.email||'';
+ const {data:role,error}=await sb.rpc('mon_role');
+ if(error||!role){await sb.auth.signOut();showLogin('Ce compte n\'est pas autorisé à consulter le fichier. Demandez à l\'administrateur de vous ajouter.');return}
+ ROLE=role;
+ $('whoami').textContent=EMAIL+' · '+(ROLE==='editeur'?'peut modifier':'consultation seule');
+ $('add').hidden=ROLE!=='editeur';
+ $('login').hidden=true;$('app').hidden=false;
+ $('q').value=st.q;$('field').value=st.field;$('sort').value=st.sort;
+ try{DATA=await fetchAll()}catch(e){$('list').innerHTML='<div class="empty">Impossible de charger les fiches : '+esc(e.message)+'</div>';return}
+ sidebar();run();
+}
+$('login-form').addEventListener('submit',async e=>{
+ e.preventDefault();$('l-go').disabled=true;$('l-err').textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('l-email').value.trim(),password:$('l-pass').value});
+ $('l-go').disabled=false;
+ if(error)$('l-err').textContent=error.message.includes('Invalid')?'Adresse ou mot de passe incorrect.':error.message;
+});
+$('l-forgot').addEventListener('click',async()=>{
+ const email=$('l-email').value.trim();
+ if(!email){$('l-err').textContent='Saisissez d\'abord votre adresse e-mail ci-dessus.';return}
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ $('l-err').textContent=error?error.message:'Si ce compte existe, un e-mail de réinitialisation vient d\'être envoyé.';
+});
+sb.auth.onAuthStateChange((ev,session)=>{
+ if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openPass(),0);
+ if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'||ev==='PASSWORD_RECOVERY'))setTimeout(()=>start(session),0);
+ if(ev==='SIGNED_OUT'||(ev==='INITIAL_SESSION'&&!session))showLogin();
+});
+
+/* ---------- panneau de gauche ---------- */
+function buildGroups(){
+ // rubriques et sous-rubriques, dans l'ordre du fichier
+ const m=new Map();
+ for(const d of DATA){
+  if(!m.has(d.rubrique))m.set(d.rubrique,{name:d.rubrique,ord:ordOf(d),n:0,subs:new Map()});
+  const r=m.get(d.rubrique);r.n++;r.ord=Math.min(r.ord,ordOf(d));
+  if(!r.subs.has(d.sous_rubrique))r.subs.set(d.sous_rubrique,{name:d.sous_rubrique,ord:ordOf(d),n:0});
+  const s=r.subs.get(d.sous_rubrique);s.n++;s.ord=Math.min(s.ord,ordOf(d));
+ }
+ GROUPS=[...m.values()].sort((a,b)=>a.ord-b.ord).map(r=>({...r,subs:[...r.subs.values()].sort((a,b)=>a.ord-b.ord)}));
+}
+function sidebar(){
+ buildGroups();
+ $('tree').innerHTML=GROUPS.map(r=>{
+  const on=st.rub===r.name;
+  const subs=r.subs.filter(s=>s.name);
+  return `<li><button class="rb" data-rub="${esc(r.name)}" aria-pressed="${on&&st.srub===null}"><span>${esc(r.name||'Sans rubrique')}</span><span class="n">${r.n}</span></button></li>`+
+   (on?subs.map(s=>`<li><button class="sb" data-rub="${esc(r.name)}" data-srub="${esc(s.name)}" aria-pressed="${st.srub===s.name}"><span>${esc(s.name)}</span><span class="n">${s.n}</span></button></li>`).join(''):'');
+ }).join('');
+ const bc=new Map();for(const d of DATA)if(d.bib)bc.set(d.bib.idx,(bc.get(d.bib.idx)||0)+1);
+ $('bible').innerHTML=[...bc.entries()].sort((a,b)=>a[0]-b[0]).map(([i,n])=>`<li><button data-livre="${esc(BOOKS[i][0])}" aria-pressed="${st.livre===BOOKS[i][0]}"><span>${esc(BOOKS[i][1])} <span class="n">(${esc(BOOKS[i][0])})</span></span><span class="n">${n}</span></button></li>`).join('');
+ $('bible').hidden=$('bible-h').hidden=!bc.size;
+ const c={};for(const d of DATA){if(d.bib)continue;const a=d.qui||'(sans auteur)';c[a]=(c[a]||0)+1}
+ const A=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr'));
+ const f=norm($('afilter').value);
+ $('authors').innerHTML=A.filter(([a])=>!f||norm(a).includes(f)).map(([a,n])=>`<li><button data-a="${esc(a)}" aria-pressed="${st.author===a}"><span>${esc(a)}</span><span class="n">${n}</span></button></li>`).join('');
+ const k={};for(const d of DATA)for(const w of d.kw)k[w]=(k[w]||0)+1;
+ $('kws').innerHTML=Object.entries(k).sort((a,b)=>b[1]-a[1]).slice(0,45).map(([w,n])=>`<button class="tag" data-k="${esc(w)}" aria-pressed="${st.kw===w}" title="${n} fiches">${esc(w)}</button>`).join('');
+ $('dl-qui').innerHTML=A.filter(([a])=>a!=='(sans auteur)').map(([a])=>`<option value="${esc(a)}">`).join('');
+ $('dl-rub').innerHTML=GROUPS.filter(r=>r.name).map(r=>`<option value="${esc(r.name)}">`).join('');
+}
+
+/* ---------- liste ---------- */
+function run(keep){
+ const terms=norm(st.q).split(/\s+/).filter(Boolean);
+ const F=st.field==='all'?['t','q','r','k','o']:[st.field];
+ res=DATA.filter(d=>{
+  if(st.rub!==''&&st.rub!=null&&d.rubrique!==st.rub)return false;
+  if(st.srub!=null&&d.sous_rubrique!==st.srub)return false;
+  if(st.author&&(d.qui||'(sans auteur)')!==st.author)return false;
+  if(st.livre&&(!d.bib||d.bib.ab!==st.livre))return false;
+  if(st.kw&&!d.kw.includes(st.kw))return false;
+  return terms.every(t=>F.some(f=>d.n[f].includes(t)));
+ });
+ if(st.sort==='author')res.sort((a,b)=>(a.bib&&b.bib?bibCmp(a,b):a.bib?-1:b.bib?1:coll.compare(a.qui||'',b.qui||''))||ordOf(a)-ordOf(b));
+ else if(st.sort==='short')res.sort((a,b)=>a.p.t.length-b.p.t.length);
+ else if(st.sort==='long')res.sort((a,b)=>b.p.t.length-a.p.t.length);
+ else if(st.sort==='recent')res.sort((a,b)=>String(b.modifie_le).localeCompare(String(a.modifie_le)));
+ else{const go=new Map();GROUPS.forEach((r,i)=>r.subs.forEach((s,j)=>go.set(r.name+'\u0001'+s.name,i*1000+j)));
+  res.sort((a,b)=>(go.get(a.rubrique+'\u0001'+a.sous_rubrique)-go.get(b.rubrique+'\u0001'+b.sous_rubrique))||inGroup(a,b))}
+ if(!keep)shown=40;
+ render(terms);save();
+}
+function hl(text,terms){
+ text=String(text??'');if(!terms||!terms.length)return esc(text);
+ const src=norm(text);if(src.length!==text.length)return esc(text);
+ const marks=[];
+ for(const t of terms){let i=0;while((i=src.indexOf(t,i))>-1){marks.push([i,i+t.length]);i+=t.length}}
+ if(!marks.length)return esc(text);
+ marks.sort((a,b)=>a[0]-b[0]);let out='',p=0;
+ for(const [s,e] of marks){if(s<p)continue;out+=esc(text.slice(p,s))+'<mark>'+esc(text.slice(s,e))+'</mark>';p=e}
+ return out+esc(text.slice(p));
+}
+function card(d,terms){
+ const long=d.p.t.length>700;const ed=ROLE==='editeur';
+ const place=[d.rubrique,d.sous_rubrique].filter(Boolean).join(' › ');
+ return `<article class="fiche" data-id="${d.id}">
+ <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}">${hl(d.qui||'Sans auteur',terms)}</button><span class="no">${esc(place)}${d.ligne_excel?' · ligne '+d.ligne_excel:''}</span></div>
+ <div class="txt${long?' cut':''}">${d.texte?fmt(d.texte,terms):'(pas de texte)'}</div>
+ ${d.langue_originale?`<div class="orig">${fmt(d.langue_originale,terms)}</div>`:''}
+ ${d.reference||d.date_isbn?`<div class="ref">${fmt(d.reference,terms)}${d.date_isbn?(d.reference?' · ':'')+esc(d.date_isbn):''}</div>`:''}
+ <div class="foot"><div class="tags">${d.kw.map(w=>`<button class="tag" data-k="${esc(w)}" aria-pressed="${st.kw===w}">${esc(w)}</button>`).join('')}</div>
+ <div class="acts">${long?'<button class="small" data-x="open">Lire tout</button>':''}<button class="small" data-x="copy">Copier</button>${ed?'<button class="small" data-x="same" title="Nouvelle fiche dans le même groupe, avec le même auteur et la même référence">+ Même livre</button><button class="small" data-x="edit">Modifier</button>':''}</div></div>
+ </article>`;
+}
+function render(terms){
+ const n=res.length;
+ $('count').innerHTML=`<b>${n.toLocaleString('fr-FR')}</b> fiche${n>1?'s':''} sur ${DATA.length.toLocaleString('fr-FR')}`;
+ const ch=[];
+ if(st.rub)ch.push(`<button class="chip" data-clear="rub">Rubrique : ${esc(st.rub)}${st.srub?' › '+esc(st.srub):''} ×</button>`);
+ if(st.livre){const b=BOOKS.find(x=>x[0]===st.livre);ch.push(`<button class="chip" data-clear="livre">Livre : ${esc(b?b[1]:st.livre)} ×</button>`)}
+ if(st.author)ch.push(`<button class="chip" data-clear="author">Qui : ${esc(st.author)} ×</button>`);
+ if(st.kw)ch.push(`<button class="chip" data-clear="kw">Mot-clé : ${esc(st.kw)} ×</button>`);
+ if(st.q)ch.push(`<button class="chip" data-clear="q">« ${esc(st.q)} » ×</button>`);
+ $('active').innerHTML=ch.join('');$('active').style.marginBottom=ch.length?'14px':'0';
+ if(!n){$('list').innerHTML='<div class="empty">Aucune fiche ne correspond. Essayez un autre mot ou retirez un filtre.</div>';return}
+ let html='',last=null,lastBk=null;
+ for(const d of res.slice(0,shown)){
+  if(st.sort==='file'){const g=d.rubrique+'\u0001'+d.sous_rubrique;
+   if(g!==last){html+=`<h3 class="grp">${esc(d.rubrique||'Sans rubrique')}${d.sous_rubrique?' <span>› '+esc(d.sous_rubrique)+'</span>':''}</h3>`;last=g;lastBk=null}}
+  if((st.sort==='file'||st.sort==='author')&&d.bib&&d.bib.idx!==lastBk){html+=`<h4 class="livre">${esc(d.bib.name)} <span>(${esc(d.bib.ab)})</span></h4>`;lastBk=d.bib.idx}
+  html+=card(d,terms);
+ }
+ if(n>shown)html+=`<button class="more" id="more">Afficher ${Math.min(40,n-shown)} fiches de plus</button>`;
+ $('list').innerHTML=html;
+}
+
+/* ---------- formulaire de saisie ---------- */
+const INPUTS={qui:'f-qui',mots_cles:'f-kw',date_isbn:'f-date',rubrique:'f-rub',sous_rubrique:'f-srub'};
+const RICH={reference:'f-ref',texte:'f-texte',langue_originale:'f-orig'};
+function refsFor(qui){
+ const seen=new Map();
+ for(const d of DATA)if(qui&&d.qui===qui&&d.reference)seen.set(d.p.r,d.reference);
+ const r=[...seen.values()].slice(-4).reverse();
+ $('f-refs').innerHTML=r.map((x,i)=>{const p=toPlain(x);return `<button type="button" data-i="${i}">↳ Reprendre : ${esc(p.length>110?p.slice(0,110)+'…':p)}</button>`}).join('');
+ $('f-refs').dataset.list=JSON.stringify(r);
+}
+function subsFor(rub){
+ const g=GROUPS.find(r=>r.name===rub);
+ $('dl-srub').innerHTML=g?g.subs.filter(s=>s.name).map(s=>`<option value="${esc(s.name)}">`).join(''):'';
+}
+function openEdit(d,prefill){
+ editing=d||null;
+ $('dlg-title').textContent=d?'Modifier la citation':'Nouvelle citation';
+ const src=d||prefill||{};
+ for(const [k,id] of Object.entries(INPUTS))$(id).value=src[k]||'';
+ for(const [k,id] of Object.entries(RICH))$(id).innerHTML=src[k]?toEditor(src[k]):'';
+ $('f-del').hidden=!d;$('f-del').dataset.sure='';$('f-del').textContent='Supprimer';
+ $('f-err').textContent='';
+ $('f-meta').textContent=d&&d.modifie_le?'Dernière modification le '+new Date(d.modifie_le).toLocaleString('fr-FR')+(d.modifie_par?' par '+d.modifie_par:''):'';
+ refsFor($('f-qui').value);subsFor($('f-rub').value);bibHint();
+ $('dlg').showModal();
+ (d||prefill?.qui?$('f-texte'):$('f-rub')).focus();
+}
+function newOrdre(rub,srub,current){
+ const same=DATA.filter(x=>x.rubrique===rub&&x.sous_rubrique===srub&&x!==current);
+ if(current&&current.rubrique===rub&&current.sous_rubrique===srub&&current.ordre!=null)return current.ordre;
+ if(same.length){const mx=Math.max(...same.map(ordOf));
+  const after=DATA.filter(x=>ordOf(x)>mx).map(ordOf);const nx=after.length?Math.min(...after):mx+1;return (mx+nx)/2}
+ const rr=DATA.filter(x=>x.rubrique===rub&&x!==current);
+ if(rr.length){const mx=Math.max(...rr.map(ordOf));const after=DATA.filter(x=>ordOf(x)>mx).map(ordOf);const nx=after.length?Math.min(...after):mx+1;return (mx+nx)/2}
+ return DATA.length?Math.max(...DATA.map(ordOf).filter(v=>v<1e7))+1:1;
+}
+$('f-qui').addEventListener('change',e=>refsFor(e.target.value));
+function bibHint(){const b=parseBible($('f-qui').value,$('f-rub').value);
+ $('f-bib').textContent=b?'Rangé avec : '+b.name+(b.chap?', ch. '+b.chap+(b.vers?', v. '+b.vers:''):''):'';}
+$('f-qui').addEventListener('input',bibHint);$('f-rub').addEventListener('input',bibHint);
+$('f-rub').addEventListener('change',e=>subsFor(e.target.value));
+$('f-refs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=JSON.parse($('f-refs').dataset.list||'[]');$('f-ref').innerHTML=toEditor(l[b.dataset.i]);$('f-texte').focus()});
+for(const tb of document.querySelectorAll('.tb'))tb.addEventListener('mousedown',e=>{
+ const b=e.target.closest('button');if(!b)return;e.preventDefault();
+ const ed=$(tb.dataset.for);if(document.activeElement!==ed)ed.focus();
+ document.execCommand('styleWithCSS',false,false);document.execCommand(b.dataset.cmd,false,null);
+});
+for(const id of Object.values(RICH))$(id).addEventListener('paste',e=>{
+ e.preventDefault();const cd=e.clipboardData;const h=cd.getData('text/html');
+ if(h){document.execCommand('insertHTML',false,tidy(fmt(h)).replace(/\n/g,'<br>'))}
+ else document.execCommand('insertText',false,cd.getData('text/plain'));
+});
+$('f-cancel').addEventListener('click',()=>$('dlg').close());
+$('edit-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const row={};
+ for(const [k,id] of Object.entries(INPUTS)){const v=$(id).value.trim();row[k]=v||null}
+ for(const [k,id] of Object.entries(RICH))row[k]=fromEditor($(id));
+ if(!row.texte){$('f-err').textContent='Le texte de la citation est obligatoire.';return}
+ row.ordre=newOrdre(row.rubrique||'',row.sous_rubrique||'',editing);
+ $('f-save').disabled=true;$('f-err').textContent='';
+ const q=editing?sb.from('citations').update(row).eq('id',editing.id).select().single():sb.from('citations').insert(row).select().single();
+ const {data,error}=await q;$('f-save').disabled=false;
+ if(error){$('f-err').textContent='Enregistrement impossible : '+error.message;return}
+ prep(data);
+ if(editing){const i=DATA.findIndex(x=>x.id===editing.id);DATA[i]=data}else DATA.push(data);
+ $('dlg').close();sidebar();run(true);toast(editing?'Citation modifiée':'Citation ajoutée');
+});
+$('f-del').addEventListener('click',async e=>{
+ const b=e.currentTarget;
+ if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer la suppression définitive';return}
+ b.disabled=true;
+ const {error}=await sb.from('citations').delete().eq('id',editing.id);
+ b.disabled=false;
+ if(error){$('f-err').textContent='Suppression impossible : '+error.message;return}
+ DATA=DATA.filter(x=>x.id!==editing.id);$('dlg').close();sidebar();run(true);toast('Citation supprimée');
+});
+
+/* ---------- mot de passe ---------- */
+function openPass(){$('p-new').value='';$('p-new2').value='';$('p-err').textContent='';$('dlg-pass').showModal()}
+$('p-cancel').addEventListener('click',()=>$('dlg-pass').close());
+$('pass-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if($('p-new').value!==$('p-new2').value){$('p-err').textContent='Les deux mots de passe ne sont pas identiques.';return}
+ const {error}=await sb.auth.updateUser({password:$('p-new').value});
+ if(error){$('p-err').textContent=error.message;return}
+ $('dlg-pass').close();toast('Mot de passe changé');
+});
+
+/* ---------- export Excel (avec lignes groupées et mise en forme) ---------- */
+function richRuns(h){
+ const runs=[];
+ (function walk(node,f){for(const n of node.childNodes){
+  if(n.nodeType===3){if(n.nodeValue)runs.push({text:n.nodeValue,font:{...f}});continue}
+  if(n.nodeType!==1)continue;
+  if(n.tagName==='BR'){runs.push({text:'\n',font:{...f}});continue}
+  walk(n,{...f,...(n.tagName==='B'?{bold:true}:{}),...(n.tagName==='I'?{italic:true}:{}),...(n.tagName==='U'?{underline:true}:{})});
+ }})(parse(fmt(h)),{name:'Calibri',size:11});
+ return runs.length?{richText:runs}:'';
+}
+function loadLib(){return window.ExcelJS?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/exceljs.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function exportXlsx(){
+ $('menu-list').hidden=true;toast('Préparation du fichier Excel…');
+ try{await loadLib()}catch(e){toast('Export impossible');return}
+ const wb=new ExcelJS.Workbook();
+ const ws=wb.addWorksheet('Citations',{properties:{outlineProperties:{summaryBelow:true,summaryRight:true}},views:[{state:'frozen',ySplit:1}]});
+ ws.columns=[{width:22},{width:48},{width:90},{width:30},{width:14},{width:30}];
+ const head=ws.addRow(['Qui ?','Référence & renvois','Citation','Mots clefs /\nmarqueurs','Date/ISBN','Dans la langue originale']);
+ head.font={bold:true};
+ buildGroups();let prevRub=null;
+ for(const r of GROUPS)for(const s of r.subs){
+  const items=DATA.filter(d=>d.rubrique===r.name&&d.sous_rubrique===s.name).sort(inGroup);
+  for(const d of items){
+   const row=ws.addRow([d.qui||'',richRuns(d.reference),richRuns(d.texte),d.mots_cles||'',d.date_isbn||'',richRuns(d.langue_originale)]);
+   row.outlineLevel=1;row.hidden=true;row.alignment={wrapText:true,vertical:'top'};
+  }
+  const sum=ws.addRow([r.name!==prevRub?r.name:'',s.name,'','','','']);sum.font={bold:true};prevRub=r.name;
+ }
+ const buf=await wb.xlsx.writeBuffer();
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+ a.download='Citations_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Fichier Excel téléchargé');
+}
+
+/* ---------- événements ---------- */
+let deb;$('q').addEventListener('input',e=>{clearTimeout(deb);deb=setTimeout(()=>{st.q=e.target.value.trim();run()},180)});
+$('field').addEventListener('change',e=>{st.field=e.target.value;run()});
+$('sort').addEventListener('change',e=>{st.sort=e.target.value;run()});
+$('afilter').addEventListener('input',sidebar);
+$('mob').addEventListener('click',()=>$('side').classList.toggle('open'));
+$('add').addEventListener('click',()=>openEdit(null,st.rub?{rubrique:st.rub,sous_rubrique:st.srub||''}:null));
+$('menu-btn').addEventListener('click',e=>{e.stopPropagation();const m=$('menu-list');m.hidden=!m.hidden;$('menu-btn').setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))$('menu-list').hidden=true});
+$('m-export').addEventListener('click',exportXlsx);
+$('m-reload').addEventListener('click',async()=>{$('list').innerHTML='<div class="load" id="load">Rechargement…</div>';DATA=await fetchAll();sidebar();run()});
+$('m-pass').addEventListener('click',openPass);
+$('m-out').addEventListener('click',()=>sb.auth.signOut());
+$('rand').addEventListener('click',()=>{if(!DATA.length)return;const d=DATA[Math.floor(Math.random()*DATA.length)];res=[d];shown=1;
+ $('list').innerHTML=card(d,[]);$('count').innerHTML='<b>Une fiche au hasard</b> — <button class="chip" data-clear="none">revenir à la liste</button>';window.scrollTo(0,0)});
+$('list').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-x]');if(!b)return;
+ const d=DATA.find(x=>x.id==b.closest('.fiche').dataset.id);
+ if(b.dataset.x==='open'){b.closest('.fiche').querySelector('.txt').classList.remove('cut');b.remove()}
+ else if(b.dataset.x==='edit')openEdit(d);
+ else if(b.dataset.x==='same')openEdit(null,{qui:d.qui,reference:d.reference,date_isbn:d.date_isbn,rubrique:d.rubrique,sous_rubrique:d.sous_rubrique});
+ else if(b.dataset.x==='copy'){
+  const plain=`« ${d.p.t} »\n— ${d.qui||''}${d.p.r?', '+d.p.r:''}`;
+  const html=`<p>« ${fmt(d.texte).replace(/\n/g,'<br>')} »</p><p>— ${esc(d.qui||'')}${d.reference?', '+fmt(d.reference):''}</p>`;
+  const ok=()=>toast('Citation copiée (avec la mise en forme)');
+  try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]).then(ok,()=>navigator.clipboard.writeText(plain).then(()=>toast('Citation copiée')))}
+  catch(err){navigator.clipboard.writeText(plain).then(()=>toast('Citation copiée'),()=>toast('Copie refusée par le navigateur'))}
+ }
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.closest('dialog'))return;
+ if(b.dataset.rub!==undefined){
+  const r=b.dataset.rub,s=b.dataset.srub;
+  if(s!==undefined){if(st.srub===s){st.srub=null}else{st.rub=r;st.srub=s}}
+  else{if(st.rub===r&&st.srub===null){st.rub='';}else{st.rub=r;st.srub=null}}
+  sidebar();run();window.scrollTo(0,0)}
+ else if(b.dataset.livre!==undefined){st.livre=st.livre===b.dataset.livre?'':b.dataset.livre;sidebar();run();window.scrollTo(0,0)}
+ else if(b.dataset.a!==undefined){st.author=st.author===b.dataset.a?'':b.dataset.a;sidebar();run();window.scrollTo(0,0)}
+ else if(b.dataset.k!==undefined){st.kw=st.kw===b.dataset.k?'':b.dataset.k;sidebar();run();window.scrollTo(0,0)}
+ else if(b.dataset.clear){const c=b.dataset.clear;
+  if(c==='q'){st.q='';$('q').value=''}else if(c==='rub'){st.rub='';st.srub=null}else if(c!=='none')st[c]='';
+  sidebar();run()}
+ else if(b.id==='more'){shown+=40;run(true)}
+});
+}
+</script>
+</body>
+</html>
