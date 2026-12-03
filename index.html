@@ -82,7 +82,13 @@ aside h2:first-child{margin-top:0}
 #ctx button{display:block;width:100%;text-align:left;border:0;min-height:36px;padding:6px 10px;font-size:14px;background:none;border-radius:5px}
 #ctx button:hover,#ctx button:focus-visible{background:var(--accbg)}
 #ctx button.danger{color:var(--bad)}
-.idx li.drop-before{box-shadow:inset 0 3px 0 var(--acc)}.idx li.drop-after{box-shadow:inset 0 -3px 0 var(--acc)}.idx li.drop-in{background:var(--accbg);outline:2px solid var(--acc);outline-offset:-2px}
+.idx li.row{position:relative}
+body.dragmode #tree li.row{min-height:42px}
+body.dragmode #tree .ra{display:none}
+.idx li.drop-before::before,.idx li.drop-after::after{content:"";position:absolute;left:0;right:0;height:4px;background:var(--acc);border-radius:2px;z-index:2;pointer-events:none}
+.idx li.drop-before::before{top:-2px}.idx li.drop-after::after{bottom:-2px}
+.idx li.drop-in{background:var(--accbg);outline:2px solid var(--acc);outline-offset:-2px;border-radius:4px}
+#dragtip{position:fixed;z-index:40;pointer-events:none;background:var(--acc);color:var(--bg);font:500 13px/1.3 Inter,sans-serif;padding:5px 10px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis}
 body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .idx .addsub{color:var(--acc);font-size:13px;padding-left:34px;font-weight:500}
 .h2row{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -339,6 +345,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 </dialog>
 
 <div id="ctx" role="menu" hidden></div>
+<div id="dragtip" hidden></div>
 <div id="toast" role="status"></div>
 <div id="undo" role="status" hidden><span id="undo-t"></span><button type="button" id="undo-b">Annuler</button></div>
 
@@ -969,15 +976,28 @@ document.addEventListener('pointermove',e=>{
  const el=document.elementFromPoint(e.clientX,e.clientY),li=el&&el.closest('#tree li.row[data-drag]');
  if(!li)return;
  const R=JSON.parse(li.dataset.drag);clearDrop();
- if(under(drag.P,R)){drag.to=null;return}                  // sur elle-même ou une de ses sous-catégories
+ if(under(drag.P,R)){drag.to=null;$('dragtip').hidden=true;return}                  // sur elle-même ou une de ses sous-catégories
  const r=li.getBoundingClientRect(),f=(e.clientY-r.top)/r.height;
  const canIn=R.length<MAXD()&&!eqP(R,drag.P.slice(0,-1));
- const mode=f<0.3?'before':f>0.7?'after':canIn?'in':(f<0.5?'before':'after');
+ const mode=f<0.38?'before':f>0.62?'after':canIn?'in':(f<0.5?'before':'after');
  li.classList.add('drop-'+mode);drag.to={R,mode};
+ // étiquette qui explique l'effet du dépôt
+ const nm=R[R.length-1],me=drag.P[drag.P.length-1],many=CSEL.size>1&&CSEL.has(pk(drag.P));
+ const who=many?`${CSEL.size} catégories`:`« ${me} »`;
+ const sameLvl=eqP(R.slice(0,-1),drag.P.slice(0,-1));
+ const tip=mode==='in'?`Ranger ${who} dans « ${nm} »`:`Placer ${who} ${mode==='before'?'avant':'après'} « ${nm} »${sameLvl||many?'':` (devient une ${LVL[R.length-1]})`}`;
+ const t=$('dragtip');t.textContent=tip;t.hidden=false;t.style.left=(e.clientX+16)+'px';t.style.top=(e.clientY+14)+'px';
+ // rester sur un dossier fermé l'ouvre
+ const k=pk(R);
+ if(mode==='in'&&!st.open[k]&&nodeAt(R)?.kids.some(x=>x.name)){
+  if(drag.hoverKey!==k){drag.hoverKey=k;clearTimeout(drag.hoverT);drag.hoverT=setTimeout(()=>{if(drag&&drag.hoverKey===k){st.open[k]=true;const P=drag.P;sidebar();
+   drag.li=$('tree').querySelector(`li.row[data-drag='${CSS.escape(JSON.stringify(P))}']`)||drag.li;drag.li.classList.add('dragging')}},700)}
+ }else{drag.hoverKey=null;clearTimeout(drag.hoverT)}
 });
 document.addEventListener('pointerup',async e=>{
  if(!drag)return;const d=drag;drag=null;
- document.body.classList.remove('dragmode');d.li.classList.remove('dragging');clearDrop();
+ document.body.classList.remove('dragmode');d.li.classList.remove('dragging');clearDrop();$('dragtip').hidden=true;clearTimeout(d.hoverT);
+ for(const li of dragRows())li.classList.remove('dragging');
  if(!d.active||!d.to)return;
  noClick=true;setTimeout(()=>noClick=false,50);
  if(CSEL.size>1&&CSEL.has(pk(d.P))){
