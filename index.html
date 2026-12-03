@@ -457,6 +457,7 @@ function bibCmp(a,b){
  return 0;
 }
 const inGroup=(a,b)=>bibCmp(a,b)||ordOf(a)-ordOf(b);
+const BOOK_IDX=new Map(BOOKS.map((b,i)=>[b[1],i]));
 const coll=new Intl.Collator('fr',{numeric:true,sensitivity:'base'});
 
 /* ---------- connexion ---------- */
@@ -664,8 +665,9 @@ const citCols=P=>({rubrique:P[0]||null,sous_rubrique:P[1]||null,...(SEC_OK?{sect
 const catCols=P=>({rubrique:P[0],sous_rubrique:P[1]||'',...(SEC_OK?{section:P[2]||''}:{})});
 $('f-qui').addEventListener('change',e=>refsFor(e.target.value));
 function bibHint(){const b=parseBible($('f-qui').value,$('f-rub').value);
- $('f-bib').textContent=b?'Rangé avec : '+b.name+(b.chap?', ch. '+b.chap+(b.vers?', v. '+b.vers:''):''):'';}
-$('f-qui').addEventListener('input',bibHint);$('f-rub').addEventListener('input',bibHint);
+ const bs=!$('f-sec').value.trim()&&$('f-srub').value.trim()?bookSection([$('f-rub').value.trim(),$('f-srub').value.trim()],$('f-qui').value):'';
+ $('f-bib').textContent=b?'Rangé avec : '+b.name+(b.chap?', ch. '+b.chap+(b.vers?', v. '+b.vers:''):'')+(bs?` (section « ${bs} »)`:''):'';}
+$('f-qui').addEventListener('input',bibHint);$('f-rub').addEventListener('input',bibHint);$('f-srub').addEventListener('input',bibHint);$('f-sec').addEventListener('input',bibHint);
 $('f-rub').addEventListener('change',subsFor);$('f-srub').addEventListener('change',subsFor);
 $('f-refs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=JSON.parse($('f-refs').dataset.list||'[]');$('f-ref').innerHTML=toEditor(l[b.dataset.i]);$('f-texte').focus()});
 for(const tb of document.querySelectorAll('.tb'))tb.addEventListener('mousedown',e=>{
@@ -686,6 +688,8 @@ $('edit-form').addEventListener('submit',async e=>{
  for(const [k,id] of Object.entries(RICH))row[k]=fromEditor($(id));
  if(!row.texte){$('f-err').textContent='Le texte de la citation est obligatoire.';return}
  if(row.section&&!row.sous_rubrique){$('f-err').textContent='Indiquez une sous-rubrique avant la section.';return}
+ if(!row.section&&row.sous_rubrique){const bs=bookSection([row.rubrique||'',row.sous_rubrique],row.qui);
+  if(bs){row.section=bs;try{await ensurePath([row.rubrique,row.sous_rubrique,bs])}catch(err){}}}
  row.ordre=newOrdre(pathOf({rubrique:row.rubrique||'',sous_rubrique:row.sous_rubrique||'',section:row.section||''}),editing);
  $('f-save').disabled=true;$('f-err').textContent='';
  const q=editing?sb.from('citations').update(row).eq('id',editing.id).select().single():sb.from('citations').insert(row).select().single();
@@ -756,7 +760,8 @@ function catOrdre(parent){
 async function ensurePath(T){
  buildGroups();
  for(let k=1;k<=T.length;k++){const Q=T.slice(0,k);
-  if(!catAt(Q)&&!nodeAt(Q)){const {data,error}=await sb.from('categories').insert({...catCols(Q),ordre:catOrdre(Q.slice(0,-1))}).select().single();
+  if(!catAt(Q)&&!nodeAt(Q)){const bo=Q.length===3&&BOOK_IDX.has(Q[2])?1e6+BOOK_IDX.get(Q[2]):catOrdre(Q.slice(0,-1));
+   const {data,error}=await sb.from('categories').insert({...catCols(Q),ordre:bo}).select().single();
    if(error)throw error;CATS.push({...data,sous_rubrique:data.sous_rubrique||'',section:data.section||''});buildGroups()}}
 }
 // opération centrale : la catégorie P devient T (renommer, fusionner, déplacer), avec tout ce qu'elle contient
@@ -793,7 +798,7 @@ function drawMan(){
  buildGroups();
  const row=(n,sib,i)=>{const P=n.path,L=P.length-1,J=esc(JSON.stringify(P));
   const acts=L===0?`<button type="button" data-act="ren" data-p="${J}">Renommer</button><button type="button" data-act="merge" data-p="${J}">Fusionner avec…</button>`
-   :`<button type="button" data-act="ren" data-p="${J}">Renommer</button><button type="button" data-act="move" data-p="${J}">Déplacer / fusionner…</button>`;
+   :`<button type="button" data-act="ren" data-p="${J}">Renommer</button><button type="button" data-act="move" data-p="${J}">Déplacer / fusionner…</button>${L===1&&SEC_OK&&DATA.some(d=>d.bib&&under(P,pathOf(d)))?`<button type="button" data-act="books" data-p="${J}" title="Créer une section par livre biblique et y ranger les fiches">Ranger par livre biblique</button>`:''}`;
   return `<div class="mrow${L===1?' sub':L===2?' sub sub2':''}"><div class="arr"><button type="button" data-mv="up" data-p="${J}" ${i?'':'disabled'} title="Monter">↑</button><button type="button" data-mv="down" data-p="${J}" ${i<sib-1?'':'disabled'} title="Descendre">↓</button></div>
    <div class="nm">${esc(n.name)}<span class="n">${n.n} fiche${n.n>1?'s':''}</span></div>
    <div class="acts2">${acts}${n.n?'':`<button type="button" class="danger" data-act="del" data-p="${J}">Supprimer</button>`}</div></div>`};
@@ -817,6 +822,25 @@ async function moveCat(P,dir){
  const r1=await sb.from('categories').update({ordre:ob}).eq('id',a.id),r2=await sb.from('categories').update({ordre:oa}).eq('id',b.id);
  if(r1.error||r2.error){$('man-err').textContent='Modification impossible : '+(r1.error||r2.error).message;return}
  a.ordre=ob;b.ordre=oa;sidebar();run(true);drawMan();
+}
+// si la sous-rubrique est rangée par livre biblique, la fiche va dans la section de son livre
+function bookSection(P,qui){
+ if(!SEC_OK||P.length!==2)return '';
+ const b=parseBible(qui,P[0]);if(!b)return '';
+ return kidsOf(P).some(k=>BOOK_IDX.has(k.name))?BOOKS[b.idx][1]:'';
+}
+async function rangerLivres(P){
+ if(!SEC_OK){toast('Lancez d’abord « mise-a-jour-3-niveaux.sql » dans Supabase (voir le guide)');return}
+ const groups=new Map();
+ for(const d of DATA)if(under(P,pathOf(d))&&d.bib){const nm=BOOKS[d.bib.idx][1];if(!groups.has(nm))groups.set(nm,[]);groups.get(nm).push(d.id)}
+ if(!groups.size){toast('Aucune référence biblique dans cette catégorie');return}
+ for(const [nm,ids] of [...groups].sort((a,b)=>BOOK_IDX.get(a[0])-BOOK_IDX.get(b[0]))){
+  await ensurePath(P.concat(nm));
+  const r=await sb.from('citations').update({section:nm}).in('id',ids);if(r.error)throw r.error;
+  st.open[pk(P)]=true;
+ }
+ const n=[...groups.values()].reduce((a,x)=>a+x.length,0);
+ await resync();toast(`${n} fiche${n>1?'s':''} rangée${n>1?'s':''} dans ${groups.size} section${groups.size>1?'s':''} : ${[...groups.keys()].join(', ')}`);
 }
 /* fenêtre d'action générique */
 let ACT=null;
@@ -876,6 +900,7 @@ $('man-list').addEventListener('click',async e=>{
  if(b.dataset.mv){b.disabled=true;await moveCat(P,b.dataset.mv);return}
  const a=b.dataset.act;
  if(a==='add'){$('dlg-man').close();openCat(P);return}
+ if(a==='books'){b.disabled=true;b.textContent='Rangement…';try{await rangerLivres(P)}catch(err){$('man-err').textContent='Impossible : '+(err.message||err)}return}
  if(a==='del'){
   if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer';return}
   const ids=CATS.filter(c=>under(P,catPath(c))).map(c=>c.id);
