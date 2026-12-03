@@ -44,8 +44,8 @@ h1.t{font:500 26px/1.05 'EB Garamond',Georgia,serif;margin:0;flex:none}
 .wrap{max-width:1280px;margin:auto;padding:20px max(4vw,16px) 60px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:32px}
 aside h2{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);margin:20px 0 8px}
 aside h2:first-child{margin-top:0}
-.idx{list-style:none;margin:0;padding:0;max-height:44vh;overflow:auto;border-top:1px solid var(--rule)}
-.idx button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:8px;width:100%;padding:6px 4px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:14px}
+.idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.idx button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:8px;width:100%;padding:4px 4px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:14px}
 .idx button:hover,.idx button[aria-pressed=true]{color:var(--acc);background:var(--accbg)}
 .idx .rb{font-weight:600}
 .idx .sb{padding-left:4px;font-size:13.5px}
@@ -58,12 +58,14 @@ aside h2:first-child{margin-top:0}
 .idx .tog:hover{color:var(--acc)}.idx .tog:focus-visible{outline:2px solid var(--acc)}
 .idx .tog.none{cursor:default}
 .idx li.dragging{opacity:.45}
+.idx li.csel{background:var(--accbg)}.idx li.csel>button{color:var(--acc)}
+#csel-bar{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;background:var(--accbg);border-radius:6px;padding:6px 8px;margin-bottom:6px}#csel-t{flex:1 1 100%;font-weight:600;color:var(--acc)}
 #ctx{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:5px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
-#ctx .h{font-size:12px;color:var(--mute);padding:5px 10px 6px;border-bottom:1px solid var(--rule);margin-bottom:4px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ctx .h{font-size:12.5px;color:var(--ink);padding:6px 10px 7px;border-bottom:1px solid var(--rule);margin-bottom:4px;max-width:300px}
 #ctx button{display:block;width:100%;text-align:left;border:0;min-height:36px;padding:6px 10px;font-size:14px;background:none;border-radius:5px}
 #ctx button:hover,#ctx button:focus-visible{background:var(--accbg)}
 #ctx button.danger{color:var(--bad)}
-.idx li.drop-before{box-shadow:inset 0 3px 0 var(--acc)}.idx li.drop-after{box-shadow:inset 0 -3px 0 var(--acc)}
+.idx li.drop-before{box-shadow:inset 0 3px 0 var(--acc)}.idx li.drop-after{box-shadow:inset 0 -3px 0 var(--acc)}.idx li.drop-in{background:var(--accbg);outline:2px solid var(--acc);outline-offset:-2px}
 body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .idx .addsub{color:var(--acc);font-size:13px;padding-left:34px;font-weight:500}
 .h2row{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -137,7 +139,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 .mobfilters{display:none}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}
- aside{display:none}aside.open{display:block}.mobfilters{display:inline-flex}.idx{max-height:36vh}.txt{font-size:18px}}
+ aside{display:none}aside.open{display:block}.mobfilters{display:inline-flex}.txt{font-size:18px}}
 @media(max-width:600px){header{position:static}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}dialog form{padding:18px 16px}}
 </style>
 </head>
@@ -189,12 +191,8 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   </select>
   <h2 class="h2row"><span>Classement</span><span><button class="mini" id="exp-all" type="button">Tout déplier</button><button class="mini" id="col-all" type="button">Tout replier</button></span></h2>
   <div style="margin:-2px 0 8px;display:flex;gap:6px;flex-wrap:wrap" id="add-rub-wrap" hidden><button class="mini" id="add-rub" type="button">+ Nouvelle rubrique</button><button class="mini" id="man-open" type="button">⚙ Gérer le classement</button></div>
+  <div id="csel-bar" hidden><span id="csel-t"></span><button class="mini" id="csel-move" type="button">Ranger dans…</button><button class="mini" id="csel-clear" type="button">Désélectionner</button></div>
   <ul class="idx" id="tree"></ul>
-  <h2>Qui ? <small style="font-weight:400">hors références bibliques</small></h2>
-  <input id="afilter" type="search" placeholder="Filtrer la liste…" aria-label="Filtrer les auteurs" style="margin-bottom:6px">
-  <ul class="idx" id="authors"></ul>
-  <h2>Mots-clés fréquents</h2>
-  <div class="tags" id="kws"></div>
  </aside>
  <main>
   <div class="bar">
@@ -517,7 +515,7 @@ const catPath=c=>{const P=[c.rubrique];for(let i=1;i<3;i++){const v=c[COLS[i]]||
 const under=(P,Q)=>Q.length>=P.length&&P.every((v,i)=>Q[i]===v);   // Q est dans P (ou égal)
 const eqP=(P,Q)=>P.length===Q.length&&under(P,Q);
 const catAt=P=>CATS.find(c=>eqP(catPath(c),P));
-let TREE=[],NODES=new Map();
+let TREE=[],NODES=new Map();const CSEL=new Map();   // catégories sélectionnées (Ctrl+clic)
 function buildGroups(){
  NODES=new Map();const roots=new Map();
  const get=(P,o)=>{let n=NODES.get(pk(P));
@@ -539,20 +537,19 @@ function treeHTML(nodes,ed){
   const canOpen=named.length||(ed&&n.name&&L<MAXD()-1);
   const tog=canOpen?`<button class="tog" data-tog="${J}" aria-expanded="${open}" title="${open?'Replier':'Déplier'}">${open?'▾':'▸'}</button>`:'<span class="tog none"></span>';
   const on=eqP(st.path,P);
-  return `<li class="row l${L}"${ed&&n.name?` data-drag="${J}" title="Maintenez le clic pour faire glisser"`:''}>${tog}<button class="${L?'sb':'rb'}" data-p="${J}" aria-pressed="${on}"><span>${esc(n.name||'Sans rubrique')}</span><span class="n">${n.n}</span></button></li>`+
+  return `<li class="row l${L}${CSEL.has(key)?' csel':''}"${ed&&n.name?` data-drag="${J}" title="Maintenez le clic pour faire glisser : sur le bord d’une ligne pour réordonner, au milieu pour ranger dedans"`:''}>${tog}<button class="${L?'sb':'rb'}" data-p="${J}" aria-pressed="${on}"><span>${esc(n.name||'Sans rubrique')}</span><span class="n">${n.n}</span></button></li>`+
    (open?treeHTML(named,ed)+(ed&&n.name&&L<MAXD()-1?`<li><button class="addsub${L?' l2':''}" data-add="${J}">+ Nouvelle ${LVL[L+1]}</button></li>`:''):'');
  }).join('');
 }
 function sidebar(){
  buildGroups();
  const ed=ROLE==='editeur';
+ for(const [k,P] of CSEL)if(!NODES.has(k))CSEL.delete(k);
  $('tree').innerHTML=treeHTML(TREE,ed);
+ $('csel-bar').hidden=!CSEL.size;$('csel-t').textContent=`${CSEL.size} catégorie${CSEL.size>1?'s':''} sélectionnée${CSEL.size>1?'s':''} (Ctrl+clic pour en ajouter)`;
  const c={};for(const d of DATA){if(d.bib)continue;const a=d.qui||'(sans auteur)';c[a]=(c[a]||0)+1}
  const A=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr'));
- const f=norm($('afilter').value);
- $('authors').innerHTML=A.filter(([a])=>!f||norm(a).includes(f)).map(([a,n])=>`<li><button data-a="${esc(a)}" aria-pressed="${st.author===a}"><span>${esc(a)}</span><span class="n">${n}</span></button></li>`).join('');
  const k={};for(const d of DATA)for(const w of d.kw)k[w]=(k[w]||0)+1;
- $('kws').innerHTML=Object.entries(k).sort((a,b)=>b[1]-a[1]).slice(0,45).map(([w,n])=>`<button class="tag" data-k="${esc(w)}" aria-pressed="${st.kw===w}" title="${n} fiches">${esc(w)}</button>`).join('');
  $('dl-qui').innerHTML=A.filter(([a])=>a!=='(sans auteur)').map(([a])=>`<option value="${esc(a)}">`).join('');
  $('dl-rub').innerHTML=TREE.filter(r=>r.name).map(r=>`<option value="${esc(r.name)}">`).join('');
  $('f-sec-wrap').hidden=!SEC_OK;
@@ -603,7 +600,7 @@ function card(d,terms){
 }
 function render(terms){
  const n=res.length;
- $('copy-all').hidden=!n;$('copy-all').textContent=n===DATA.length?'Copier tout':`Copier ces ${n.toLocaleString('fr-FR')} fiche${n>1?'s':''}`;
+ $('copy-all').hidden=!n;$('copy-all').textContent=n===DATA.length?'Copier tout':n===1?'Copier cette fiche':`Copier ces ${n.toLocaleString('fr-FR')} fiches`;
  $('count').innerHTML=`<b>${n.toLocaleString('fr-FR')}</b> fiche${n>1?'s':''} sur ${DATA.length.toLocaleString('fr-FR')}`;
  const ch=[];
  if(st.path.length)ch.push(`<button class="chip" data-clear="path">Classement : ${esc(st.path.join(' › '))} ×</button>`);
@@ -895,9 +892,11 @@ async function rangerLivres(P){
  const n=[...groups.values()].reduce((a,x)=>a+x.length,0);
  await resync();toast(`${n} fiche${n>1?'s':''} rangée${n>1?'s':''} dans ${groups.size} section${groups.size>1?'s':''} : ${[...groups.keys()].join(', ')}`);
 }
-/* glisser-déposer dans le panneau Classement (souris, même niveau) */
+/* glisser-déposer dans le panneau Classement (souris) :
+   bord haut / bas d'une ligne = se placer avant / après ; milieu = ranger dedans */
 let drag=null,noClick=false;
 const dragRows=()=>[...$('tree').querySelectorAll('li.row[data-drag]')];
+const clearDrop=()=>{for(const li of dragRows())li.classList.remove('drop-before','drop-after','drop-in')};
 $('tree').addEventListener('pointerdown',e=>{
  if(ROLE!=='editeur'||e.pointerType!=='mouse'||e.button!==0||e.target.closest('.tog'))return;
  const li=e.target.closest('li.row[data-drag]');if(!li)return;
@@ -909,25 +908,48 @@ document.addEventListener('pointermove',e=>{
   if(!CATS_OK){drag=null;toast('Lancez d’abord « mise-a-jour-categories.sql » dans Supabase (voir le guide)');return}
   drag.active=true;drag.li.classList.add('dragging');document.body.classList.add('dragmode')}
  e.preventDefault();
- const par=pk(drag.P.slice(0,-1)),L=drag.P.length;
- const sib=dragRows().filter(li=>{const Q=JSON.parse(li.dataset.drag);return Q.length===L&&pk(Q.slice(0,-1))===par});
- for(const li of sib)li.classList.remove('drop-before','drop-after');
- let idx=sib.length;for(let i=0;i<sib.length;i++){const r=sib[i].getBoundingClientRect();if(e.clientY<r.top+r.height/2){idx=i;break}}
- drag.to={sib,idx};
- if(idx<sib.length)sib[idx].classList.add('drop-before');else if(sib.length)sib[sib.length-1].classList.add('drop-after');
- // défilement automatique du panneau
- const box=$('tree').getBoundingClientRect();if(e.clientY<box.top+24)$('tree').scrollTop-=12;else if(e.clientY>box.bottom-24)$('tree').scrollTop+=12;
+ if(e.clientY<90)window.scrollBy(0,-14);else if(e.clientY>innerHeight-40)window.scrollBy(0,14);
+ const el=document.elementFromPoint(e.clientX,e.clientY),li=el&&el.closest('#tree li.row[data-drag]');
+ if(!li)return;
+ const R=JSON.parse(li.dataset.drag);clearDrop();
+ if(under(drag.P,R)){drag.to=null;return}                  // sur elle-même ou une de ses sous-catégories
+ const r=li.getBoundingClientRect(),f=(e.clientY-r.top)/r.height;
+ const canIn=R.length<MAXD()&&!eqP(R,drag.P.slice(0,-1));
+ const mode=f<0.3?'before':f>0.7?'after':canIn?'in':(f<0.5?'before':'after');
+ li.classList.add('drop-'+mode);drag.to={R,mode};
 });
-document.addEventListener('pointerup',async()=>{
+document.addEventListener('pointerup',async e=>{
  if(!drag)return;const d=drag;drag=null;
- document.body.classList.remove('dragmode');for(const li of dragRows())li.classList.remove('dragging','drop-before','drop-after');
+ document.body.classList.remove('dragmode');d.li.classList.remove('dragging');clearDrop();
  if(!d.active||!d.to)return;
  noClick=true;setTimeout(()=>noClick=false,50);
- const names=d.to.sib.map(li=>JSON.parse(li.dataset.drag).slice(-1)[0]);
- const me=d.P[d.P.length-1],from=names.indexOf(me);let to=d.to.idx;if(to>from)to--;
- if(from<0||to===from)return;
- names.splice(from,1);names.splice(to,0,me);
- try{await reorderSiblings(d.P.slice(0,-1),names);toast('Ordre enregistré')}catch(err){toast('Impossible : '+(err.message||err))}
+ if(CSEL.size>1&&CSEL.has(pk(d.P))){
+  const list=topSel(),{R,mode}=d.to;
+  if(list.some(P=>under(P,R))){toast('On ne peut pas ranger une catégorie dans elle-même.');return}
+  const parent=mode==='in'?R:R.slice(0,-1);
+  showCtx(e.clientX,e.clientY,`Ranger ${list.length} catégories dans « ${parent.length?parent.join(' › '):'le premier niveau (rubriques)'} » ?`,[
+   {label:'Oui, déplacer',run:()=>moveMany(list,parent)},{label:'Annuler',run:()=>{}}]);
+  return}
+ const P=d.P,me=P[P.length-1],{R,mode}=d.to;
+ const parent=mode==='in'?R:R.slice(0,-1),T=parent.concat(me);
+ const place=async()=>{ // position parmi les nouvelles voisines
+  if(mode==='in')return;
+  buildGroups();const names=kidsOf(parent).filter(n=>n.name).map(n=>n.name);
+  const from=names.indexOf(me);if(from<0)return;names.splice(from,1);
+  let to=names.indexOf(R[R.length-1]);if(to<0)return;if(mode==='after')to++;
+  names.splice(to,0,me);await reorderSiblings(parent,names)};
+ if(eqP(parent,P.slice(0,-1))){try{await place();toast('Ordre enregistré')}catch(err){toast('Impossible : '+(err.message||err))}return}
+ buildGroups();
+ const merge=!!nodeAt(T),lv=T.length-1;
+ const q=merge?`Fusionner « ${me} » avec « ${T.join(' › ')} » ?`
+  :parent.length?`Ranger « ${me} » dans « ${parent.join(' › ')} » (elle devient ${lv===1?'une sous-rubrique':'une section'}) ?`
+  :`Faire de « ${me} » une rubrique ?`;
+ showCtx(e.clientX,e.clientY,q,[
+  {label:merge?'Oui, fusionner':'Oui, déplacer',run:async()=>{
+   await relocate(P,T);await resync();
+   try{await place()}catch(err){}
+   toast(merge?'Catégories fusionnées':'Catégorie déplacée')}},
+  {label:'Annuler',run:()=>{}}]);
 });
 $('tree').addEventListener('click',e=>{if(noClick){e.stopPropagation();e.preventDefault()}},true);
 async function reorderSiblings(parent,names){
@@ -938,6 +960,38 @@ async function reorderSiblings(parent,names){
  for(let i=0;i<rows.length;i++)if(rows[i].ordre!==v[i]){const r=await sb.from('categories').update({ordre:v[i]}).eq('id',rows[i].id);if(r.error)throw r.error;rows[i].ordre=v[i]}
  sidebar();run(true);
 }
+/* déplacer plusieurs catégories à la fois */
+function topSel(){ // sans celles déjà contenues dans une autre sélectionnée
+ const all=[...CSEL.values()];return all.filter(P=>!all.some(Q=>Q!==P&&under(Q,P)&&!eqP(Q,P)));
+}
+async function moveMany(list,parent){
+ let done=0;const errs=[];
+ for(const P of list){
+  const T=parent.concat(P[P.length-1]);
+  if(eqP(T,P)){done++;continue}
+  try{buildGroups();await relocate(P,T);await resync();done++}catch(err){errs.push(`« ${P[P.length-1]} » : ${err.message||err}`)}
+ }
+ CSEL.clear();sidebar();
+ if(errs.length)toast(`${done} déplacée${done>1?'s':''} ; impossible pour ${errs.join(' ; ')}`);
+ else toast(`${done} catégorie${done>1?'s':''} déplacée${done>1?'s':''}`);
+}
+function openMoveMany(){
+ const list=topSel();if(!list.length)return;
+ ACT={kind:'movemany',list};buildGroups();
+ $('act-title').textContent=`Ranger ${list.length} catégorie${list.length>1?'s':''}`;
+ $('act-info').textContent=list.map(P=>P.join(' › ')).join(' ; ');
+ $('act-err').textContent='';$('act-note').textContent='';
+ const f=$('act-fields');
+ f.innerHTML=`<p class="meta" style="font-size:14px;margin:4px 0 0">Choisissez la catégorie qui les accueillera. Laissez tout vide pour en faire des rubriques.</p>`+pathFields().replace(' required','').replace(/<label for="a-p2">[\s\S]*$/,'');
+ for(const i of [0,1]){const el=$('a-p'+i);if(!el)continue;el.value='';el.addEventListener('input',()=>{const v=[$('a-p0').value.trim()];
+  $('a-l0').innerHTML=TREE.filter(n=>n.name).map(n=>`<option value="${esc(n.name)}">`).join('');
+  if($('a-l1'))$('a-l1').innerHTML=kidsOf(v).filter(n=>n.name).map(n=>`<option value="${esc(n.name)}">`).join('')})}
+ $('a-l0').innerHTML=TREE.filter(n=>n.name).map(n=>`<option value="${esc(n.name)}">`).join('');
+ $('dlg-act').showModal();$('a-p0').focus();
+}
+$('csel-move').addEventListener('click',openMoveMany);
+$('csel-clear').addEventListener('click',()=>{CSEL.clear();sidebar()});
+
 /* menu du clic droit */
 let ctxAt=0;
 function closeCtx(){$('ctx').hidden=true}
@@ -956,6 +1010,7 @@ document.addEventListener('contextmenu',e=>{
  const li=e.target.closest('#tree li.row[data-drag]'),au=e.target.closest('#authors button[data-a]');
  if(li){e.preventDefault();buildGroups();
   const P=JSON.parse(li.dataset.drag),L=P.length-1,n=nodeAt(P)?.n||0,items=[];
+  if(CSEL.size>1&&CSEL.has(pk(P)))items.push({label:`Ranger les ${CSEL.size} catégories sélectionnées…`,run:openMoveMany});
   items.push({label:'Renommer…',run:()=>openAct('ren',P)});
   if(L<MAXD()-1)items.push({label:'Nouvelle '+LVL[L+1]+'…',run:()=>openCat(P)});
   if(L===0)items.push({label:'Fusionner avec…',run:()=>openAct('merge',P)});
@@ -972,7 +1027,7 @@ document.addEventListener('contextmenu',e=>{
 });
 document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))closeCtx()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCtx()});
-$('tree').addEventListener('scroll',()=>{if(Date.now()-ctxAt>400)closeCtx()});window.addEventListener('resize',closeCtx);
+window.addEventListener('scroll',()=>{if(Date.now()-ctxAt>400)closeCtx()},{passive:true});window.addEventListener('resize',closeCtx);
 
 /* fenêtre d'action générique */
 let ACT=null;
@@ -1012,11 +1067,17 @@ function openAct(kind,P){
 }
 $('act-cancel').addEventListener('click',()=>$('dlg-act').close());
 $('act-form').addEventListener('submit',async e=>{
- e.preventDefault();const {kind,P}=ACT;$('act-go').disabled=true;$('act-err').textContent='';
+ e.preventDefault();const {kind,P}=ACT;if(kind==='movemany'){} $('act-go').disabled=true;$('act-err').textContent='';
  try{
   if(kind==='ren'){const v=$('a-name').value.trim();if(!v)throw new Error('Donnez un nom.');await relocate(P,P.slice(0,-1).concat(v))}
   else if(kind==='merge'){const T=$('a-rub').value;if(!T)throw new Error('Choisissez une rubrique.');await relocate(P,[T])}
   else if(kind==='move'){await relocate(P,readPath(['a-p0','a-p1','a-p2']))}
+  else if(kind==='movemany'){
+   const v0=$('a-p0').value.trim(),v1=$('a-p1')?$('a-p1').value.trim():'';
+   if(!v0&&v1)throw new Error('Indiquez la rubrique.');
+   const parent=v0?(v1?[v0,v1]:[v0]):[];
+   $('dlg-act').close();await moveMany(ACT.list,parent);return;
+  }
   else if(kind==='movesel'){
    const T=readPath(['a-p0','a-p1','a-p2']);await ensurePath(T);
    const r=await sb.from('citations').update({...citCols(T),ordre:newOrdre(T,null)}).in('id',[...SEL]);if(r.error)throw r.error;
@@ -1157,7 +1218,6 @@ $('copy-all').addEventListener('click',async()=>{
 let deb;$('q').addEventListener('input',e=>{clearTimeout(deb);deb=setTimeout(()=>{st.q=e.target.value.trim();run()},180)});
 $('field').addEventListener('change',e=>{st.field=e.target.value;run()});
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;run()});
-$('afilter').addEventListener('input',sidebar);
 $('mob').addEventListener('click',()=>$('side').classList.toggle('open'));
 $('add').addEventListener('click',()=>openEdit(null,st.path.length?{rubrique:st.path[0],sous_rubrique:st.path[1]||'',section:st.path[2]||''}:null));
 $('menu-btn').addEventListener('click',e=>{e.stopPropagation();const m=$('menu-list');m.hidden=!m.hidden;$('menu-btn').setAttribute('aria-expanded',String(!m.hidden))});
@@ -1189,8 +1249,10 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.closest('dialog'))return;
  if(b.dataset.tog!==undefined){const k=pk(JSON.parse(b.dataset.tog));st.open[k]=!st.open[k];sidebar();save()}
  else if(b.dataset.add!==undefined){openCat(JSON.parse(b.dataset.add))}
+ else if(b.dataset.p!==undefined&&!b.closest('#man-list')&&(e.ctrlKey||e.metaKey)&&ROLE==='editeur'&&b.closest('li.row[data-drag]')){
+  const P=JSON.parse(b.dataset.p),k=pk(P);if(CSEL.has(k))CSEL.delete(k);else CSEL.set(k,P);sidebar()}
  else if(b.dataset.p!==undefined&&!b.closest('#man-list')){
-  const P=JSON.parse(b.dataset.p);
+  const P=JSON.parse(b.dataset.p);if(CSEL.size)CSEL.clear();
   if(eqP(st.path,P))st.path=P.slice(0,-1);else{st.path=P;for(let k=1;k<=P.length;k++)st.open[pk(P.slice(0,k))]=true}
   sidebar();run();window.scrollTo(0,0)}
  else if(b.dataset.pren){openAct('ren',st.path)}
