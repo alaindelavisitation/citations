@@ -34,14 +34,14 @@ label small,.lab small{font-weight:400;color:var(--mute)}
 .linkbtn{all:unset;cursor:pointer;color:var(--acc);font-size:14px;text-decoration:underline;margin-top:14px;display:inline-block}
 
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:12px max(4vw,16px)}
-.top{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.top{max-width:1680px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 h1.t{font:500 26px/1.05 'EB Garamond',Georgia,serif;margin:0;flex:none}
 .searchbox{flex:1 1 300px;display:flex;gap:8px}
 .menu{position:relative}
 .menu-list{position:absolute;right:0;top:50px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:6px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:6}
 .menu-list button{display:block;width:100%;text-align:left;border:0}
 .menu-list .who-am-i{font-size:13px;color:var(--mute);padding:6px 14px 8px;border-bottom:1px solid var(--rule);margin-bottom:4px;white-space:normal}
-.wrap{max-width:1280px;margin:auto;padding:20px max(4vw,16px) 60px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:32px}
+.wrap{max-width:1680px;margin:auto;padding:16px max(2.5vw,14px) 60px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px}
 aside h2{font:600 13px/1.3 Inter,sans-serif;color:var(--mute);margin:20px 0 8px}
 aside h2:first-child{margin-top:0}
 .idx{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
@@ -103,9 +103,10 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .mrow .nm .n{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .mrow .arr{display:flex;gap:2px}.mrow .arr button,.mrow .acts2 button{min-height:32px;padding:2px 9px;font-size:13px}
 .mrow .acts2{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
-.pick{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--acc);cursor:pointer;margin-bottom:6px}
-.pick input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
-.fiche.on{outline:2px solid var(--acc)}
+.pick{position:absolute;left:-30px;top:14px}
+.pick input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--acc)}
+#list.picking{padding-left:30px}
+.fiche.on{background:var(--accbg)}
 #selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:8;background:var(--paper);border:1px solid var(--acc);border-radius:10px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.18);width:min(760px,94vw)}
 #selbar .t{flex:1 1 180px;font-size:15px}
 @media(max-width:600px){.mrow{grid-template-columns:auto minmax(0,1fr)}.mrow .acts2{grid-column:1/-1;justify-content:flex-start}.mrow.sub{padding-left:14px}}.mini:focus-visible{outline:2px solid var(--acc)}
@@ -113,32 +114,42 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{all:unset;cursor:pointer;font-size:13px;padding:3px 9px;border-radius:99px;background:var(--accbg);color:var(--acc)}
 .tag[aria-pressed=true]{background:var(--acc);color:var(--bg)}
-.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:6px}
+.bar .tools{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.bar .tools button,.bar .tools select{min-height:34px;padding:4px 10px;font-size:14px}
 .count{font-size:15px;color:var(--mute)}.count b{color:var(--ink)}
-.active{display:flex;flex-wrap:wrap;gap:6px}
+.active{display:flex;flex-wrap:wrap;gap:6px}.active:empty{display:none}
 .chip{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);background:none;min-height:auto}
 .chip.ren{border-style:dashed}
-.grp{font:500 22px/1.2 'EB Garamond',Georgia,serif;margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.grp{font:500 20px/1.2 'EB Garamond',Georgia,serif;margin:22px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
 .grp:first-child{margin-top:0}
 .grp .selg{font:500 13px/1.2 Inter,sans-serif;margin-left:10px;vertical-align:middle}.grp span{color:var(--mute)}
-.livre{font:600 13px/1.3 Inter,sans-serif;color:var(--acc);margin:18px 0 10px;letter-spacing:.01em}.livre span{color:var(--mute);font-weight:400}
+.livre{font:600 12.5px/1.3 Inter,sans-serif;color:var(--acc);margin:14px 0 0;letter-spacing:.01em}.livre span{color:var(--mute);font-weight:400}
 .hint{font-size:12.5px;color:var(--acc);min-height:1.2em;margin-top:4px}
 .isbnrow{display:flex;gap:6px}.isbnrow input{flex:1}.isbnrow button{flex:none}
 .hint button{all:unset;cursor:pointer;text-decoration:underline;margin-left:6px;font-weight:600}
-.fiche{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:20px 22px 16px;margin-bottom:14px;box-shadow:0 1px 0 var(--rule),0 3px 0 -1px var(--paper),0 4px 0 -1px var(--rule)}
-.who{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.who button.a{all:unset;cursor:pointer;font:600 14px/1.3 Inter,sans-serif;color:var(--acc)}
-.who .no{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
-.txt{font:400 19px/1.5 'EB Garamond',Georgia,serif;margin:10px 0 12px;white-space:pre-line;max-width:70ch}
+.fiche{position:relative;padding:12px 4px 12px 0;border-bottom:1px solid var(--rule)}
+.who{display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;padding-right:4px}
+.who button.a{all:unset;cursor:pointer;font:600 13.5px/1.35 Inter,sans-serif;color:var(--acc);flex:none}
+.who .ref{flex:1 1 200px;min-width:0;font-size:12.5px;line-height:1.4;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.who .ref.full{white-space:normal;cursor:auto}
+.who .ref:empty{display:none}
+.who .no{font-size:11.5px;color:var(--mute);opacity:.8;white-space:nowrap;margin-left:auto}
+.txt{font:400 18px/1.45 'EB Garamond',Georgia,serif;margin:4px 0 2px;white-space:pre-line;max-width:110ch}
 .txt b{font-weight:700}
-.txt.cut{max-height:12.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
-.ref{font-size:13.5px;color:var(--mute);margin:0 0 10px;max-width:80ch;white-space:pre-line}
-.orig{font:16px/1.5 'EB Garamond',serif;color:var(--mute);border-left:2px solid var(--rule);padding-left:12px;margin:0 0 12px;white-space:pre-line}
+.txt.cut{max-height:11.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.more-t{all:unset;cursor:pointer;font:500 12.5px/1.3 Inter,sans-serif;color:var(--acc);margin:2px 0 0}.more-t:hover{text-decoration:underline}
+.ref{font-size:12.5px;color:var(--mute)}
+.orig{font:16px/1.45 'EB Garamond',serif;color:var(--mute);border-left:2px solid var(--rule);padding-left:10px;margin:4px 0 2px;white-space:pre-line}
 .origbtn{all:unset;cursor:pointer;display:block;font:16px/1.5 'EB Garamond',serif;color:var(--mute);white-space:normal;border-radius:4px}
 .origbtn:hover .olab{color:var(--acc)}.origbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .origbtn .olab{font:600 12.5px/1.3 Inter,sans-serif;color:var(--mute)}.origbtn .ar{font-size:12px}
 .orig-c{white-space:normal}.o-full{margin-top:4px;white-space:pre-line}
-.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.acts-h{position:absolute;right:0;top:8px;display:flex;gap:2px;background:var(--bg);padding:2px 0 2px 8px;box-shadow:-10px 0 10px var(--bg);opacity:0;transition:opacity .12s}
+.fiche:hover .acts-h,.fiche:focus-within .acts-h{opacity:1}
+@media(hover:none){.acts-h{position:static;opacity:1;box-shadow:none;padding:4px 0 0;justify-content:flex-end}}
+.acts-h button{all:unset;cursor:pointer;font:500 12.5px/1 Inter,sans-serif;color:var(--acc);padding:6px 8px;border-radius:5px}
+.acts-h button:hover,.acts-h button:focus-visible{background:var(--accbg)}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .small{font-size:13px;min-height:36px;padding:4px 10px}
 mark{background:var(--mark);color:inherit;border-radius:2px}
@@ -226,7 +237,8 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
  <main>
   <div class="bar">
    <div class="count" id="count">Chargement…</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <div class="active" id="active"></div>
+   <div class="tools">
     <button class="mobfilters" id="mob">Filtres</button>
     <button id="copy-all" title="Copier toutes les fiches affichées par la recherche et les filtres">Copier tout</button>
     <button id="sel-btn" hidden title="Choisir des fiches pour les déplacer vers une autre catégorie">Sélectionner</button>
@@ -236,7 +248,6 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
     </select>
    </div>
   </div>
-  <div class="active" id="active"></div>
   <div id="list"><div class="load" id="load">Ouverture du fichier…</div></div>
  </main>
 </div>
@@ -410,7 +421,7 @@ if(!CFG.SUPABASE_URL||CFG.SUPABASE_URL.includes('VOTRE-PROJET')){
 }
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
 
-let DATA=[],res=[],shown=40,ROLE=null,EMAIL='',editing=null,started=false;
+let DATA=[],res=[],shown=60,ROLE=null,EMAIL='',editing=null,started=false;
 const st={q:'',field:'all',author:'',kw:'',path:[],livre:'',sort:'file',open:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('citst2')||'{}'))}catch(e){}
 if(!st.open||typeof st.open!=='object')st.open={};
@@ -626,7 +637,7 @@ function run(keep){
  else if(st.sort==='recent')res.sort((a,b)=>String(b.modifie_le).localeCompare(String(a.modifie_le)));
  else{const go=new Map();let i=0;(function walk(ns){for(const n of ns){go.set(pk(n.path),i++);walk(n.kids)}})(TREE);
   res.sort((a,b)=>((go.get(pk(pathOf(a)))??1e9)-(go.get(pk(pathOf(b)))??1e9))||inGroup(a,b))}
- if(!keep)shown=40;
+ if(!keep)shown=60;
  render(terms);save();
 }
 function hl(text,terms){
@@ -648,16 +659,15 @@ function origHTML(d,terms){
  return `<div class="orig orig-c"><button type="button" class="origbtn" data-xo aria-expanded="${hit}"><span class="ar">${hit?'▾':'▸'}</span> <span class="olab">Texte original</span><span class="o-short"${hit?' hidden':''}> — ${short}</span></button><div class="o-full"${hit?'':' hidden'}>${fmt(d.langue_originale,terms)}</div></div>`;
 }
 function card(d,terms){
- const long=d.p.t.length>700;const ed=ROLE==='editeur';
+ const long=d.p.t.length>650;const ed=ROLE==='editeur';
  const place=pathOf(d).filter(Boolean).join(' › ');
  return `<article class="fiche${selMode&&SEL.has(d.id)?' on':''}" data-id="${d.id}">
- ${selMode?`<label class="pick"><input type="checkbox" data-pick="${d.id}" ${SEL.has(d.id)?'checked':''}> Sélectionner cette fiche</label>`:''}
- <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}">${hl(d.qui||'Sans auteur',terms)}</button><span class="no">${esc(place)}${d.ligne_excel?' · ligne '+d.ligne_excel:''}</span></div>
+ ${selMode?`<label class="pick" title="Sélectionner cette fiche"><input type="checkbox" data-pick="${d.id}" ${SEL.has(d.id)?'checked':''} aria-label="Sélectionner cette fiche"></label>`:''}
+ <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}" title="Toutes les fiches de « ${esc(d.qui||'')} »">${hl(d.qui||'Sans auteur',terms)}</button><span class="ref" title="${esc(d.p.r)}">${d.reference?fmt(d.reference,terms):''}</span>${st.sort==='file'?'':`<span class="no">${esc(place)}</span>`}</div>
  <div class="txt${long?' cut':''}">${d.texte?fmt(d.texte,terms):'(pas de texte)'}</div>
+ ${long?'<button class="more-t" data-x="open">Lire la suite ▾</button>':''}
  ${d.langue_originale?origHTML(d,terms):''}
- ${d.reference||d.date_isbn?`<div class="ref">${fmt(d.reference,terms)}${d.date_isbn?(d.reference?' · ':'')+esc(d.date_isbn):''}</div>`:''}
- <div class="foot"><div class="tags">${d.kw.map(w=>`<button class="tag" data-k="${esc(w)}" aria-pressed="${st.kw===w}">${esc(w)}</button>`).join('')}</div>
- <div class="acts">${long?'<button class="small" data-x="open">Lire tout</button>':''}<button class="small" data-x="copy">Copier</button>${ed?'<button class="small" data-x="same" title="Nouvelle fiche dans le même groupe, avec le même auteur et la même référence">+ Même livre</button><button class="small" data-x="edit">Modifier</button>':''}</div></div>
+ <div class="acts-h"><button data-x="copy" title="Copier la citation et sa référence">Copier</button>${ed?'<button data-x="same" title="Nouvelle fiche dans le même groupe, avec le même auteur et la même référence">+ Même livre</button><button data-x="edit">Modifier</button>':''}</div>
  </article>`;
 }
 function render(terms){
@@ -674,7 +684,7 @@ function render(terms){
   if(st.author&&st.author!=='(sans auteur)')ch.push(`<button class="chip ren" data-ren="qui">✎ Renommer « ${esc(st.author)} » partout</button>`);
   if(st.path.length&&st.path[0])ch.push(`<button class="chip ren" data-pren="1">✎ Renommer la ${LVL[st.path.length-1]} « ${esc(st.path[st.path.length-1])} »</button>`);
  }
- $('active').innerHTML=ch.join('');$('active').style.marginBottom=ch.length?'14px':'0';
+ $('active').innerHTML=ch.join('');
  if(!n){const vide=st.path.length&&!st.q&&!st.author&&!st.kw&&!st.livre;
   $('list').innerHTML=vide?`<div class="empty">« ${esc(st.path[st.path.length-1])} » ne contient encore aucune fiche.${ROLE==='editeur'?'<br>Cliquez sur « + Nouvelle citation » : elle sera rangée ici.':''}</div>`:'<div class="empty">Aucune fiche ne correspond. Essayez un autre mot ou retirez un filtre.</div>';return}
  let html='',last=null,lastBk=null;
@@ -685,8 +695,9 @@ function render(terms){
   if((st.sort==='file'||st.sort==='author')&&d.bib&&d.bib.idx!==lastBk){html+=`<h4 class="livre">${esc(d.bib.name)} <span>(${esc(d.bib.ab)})</span></h4>`;lastBk=d.bib.idx}
   html+=card(d,terms);
  }
- if(n>shown)html+=`<button class="more" id="more">Afficher ${Math.min(40,n-shown)} fiches de plus</button>`;
- $('list').innerHTML=html;
+ if(n>shown)html+=`<button class="more" id="more">Afficher ${Math.min(60,n-shown)} fiches de plus</button>`;
+ $('list').innerHTML=html;$('list').classList.toggle('picking',selMode);
+ {const m=$('more');if(m&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();shown+=60;const y=scrollY;run(true);scrollTo(0,y)}},{rootMargin:'600px'});io.observe(m)}}
  if(selMode)updSel();
 }
 
@@ -1420,6 +1431,7 @@ $('m-out').addEventListener('click',()=>sb.auth.signOut());
 $('rand').addEventListener('click',()=>{if(!DATA.length)return;const d=DATA[Math.floor(Math.random()*DATA.length)];res=[d];shown=1;
  $('list').innerHTML=card(d,[]);$('count').innerHTML='<b>Une fiche au hasard</b> — <button class="chip" data-clear="none">revenir à la liste</button>';window.scrollTo(0,0)});
 $('list').addEventListener('click',e=>{
+ const rf=e.target.closest('.who .ref');if(rf&&!e.target.closest('a')){rf.classList.toggle('full');return}
  const xo=e.target.closest('button[data-xo]');
  if(xo){const box=xo.parentElement,open=xo.getAttribute('aria-expanded')!=='true';xo.setAttribute('aria-expanded',String(open));
   xo.querySelector('.ar').textContent=open?'▾':'▸';xo.querySelector('.o-short').hidden=open;box.querySelector('.o-full').hidden=!open;return}
@@ -1457,7 +1469,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.clear){const c=b.dataset.clear;
   if(c==='q'){st.q='';$('q').value=''}else if(c==='path'){st.path=[]}else if(c!=='none')st[c]='';
   sidebar();run()}
- else if(b.id==='more'){shown+=40;run(true)}
+ else if(b.id==='more'){shown+=60;run(true)}
 });
 }
 </script>
