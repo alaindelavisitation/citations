@@ -48,7 +48,10 @@ aside h2:first-child{margin-top:0}
 .idx button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:8px;width:100%;padding:6px 4px;border-bottom:1px solid var(--rule);cursor:pointer;font-size:14px}
 .idx button:hover,.idx button[aria-pressed=true]{color:var(--acc);background:var(--accbg)}
 .idx .rb{font-weight:600}
-.idx .sb{padding-left:34px;font-size:13.5px}
+.idx .sb{padding-left:4px;font-size:13.5px}
+.idx li.row.l1{padding-left:30px}
+.idx li.row.l2{padding-left:60px}.idx li.row.l2>button{font-size:13px}
+.idx .addsub.l2{padding-left:64px}
 .idx li.row{display:flex;border-bottom:1px solid var(--rule)}
 .idx li.row>button.rb{border-bottom:0;flex:1}
 .idx .tog{all:unset;box-sizing:border-box;flex:none;width:30px;display:grid;place-items:center;cursor:pointer;color:var(--mute);font-size:12px}
@@ -60,6 +63,8 @@ aside h2:first-child{margin-top:0}
 .mini:hover{background:var(--accbg)}
 .mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
 .mrow.sub{padding-left:34px}
+.mrow.sub2{padding-left:68px}
+.mrow.sub2 .nm{font-size:14px}
 .mrow .nm{font-weight:600}.mrow.sub .nm{font-weight:400}
 .mrow .nm .n{color:var(--mute);font-weight:400;font-size:13px;margin-left:6px}
 .mrow .arr{display:flex;gap:2px}.mrow .arr button,.mrow .acts2 button{min-height:32px;padding:2px 9px;font-size:13px}
@@ -106,6 +111,7 @@ dialog::backdrop{background:rgba(10,14,20,.45)}
 dialog form{padding:22px 24px}
 dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
 .rich{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:46vh}
 .rich:empty::before{content:attr(data-ph);color:var(--mute)}
 #f-texte{font:19px/1.5 'EB Garamond',Georgia,serif;min-height:220px}
@@ -121,7 +127,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}
  aside{display:none}aside.open{display:block}.mobfilters{display:inline-flex}.idx{max-height:36vh}.txt{font-size:18px}}
-@media(max-width:600px){header{position:static}.grid2{grid-template-columns:minmax(0,1fr)}dialog form{padding:18px 16px}}
+@media(max-width:600px){header{position:static}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}dialog form{padding:18px 16px}}
 </style>
 </head>
 <body>
@@ -173,8 +179,6 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   <h2 class="h2row"><span>Classement</span><span><button class="mini" id="exp-all" type="button">Tout déplier</button><button class="mini" id="col-all" type="button">Tout replier</button></span></h2>
   <div style="margin:-2px 0 8px;display:flex;gap:6px;flex-wrap:wrap" id="add-rub-wrap" hidden><button class="mini" id="add-rub" type="button">+ Nouvelle rubrique</button><button class="mini" id="man-open" type="button">⚙ Gérer le classement</button></div>
   <ul class="idx" id="tree"></ul>
-  <h2 id="bible-h">Livres de la Bible <small style="font-weight:400">ordre biblique</small></h2>
-  <ul class="idx" id="bible"></ul>
   <h2>Qui ? <small style="font-weight:400">hors références bibliques</small></h2>
   <input id="afilter" type="search" placeholder="Filtrer la liste…" aria-label="Filtrer les auteurs" style="margin-bottom:6px">
   <ul class="idx" id="authors"></ul>
@@ -186,6 +190,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
    <div class="count" id="count">Chargement…</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="mobfilters" id="mob">Filtres</button>
+    <button id="copy-all" title="Copier toutes les fiches affichées par la recherche et les filtres">Copier tout</button>
     <button id="sel-btn" hidden title="Choisir des fiches pour les déplacer vers une autre catégorie">Sélectionner</button>
     <select id="sort" aria-label="Trier" style="width:auto">
      <option value="file">Classement du fichier</option><option value="recent">Dernières modifiées</option>
@@ -203,11 +208,15 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 <dialog id="dlg">
  <form id="edit-form" method="dialog">
   <h2 id="dlg-title">Nouvelle citation</h2>
-  <div class="grid2">
-   <div><label for="f-rub">Rubrique <small>ex. AT, Thomas d’Aquin</small></label>
+  <div class="grid3">
+   <div><label for="f-rub">Rubrique <small>ex. AT</small></label>
     <input id="f-rub" list="dl-rub" autocomplete="off"><datalist id="dl-rub"></datalist></div>
    <div><label for="f-srub">Sous-rubrique <small>facultatif</small></label>
     <input id="f-srub" list="dl-srub" autocomplete="off"><datalist id="dl-srub"></datalist></div>
+   <div id="f-sec-wrap"><label for="f-sec">Section <small>facultatif</small></label>
+    <input id="f-sec" list="dl-sec" autocomplete="off"><datalist id="dl-sec"></datalist></div>
+  </div>
+  <div class="grid2">
    <div><label for="f-qui">Qui ? <small>auteur ou référence biblique</small></label>
     <input id="f-qui" list="dl-qui" autocomplete="off"><datalist id="dl-qui"></datalist>
     <div class="hint" id="f-bib" aria-live="polite"></div></div>
@@ -355,20 +364,22 @@ if(!CFG.SUPABASE_URL||CFG.SUPABASE_URL.includes('VOTRE-PROJET')){
 }
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
 
-let DATA=[],res=[],shown=40,ROLE=null,EMAIL='',editing=null,started=false,GROUPS=[];
-const st={q:'',field:'all',author:'',kw:'',rub:'',srub:null,livre:'',sort:'file',open:{}};
+let DATA=[],res=[],shown=40,ROLE=null,EMAIL='',editing=null,started=false;
+const st={q:'',field:'all',author:'',kw:'',path:[],livre:'',sort:'file',open:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem('citst2')||'{}'))}catch(e){}
 if(!st.open||typeof st.open!=='object')st.open={};
+if(!Array.isArray(st.path))st.path=[];
+if(st.rub)st.path=[st.rub].concat(st.srub?[st.srub]:[]);delete st.rub;delete st.srub;st.livre='';
 const save=()=>{try{localStorage.setItem('citst2',JSON.stringify(st))}catch(e){}};
 let CATS=[],CATS_OK=true;
-async function fetchCats(){const {data,error}=await sb.from('categories').select('*');CATS_OK=!error;CATS=error?[]:(data||[]).map(c=>({...c,sous_rubrique:c.sous_rubrique||''}))}
+async function fetchCats(){const {data,error}=await sb.from('categories').select('*');CATS_OK=!error;CATS=error?[]:(data||[]).map(c=>({...c,sous_rubrique:c.sous_rubrique||'',section:c.section||''}))}
 
 /* ---------- données ---------- */
 function prep(d){
  d.p={t:toPlain(d.texte),r:toPlain(d.reference),o:toPlain(d.langue_originale)};
  d.n={t:norm(d.p.t),q:norm(d.qui),r:norm(d.p.r),k:norm(d.mots_cles),o:norm(d.p.o)};
  d.kw=[...new Set(d.n.k.split(/[\s,;/]+/).filter(w=>w.length>2&&!STOP.has(w)))];
- d.rubrique=d.rubrique||'';d.sous_rubrique=d.sous_rubrique||'';
+ d.rubrique=d.rubrique||'';d.sous_rubrique=d.sous_rubrique||'';d.section=d.section||'';
  d.bib=parseBible(d.qui,d.rubrique);
  return d;
 }
@@ -461,7 +472,7 @@ async function start(session){
  $('login').hidden=true;$('app').hidden=false;
  $('q').value=st.q;$('field').value=st.field;$('sort').value=st.sort;
  $('add-rub-wrap').hidden=ROLE!=='editeur';$('m-man').hidden=ROLE!=='editeur';$('sel-btn').hidden=ROLE!=='editeur';
- try{DATA=await fetchAll();await fetchCats()}catch(e){$('list').innerHTML='<div class="empty">Impossible de charger les fiches : '+esc(e.message)+'</div>';return}
+ try{DATA=await fetchAll();SEC_OK=!DATA.length||('section' in DATA[0]);await fetchCats()}catch(e){$('list').innerHTML='<div class="empty">Impossible de charger les fiches : '+esc(e.message)+'</div>';return}
  sidebar();run();
 }
 $('login-form').addEventListener('submit',async e=>{
@@ -483,42 +494,45 @@ sb.auth.onAuthStateChange((ev,session)=>{
 });
 
 /* ---------- panneau de gauche ---------- */
+/* ===== Classement : chemin Rubrique › Sous-rubrique › Section ===== */
+const COLS=['rubrique','sous_rubrique','section'],LVL=['rubrique','sous-rubrique','section'];
+let SEC_OK=true;const MAXD=()=>SEC_OK?3:2;
+const pk=P=>P.join('\u0001');
+const pathOf=d=>{const P=[d.rubrique||''];for(let i=1;i<3;i++){const v=d[COLS[i]]||'';if(!v)break;P.push(v)}return P};
+const catPath=c=>{const P=[c.rubrique];for(let i=1;i<3;i++){const v=c[COLS[i]]||'';if(!v)break;P.push(v)}return P};
+const under=(P,Q)=>Q.length>=P.length&&P.every((v,i)=>Q[i]===v);   // Q est dans P (ou égal)
+const eqP=(P,Q)=>P.length===Q.length&&under(P,Q);
+const catAt=P=>CATS.find(c=>eqP(catPath(c),P));
+let TREE=[],NODES=new Map();
 function buildGroups(){
- // rubriques et sous-rubriques, dans l'ordre du fichier
- const m=new Map();
- for(const d of DATA){
-  if(!m.has(d.rubrique))m.set(d.rubrique,{name:d.rubrique,ord:ordOf(d),n:0,subs:new Map()});
-  const r=m.get(d.rubrique);r.n++;r.ord=Math.min(r.ord,ordOf(d));
-  if(!r.subs.has(d.sous_rubrique))r.subs.set(d.sous_rubrique,{name:d.sous_rubrique,ord:ordOf(d),n:0});
-  const s=r.subs.get(d.sous_rubrique);s.n++;s.ord=Math.min(s.ord,ordOf(d));
- }
- for(const c of CATS){
-  const o=c.ordre??(1e7+c.id);
-  if(!m.has(c.rubrique))m.set(c.rubrique,{name:c.rubrique,ord:o,n:0,subs:new Map()});
-  const r=m.get(c.rubrique);r.ord=Math.min(r.ord,o);
-  if(c.sous_rubrique){if(!r.subs.has(c.sous_rubrique))r.subs.set(c.sous_rubrique,{name:c.sous_rubrique,ord:o,n:0});
-   const sb_=r.subs.get(c.sous_rubrique);sb_.ord=Math.min(sb_.ord,o)}
- }
- const co=new Map();for(const c of CATS)if(c.ordre!=null&&!co.has(c.rubrique+'\u0001'+c.sous_rubrique))co.set(c.rubrique+'\u0001'+c.sous_rubrique,c.ordre);
- for(const r of m.values()){const o=co.get(r.name+'\u0001');if(o!=null)r.ord=o;
-  for(const x of r.subs.values()){const so=co.get(r.name+'\u0001'+x.name);if(x.name&&so!=null)x.ord=so}}
- GROUPS=[...m.values()].sort((a,b)=>a.ord-b.ord).map(r=>({...r,subs:[...r.subs.values()].sort((a,b)=>a.ord-b.ord)}));
+ NODES=new Map();const roots=new Map();
+ const get=(P,o)=>{let n=NODES.get(pk(P));
+  if(!n){n={name:P[P.length-1],path:P,n:0,ord:o,kids:new Map()};NODES.set(pk(P),n);
+   if(P.length===1)roots.set(P[0],n);else get(P.slice(0,-1),o).kids.set(n.name,n)}
+  n.ord=Math.min(n.ord,o);return n};
+ for(const d of DATA){const P=pathOf(d),o=ordOf(d);for(let i=1;i<=P.length;i++)get(P.slice(0,i),o).n++}
+ for(const c of CATS){const P=catPath(c);if(!P[0]||P.length>MAXD())continue;const o=c.ordre??(1e7+c.id);for(let i=1;i<=P.length;i++)get(P.slice(0,i),o)}
+ for(const c of CATS)if(c.ordre!=null){const n=NODES.get(pk(catPath(c)));if(n)n.ord=c.ordre}
+ const sortK=m=>[...m.values()].sort((a,b)=>a.ord-b.ord).map(n=>{n.kids=sortK(n.kids);return n});
+ TREE=sortK(roots);
+}
+const nodeAt=P=>NODES.get(pk(P));
+const kidsOf=P=>P.length?(nodeAt(P)?.kids||[]):TREE;
+function treeHTML(nodes,ed){
+ return nodes.map(n=>{
+  const P=n.path,L=P.length-1,key=pk(P),open=!!st.open[key],J=esc(JSON.stringify(P));
+  const named=n.kids.filter(k=>k.name);
+  const canOpen=named.length||(ed&&n.name&&L<MAXD()-1);
+  const tog=canOpen?`<button class="tog" data-tog="${J}" aria-expanded="${open}" title="${open?'Replier':'Déplier'}">${open?'▾':'▸'}</button>`:'<span class="tog none"></span>';
+  const on=eqP(st.path,P);
+  return `<li class="row l${L}">${tog}<button class="${L?'sb':'rb'}" data-p="${J}" aria-pressed="${on}"><span>${esc(n.name||'Sans rubrique')}</span><span class="n">${n.n}</span></button></li>`+
+   (open?treeHTML(named,ed)+(ed&&n.name&&L<MAXD()-1?`<li><button class="addsub${L?' l2':''}" data-add="${J}">+ Nouvelle ${LVL[L+1]}</button></li>`:''):'');
+ }).join('');
 }
 function sidebar(){
  buildGroups();
  const ed=ROLE==='editeur';
- $('tree').innerHTML=GROUPS.map(r=>{
-  const on=st.rub===r.name,open=!!st.open[r.name];
-  const subs=r.subs.filter(s=>s.name);
-  const canOpen=subs.length||(ed&&r.name);
-  const tog=canOpen?`<button class="tog" data-tog="${esc(r.name)}" aria-expanded="${open}" title="${open?'Replier':'Déplier'}">${open?'▾':'▸'}</button>`:'<span class="tog none"></span>';
-  return `<li class="row">${tog}<button class="rb" data-rub="${esc(r.name)}" aria-pressed="${on&&st.srub===null}"><span>${esc(r.name||'Sans rubrique')}</span><span class="n">${r.n}</span></button></li>`+
-   (open?subs.map(s=>`<li><button class="sb" data-rub="${esc(r.name)}" data-srub="${esc(s.name)}" aria-pressed="${on&&st.srub===s.name}"><span>${esc(s.name)}</span><span class="n">${s.n}</span></button></li>`).join('')+
-    (ed&&r.name?`<li><button class="addsub" data-addsub="${esc(r.name)}">+ Nouvelle sous-rubrique</button></li>`:''):'');
- }).join('');
- const bc=new Map();for(const d of DATA)if(d.bib)bc.set(d.bib.idx,(bc.get(d.bib.idx)||0)+1);
- $('bible').innerHTML=[...bc.entries()].sort((a,b)=>a[0]-b[0]).map(([i,n])=>`<li><button data-livre="${esc(BOOKS[i][0])}" aria-pressed="${st.livre===BOOKS[i][0]}"><span>${esc(BOOKS[i][1])} <span class="n">(${esc(BOOKS[i][0])})</span></span><span class="n">${n}</span></button></li>`).join('');
- $('bible').hidden=$('bible-h').hidden=!bc.size;
+ $('tree').innerHTML=treeHTML(TREE,ed);
  const c={};for(const d of DATA){if(d.bib)continue;const a=d.qui||'(sans auteur)';c[a]=(c[a]||0)+1}
  const A=Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'fr'));
  const f=norm($('afilter').value);
@@ -526,7 +540,8 @@ function sidebar(){
  const k={};for(const d of DATA)for(const w of d.kw)k[w]=(k[w]||0)+1;
  $('kws').innerHTML=Object.entries(k).sort((a,b)=>b[1]-a[1]).slice(0,45).map(([w,n])=>`<button class="tag" data-k="${esc(w)}" aria-pressed="${st.kw===w}" title="${n} fiches">${esc(w)}</button>`).join('');
  $('dl-qui').innerHTML=A.filter(([a])=>a!=='(sans auteur)').map(([a])=>`<option value="${esc(a)}">`).join('');
- $('dl-rub').innerHTML=GROUPS.filter(r=>r.name).map(r=>`<option value="${esc(r.name)}">`).join('');
+ $('dl-rub').innerHTML=TREE.filter(r=>r.name).map(r=>`<option value="${esc(r.name)}">`).join('');
+ $('f-sec-wrap').hidden=!SEC_OK;
 }
 
 /* ---------- liste ---------- */
@@ -534,8 +549,7 @@ function run(keep){
  const terms=norm(st.q).split(/\s+/).filter(Boolean);
  const F=st.field==='all'?['t','q','r','k','o']:[st.field];
  res=DATA.filter(d=>{
-  if(st.rub!==''&&st.rub!=null&&d.rubrique!==st.rub)return false;
-  if(st.srub!=null&&d.sous_rubrique!==st.srub)return false;
+  if(st.path.length&&!under(st.path,pathOf(d)))return false;
   if(st.author&&(d.qui||'(sans auteur)')!==st.author)return false;
   if(st.livre&&(!d.bib||d.bib.ab!==st.livre))return false;
   if(st.kw&&!d.kw.includes(st.kw))return false;
@@ -545,8 +559,8 @@ function run(keep){
  else if(st.sort==='short')res.sort((a,b)=>a.p.t.length-b.p.t.length);
  else if(st.sort==='long')res.sort((a,b)=>b.p.t.length-a.p.t.length);
  else if(st.sort==='recent')res.sort((a,b)=>String(b.modifie_le).localeCompare(String(a.modifie_le)));
- else{const go=new Map();GROUPS.forEach((r,i)=>r.subs.forEach((s,j)=>go.set(r.name+'\u0001'+s.name,i*1000+j)));
-  res.sort((a,b)=>(go.get(a.rubrique+'\u0001'+a.sous_rubrique)-go.get(b.rubrique+'\u0001'+b.sous_rubrique))||inGroup(a,b))}
+ else{const go=new Map();let i=0;(function walk(ns){for(const n of ns){go.set(pk(n.path),i++);walk(n.kids)}})(TREE);
+  res.sort((a,b)=>((go.get(pk(pathOf(a)))??1e9)-(go.get(pk(pathOf(b)))??1e9))||inGroup(a,b))}
  if(!keep)shown=40;
  render(terms);save();
 }
@@ -562,7 +576,7 @@ function hl(text,terms){
 }
 function card(d,terms){
  const long=d.p.t.length>700;const ed=ROLE==='editeur';
- const place=[d.rubrique,d.sous_rubrique].filter(Boolean).join(' › ');
+ const place=pathOf(d).filter(Boolean).join(' › ');
  return `<article class="fiche${selMode&&SEL.has(d.id)?' on':''}" data-id="${d.id}">
  ${selMode?`<label class="pick"><input type="checkbox" data-pick="${d.id}" ${SEL.has(d.id)?'checked':''}> Sélectionner cette fiche</label>`:''}
  <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}">${hl(d.qui||'Sans auteur',terms)}</button><span class="no">${esc(place)}${d.ligne_excel?' · ligne '+d.ligne_excel:''}</span></div>
@@ -575,25 +589,25 @@ function card(d,terms){
 }
 function render(terms){
  const n=res.length;
+ $('copy-all').hidden=!n;$('copy-all').textContent=n===DATA.length?'Copier tout':`Copier ces ${n.toLocaleString('fr-FR')} fiche${n>1?'s':''}`;
  $('count').innerHTML=`<b>${n.toLocaleString('fr-FR')}</b> fiche${n>1?'s':''} sur ${DATA.length.toLocaleString('fr-FR')}`;
  const ch=[];
- if(st.rub)ch.push(`<button class="chip" data-clear="rub">Rubrique : ${esc(st.rub)}${st.srub?' › '+esc(st.srub):''} ×</button>`);
+ if(st.path.length)ch.push(`<button class="chip" data-clear="path">Classement : ${esc(st.path.join(' › '))} ×</button>`);
  if(st.livre){const b=BOOKS.find(x=>x[0]===st.livre);ch.push(`<button class="chip" data-clear="livre">Livre : ${esc(b?b[1]:st.livre)} ×</button>`)}
  if(st.author)ch.push(`<button class="chip" data-clear="author">Qui : ${esc(st.author)} ×</button>`);
  if(st.kw)ch.push(`<button class="chip" data-clear="kw">Mot-clé : ${esc(st.kw)} ×</button>`);
  if(st.q)ch.push(`<button class="chip" data-clear="q">« ${esc(st.q)} » ×</button>`);
  if(ROLE==='editeur'){
   if(st.author&&st.author!=='(sans auteur)')ch.push(`<button class="chip ren" data-ren="qui">✎ Renommer « ${esc(st.author)} » partout</button>`);
-  if(st.rub&&st.srub)ch.push(`<button class="chip ren" data-ren="srub">✎ Renommer la sous-rubrique « ${esc(st.srub)} »</button>`);
-  else if(st.rub)ch.push(`<button class="chip ren" data-ren="rub">✎ Renommer la rubrique « ${esc(st.rub)} »</button>`);
+  if(st.path.length&&st.path[0])ch.push(`<button class="chip ren" data-pren="1">✎ Renommer la ${LVL[st.path.length-1]} « ${esc(st.path[st.path.length-1])} »</button>`);
  }
  $('active').innerHTML=ch.join('');$('active').style.marginBottom=ch.length?'14px':'0';
- if(!n){const vide=st.rub&&!st.q&&!st.author&&!st.kw&&!st.livre;
-  $('list').innerHTML=vide?`<div class="empty">« ${esc(st.srub||st.rub)} » ne contient encore aucune fiche.${ROLE==='editeur'?'<br>Cliquez sur « + Nouvelle citation » : elle sera rangée ici.':''}</div>`:'<div class="empty">Aucune fiche ne correspond. Essayez un autre mot ou retirez un filtre.</div>';return}
+ if(!n){const vide=st.path.length&&!st.q&&!st.author&&!st.kw&&!st.livre;
+  $('list').innerHTML=vide?`<div class="empty">« ${esc(st.path[st.path.length-1])} » ne contient encore aucune fiche.${ROLE==='editeur'?'<br>Cliquez sur « + Nouvelle citation » : elle sera rangée ici.':''}</div>`:'<div class="empty">Aucune fiche ne correspond. Essayez un autre mot ou retirez un filtre.</div>';return}
  let html='',last=null,lastBk=null;
  for(const d of res.slice(0,shown)){
-  if(st.sort==='file'){const g=d.rubrique+'\u0001'+d.sous_rubrique;
-   if(g!==last){html+=`<h3 class="grp">${esc(d.rubrique||'Sans rubrique')}${d.sous_rubrique?' <span>› '+esc(d.sous_rubrique)+'</span>':''}</h3>`;last=g;lastBk=null}}
+  if(st.sort==='file'){const P=pathOf(d),g=pk(P);
+   if(g!==last){html+=`<h3 class="grp">${esc(P[0]||'Sans rubrique')}${P.slice(1).map(x=>' <span>› '+esc(x)+'</span>').join('')}</h3>`;last=g;lastBk=null}}
   if((st.sort==='file'||st.sort==='author')&&d.bib&&d.bib.idx!==lastBk){html+=`<h4 class="livre">${esc(d.bib.name)} <span>(${esc(d.bib.ab)})</span></h4>`;lastBk=d.bib.idx}
   html+=card(d,terms);
  }
@@ -603,7 +617,7 @@ function render(terms){
 }
 
 /* ---------- formulaire de saisie ---------- */
-const INPUTS={qui:'f-qui',mots_cles:'f-kw',date_isbn:'f-date',rubrique:'f-rub',sous_rubrique:'f-srub'};
+const INPUTS={qui:'f-qui',mots_cles:'f-kw',date_isbn:'f-date',rubrique:'f-rub',sous_rubrique:'f-srub',section:'f-sec'};
 const RICH={reference:'f-ref',texte:'f-texte',langue_originale:'f-orig'};
 function refsFor(qui){
  const seen=new Map();
@@ -612,9 +626,10 @@ function refsFor(qui){
  $('f-refs').innerHTML=r.map((x,i)=>{const p=toPlain(x);return `<button type="button" data-i="${i}">↳ Reprendre : ${esc(p.length>110?p.slice(0,110)+'…':p)}</button>`}).join('');
  $('f-refs').dataset.list=JSON.stringify(r);
 }
-function subsFor(rub){
- const g=GROUPS.find(r=>r.name===rub);
- $('dl-srub').innerHTML=g?g.subs.filter(s=>s.name).map(s=>`<option value="${esc(s.name)}">`).join(''):'';
+function subsFor(){
+ const opt=ns=>ns.filter(x=>x.name).map(x=>`<option value="${esc(x.name)}">`).join('');
+ $('dl-srub').innerHTML=opt(kidsOf([$('f-rub').value.trim()]));
+ $('dl-sec').innerHTML=opt(kidsOf([$('f-rub').value.trim(),$('f-srub').value.trim()]));
 }
 function openEdit(d,prefill){
  editing=d||null;
@@ -625,26 +640,33 @@ function openEdit(d,prefill){
  $('f-del').hidden=!d;$('f-del').dataset.sure='';$('f-del').textContent='Supprimer';
  $('f-err').textContent='';
  $('f-meta').textContent=d&&d.modifie_le?'Dernière modification le '+new Date(d.modifie_le).toLocaleString('fr-FR')+(d.modifie_par?' par '+d.modifie_par:''):'';
- refsFor($('f-qui').value);subsFor($('f-rub').value);bibHint();
+ refsFor($('f-qui').value);subsFor();bibHint();
  $('dlg').showModal();
  (d||prefill?.qui?$('f-texte'):$('f-rub')).focus();
 }
-function newOrdre(rub,srub,current){
- const same=DATA.filter(x=>x.rubrique===rub&&x.sous_rubrique===srub&&x!==current);
- if(current&&current.rubrique===rub&&current.sous_rubrique===srub&&current.ordre!=null)return current.ordre;
- if(same.length){const mx=Math.max(...same.map(ordOf));
-  const after=DATA.filter(x=>ordOf(x)>mx).map(ordOf);const nx=after.length?Math.min(...after):mx+1;return (mx+nx)/2}
- const cat=CATS.find(c=>c.rubrique===rub&&c.sous_rubrique===(srub||'')&&c.ordre!=null);
- if(cat)return cat.ordre;
- const rr=DATA.filter(x=>x.rubrique===rub&&x!==current);
- if(rr.length){const mx=Math.max(...rr.map(ordOf));const after=DATA.filter(x=>ordOf(x)>mx).map(ordOf);const nx=after.length?Math.min(...after):mx+1;return (mx+nx)/2}
+function newOrdre(P,current){
+ if(current&&eqP(pathOf(current),P)&&current.ordre!=null)return current.ordre;
+ const after=mx=>{const a=DATA.filter(x=>ordOf(x)>mx).map(ordOf);return (mx+(a.length?Math.min(...a):mx+1))/2};
+ const same=DATA.filter(x=>x!==current&&eqP(pathOf(x),P));
+ if(same.length)return after(Math.max(...same.map(ordOf)));
+ const cat=catAt(P);if(cat&&cat.ordre!=null)return cat.ordre;
+ for(let k=P.length-1;k>=1;k--){const rr=DATA.filter(x=>x!==current&&under(P.slice(0,k),pathOf(x)));if(rr.length)return after(Math.max(...rr.map(ordOf)))}
  return DATA.length?Math.max(...DATA.map(ordOf).filter(v=>v<1e7))+1:1;
 }
+// chemin saisi dans des champs (rubrique, sous-rubrique, section) : contrôle des trous
+function readPath(ids){
+ const v=ids.map(id=>$(id)?$(id).value.trim():'');
+ if(!v[0])throw new Error('Indiquez une rubrique.');
+ if(!v[1]&&v[2])throw new Error('Indiquez une sous-rubrique avant la section.');
+ return v[2]&&SEC_OK?v:v[1]?v.slice(0,2):[v[0]];
+}
+const citCols=P=>({rubrique:P[0]||null,sous_rubrique:P[1]||null,...(SEC_OK?{section:P[2]||null}:{})});
+const catCols=P=>({rubrique:P[0],sous_rubrique:P[1]||'',...(SEC_OK?{section:P[2]||''}:{})});
 $('f-qui').addEventListener('change',e=>refsFor(e.target.value));
 function bibHint(){const b=parseBible($('f-qui').value,$('f-rub').value);
  $('f-bib').textContent=b?'Rangé avec : '+b.name+(b.chap?', ch. '+b.chap+(b.vers?', v. '+b.vers:''):''):'';}
 $('f-qui').addEventListener('input',bibHint);$('f-rub').addEventListener('input',bibHint);
-$('f-rub').addEventListener('change',e=>subsFor(e.target.value));
+$('f-rub').addEventListener('change',subsFor);$('f-srub').addEventListener('change',subsFor);
 $('f-refs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=JSON.parse($('f-refs').dataset.list||'[]');$('f-ref').innerHTML=toEditor(l[b.dataset.i]);$('f-texte').focus()});
 for(const tb of document.querySelectorAll('.tb'))tb.addEventListener('mousedown',e=>{
  const b=e.target.closest('button');if(!b)return;e.preventDefault();
@@ -660,10 +682,11 @@ $('f-cancel').addEventListener('click',()=>$('dlg').close());
 $('edit-form').addEventListener('submit',async e=>{
  e.preventDefault();
  const row={};
- for(const [k,id] of Object.entries(INPUTS)){const v=$(id).value.trim();row[k]=v||null}
+ for(const [k,id] of Object.entries(INPUTS)){if(k==='section'&&!SEC_OK)continue;const v=$(id).value.trim();row[k]=v||null}
  for(const [k,id] of Object.entries(RICH))row[k]=fromEditor($(id));
  if(!row.texte){$('f-err').textContent='Le texte de la citation est obligatoire.';return}
- row.ordre=newOrdre(row.rubrique||'',row.sous_rubrique||'',editing);
+ if(row.section&&!row.sous_rubrique){$('f-err').textContent='Indiquez une sous-rubrique avant la section.';return}
+ row.ordre=newOrdre(pathOf({rubrique:row.rubrique||'',sous_rubrique:row.sous_rubrique||'',section:row.section||''}),editing);
  $('f-save').disabled=true;$('f-err').textContent='';
  const q=editing?sb.from('citations').update(row).eq('id',editing.id).select().single():sb.from('citations').insert(row).select().single();
  const {data,error}=await q;$('f-save').disabled=false;
@@ -682,22 +705,18 @@ $('f-del').addEventListener('click',async e=>{
  DATA=DATA.filter(x=>x.id!==editing.id);$('dlg').close();sidebar();run(true);toast('Citation supprimée');
 });
 
-/* ---------- renommer partout ---------- */
+/* ---------- renommer partout (« Qui ? ») ---------- */
 let REN=null;
-function openRen(kind){
- const old=kind==='qui'?st.author:kind==='rub'?st.rub:st.srub;
- const n=DATA.filter(d=>kind==='qui'?d.qui===old:kind==='rub'?d.rubrique===old:(d.rubrique===st.rub&&d.sous_rubrique===old)).length;
- REN={kind,old,rub:st.rub};
- $('ren-title').textContent=kind==='qui'?'Renommer un auteur partout':kind==='rub'?'Renommer une rubrique':'Renommer une sous-rubrique';
+function openRen(){
+ const old=st.author,n=DATA.filter(d=>d.qui===old).length;REN={old};
+ $('ren-title').textContent='Renommer un auteur partout';
  $('ren-info').textContent=`« ${old} » sera remplacé dans ${n} fiche${n>1?'s':''}.`;
- $('ren-new').value=old;$('ren-err').textContent='';$('ren-merge').textContent='';
- $('ren-del').hidden=!(n===0&&kind!=='qui');$('ren-del').dataset.sure='';$('ren-del').textContent='Supprimer cette catégorie vide';
+ $('ren-new').value=old;$('ren-err').textContent='';$('ren-merge').textContent='';$('ren-del').hidden=true;
  $('dlg-ren').showModal();$('ren-new').select();
 }
 $('ren-new').addEventListener('input',()=>{
  if(!REN)return;const v=$('ren-new').value.trim();
- const exists=v&&v!==REN.old&&DATA.some(d=>REN.kind==='qui'?d.qui===v:REN.kind==='rub'?d.rubrique===v:(d.rubrique===REN.rub&&d.sous_rubrique===v));
- $('ren-merge').textContent=exists?`« ${v} » existe déjà : les fiches seront regroupées avec les siennes.`:'';
+ $('ren-merge').textContent=v&&v!==REN.old&&DATA.some(d=>d.qui===v)?`« ${v} » existe déjà : les fiches seront regroupées avec les siennes.`:'';
 });
 $('ren-cancel').addEventListener('click',()=>$('dlg-ren').close());
 $('ren-form').addEventListener('submit',async e=>{
@@ -705,51 +724,82 @@ $('ren-form').addEventListener('submit',async e=>{
  if(!v){$('ren-err').textContent='Le nouveau nom ne peut pas être vide.';return}
  if(v===REN.old){$('dlg-ren').close();return}
  $('ren-go').disabled=true;$('ren-err').textContent='';
- const col=REN.kind==='qui'?'qui':REN.kind==='rub'?'rubrique':'sous_rubrique';
- let q=sb.from('citations').update({[col]:v}).eq(col,REN.old);
- if(REN.kind==='srub')q=q.eq('rubrique',REN.rub);
- const {data,error}=await q.select('id');
+ const {data,error}=await sb.from('citations').update({qui:v}).eq('qui',REN.old).select('id');
  $('ren-go').disabled=false;
  if(error){$('ren-err').textContent='Modification impossible : '+error.message;return}
- if(REN.kind!=='qui'&&CATS_OK){
-  let cq=sb.from('categories').update({[col]:v}).eq(col,REN.old);
-  if(REN.kind==='srub')cq=cq.eq('rubrique',REN.rub);
-  await cq;
-  for(const c of CATS)if(c[col]===REN.old&&(REN.kind!=='srub'||c.rubrique===REN.rub))c[col]=v;
-  if(REN.kind==='rub'&&st.open[REN.old]){delete st.open[REN.old];st.open[v]=true}
- }
  const ids=new Set((data||[]).map(x=>x.id));
- for(const d of DATA)if(ids.has(d.id)){d[col]=v;prep(d)}
- if(REN.kind==='qui')st.author=v;else if(REN.kind==='rub')st.rub=v;else st.srub=v;
- $('dlg-ren').close();sidebar();run(true);toast(`${ids.size} fiche${ids.size>1?'s':''} modifiée${ids.size>1?'s':''}`);
+ for(const d of DATA)if(ids.has(d.id)){d.qui=v;prep(d)}
+ st.author=v;$('dlg-ren').close();sidebar();run(true);toast(`${ids.size} fiche${ids.size>1?'s':''} modifiée${ids.size>1?'s':''}`);
 });
 
 /* ---------- outils de gestion du classement ---------- */
 let selMode=false;const SEL=new Set();
-async function resync(){DATA=await fetchAll();await fetchCats();sidebar();run(true);if($('dlg-man').open)drawMan()}
+async function resync(){DATA=await fetchAll();SEC_OK=!DATA.length||('section' in DATA[0]);await fetchCats();sidebar();run(true);if($('dlg-man').open)drawMan()}
 const needCats=()=>{if(!CATS_OK){toast('Lancez d’abord « mise-a-jour-categories.sql » dans Supabase (voir le guide)');return false}return true};
-// donne une ligne de classement à chaque catégorie qui n'en a pas encore (pour pouvoir les réordonner)
+const allNodes=()=>{const out=[];(function w(ns){for(const n of ns){out.push(n);w(n.kids)}})(TREE);return out};
+// chaque catégorie reçoit une ligne de classement (pour pouvoir la réordonner)
 async function ensureCats(){
  buildGroups();const rows=[];
- for(const r of GROUPS){if(!r.name)continue;
-  if(!CATS.some(c=>c.rubrique===r.name&&c.sous_rubrique===''))rows.push({rubrique:r.name,sous_rubrique:'',ordre:r.ord});
-  for(const x of r.subs)if(x.name&&!CATS.some(c=>c.rubrique===r.name&&c.sous_rubrique===x.name))rows.push({rubrique:r.name,sous_rubrique:x.name,ordre:x.ord});}
+ for(const n of allNodes())if(n.name&&!catAt(n.path))rows.push({...catCols(n.path),ordre:n.ord});
  if(rows.length){const {error}=await sb.from('categories').insert(rows);if(error)throw error;await fetchCats()}
 }
-const catRow=(R,S)=>CATS.find(c=>c.rubrique===R&&c.sous_rubrique===(S||''));
+// position d'une nouvelle catégorie : à la fin de son parent
+function catOrdre(parent){
+ const all=[...DATA.map(ordOf).filter(v=>v<1e7),...CATS.map(c=>c.ordre).filter(v=>v!=null)];
+ if(!parent.length)return all.length?Math.max(...all)+1:1;
+ const inP=[...DATA.filter(d=>under(parent,pathOf(d))).map(ordOf).filter(v=>v<1e7),...CATS.filter(c=>under(parent,catPath(c))).map(c=>c.ordre).filter(v=>v!=null)];
+ if(!inP.length)return all.length?Math.max(...all)+1:1;
+ const mx=Math.max(...inP),after=all.filter(v=>v>mx);
+ return after.length?(mx+Math.min(...after))/2:mx+1;
+}
+// crée les lignes manquantes pour un chemin et ses parents
+async function ensurePath(T){
+ buildGroups();
+ for(let k=1;k<=T.length;k++){const Q=T.slice(0,k);
+  if(!catAt(Q)&&!nodeAt(Q)){const {data,error}=await sb.from('categories').insert({...catCols(Q),ordre:catOrdre(Q.slice(0,-1))}).select().single();
+   if(error)throw error;CATS.push({...data,sous_rubrique:data.sous_rubrique||'',section:data.section||''});buildGroups()}}
+}
+// opération centrale : la catégorie P devient T (renommer, fusionner, déplacer), avec tout ce qu'elle contient
+async function relocate(P,T){
+ if(eqP(P,T))return;
+ buildGroups();
+ if(under(P,T))throw new Error('Impossible de ranger une catégorie à l’intérieur d’elle-même.');
+ const fiches=DATA.filter(d=>under(P,pathOf(d)));
+ const depth=Math.max(P.length,...fiches.map(d=>pathOf(d).length),...CATS.filter(c=>under(P,catPath(c))).map(c=>catPath(c).length))-P.length;
+ if(T.length+depth>MAXD())throw new Error(`Trop de niveaux : « ${P[P.length-1]} » contient des sous-catégories qui dépasseraient ${MAXD()} niveaux.`);
+ const merging=!!nodeAt(T);
+ const topOrd=catOrdre(T.slice(0,-1));
+ await ensurePath(T.slice(0,-1));
+ // fiches : un envoi par nouveau chemin
+ const groups=new Map();
+ for(const d of fiches){const N=T.concat(pathOf(d).slice(P.length));const k=pk(N);if(!groups.has(k))groups.set(k,{N,ids:[]});groups.get(k).ids.push(d.id)}
+ for(const {N,ids} of groups.values()){const r=await sb.from('citations').update(citCols(N)).in('id',ids);if(r.error)throw r.error}
+ // lignes de classement
+ if(CATS_OK){
+  const top=catAt(P);const del=[];
+  for(const c of CATS.filter(c=>under(P,catPath(c)))){
+   const N=T.concat(catPath(c).slice(P.length));
+   if(CATS.some(x=>x!==c&&!under(P,catPath(x))&&eqP(catPath(x),N))||(c===top&&merging))del.push(c.id);
+   else{const r=await sb.from('categories').update({...catCols(N),...(c===top?{ordre:topOrd}:{})}).eq('id',c.id);if(r.error)throw r.error}
+  }
+  if(del.length){const r=await sb.from('categories').delete().in('id',del);if(r.error)throw r.error}
+ }
+ // garder la sélection et les dépliages
+ if(under(P,st.path))st.path=T.concat(st.path.slice(P.length));
+ for(const k of Object.keys(st.open)){const Q=k.split('\u0001');if(under(P,Q)){const v=st.open[k];delete st.open[k];st.open[pk(T.concat(Q.slice(P.length)))]=v}}
+ for(let k=1;k<T.length;k++)st.open[pk(T.slice(0,k))]=true;
+}
 function drawMan(){
  buildGroups();
- const rubs=GROUPS.filter(r=>r.name);
- $('man-list').innerHTML=rubs.map((r,i)=>{
-  const subs=r.subs.filter(x=>x.name);
-  return `<div class="mrow"><div class="arr"><button type="button" data-mv="up" data-r="${esc(r.name)}" ${i?'':'disabled'} title="Monter">↑</button><button type="button" data-mv="down" data-r="${esc(r.name)}" ${i<rubs.length-1?'':'disabled'} title="Descendre">↓</button></div>
-   <div class="nm">${esc(r.name)}<span class="n">${r.n} fiche${r.n>1?'s':''}</span></div>
-   <div class="acts2"><button type="button" data-act="ren" data-r="${esc(r.name)}">Renommer</button><button type="button" data-act="mergerub" data-r="${esc(r.name)}">Fusionner avec…</button>${r.n?'':`<button type="button" class="danger" data-act="del" data-r="${esc(r.name)}">Supprimer</button>`}</div></div>`+
-  subs.map((x,j)=>`<div class="mrow sub"><div class="arr"><button type="button" data-mv="up" data-r="${esc(r.name)}" data-s="${esc(x.name)}" ${j?'':'disabled'} title="Monter">↑</button><button type="button" data-mv="down" data-r="${esc(r.name)}" data-s="${esc(x.name)}" ${j<subs.length-1?'':'disabled'} title="Descendre">↓</button></div>
-   <div class="nm">${esc(x.name)}<span class="n">${x.n} fiche${x.n>1?'s':''}</span></div>
-   <div class="acts2"><button type="button" data-act="ren" data-r="${esc(r.name)}" data-s="${esc(x.name)}">Renommer</button><button type="button" data-act="movesub" data-r="${esc(r.name)}" data-s="${esc(x.name)}">Déplacer / fusionner…</button>${x.n?'':`<button type="button" class="danger" data-act="del" data-r="${esc(r.name)}" data-s="${esc(x.name)}">Supprimer</button>`}</div></div>`).join('')+
-  `<div class="mrow sub"><span></span><button class="mini" type="button" data-act="addsub" data-r="${esc(r.name)}" style="justify-self:start">+ Nouvelle sous-rubrique</button><span></span></div>`;
- }).join('');
+ const row=(n,sib,i)=>{const P=n.path,L=P.length-1,J=esc(JSON.stringify(P));
+  const acts=L===0?`<button type="button" data-act="ren" data-p="${J}">Renommer</button><button type="button" data-act="merge" data-p="${J}">Fusionner avec…</button>`
+   :`<button type="button" data-act="ren" data-p="${J}">Renommer</button><button type="button" data-act="move" data-p="${J}">Déplacer / fusionner…</button>`;
+  return `<div class="mrow${L===1?' sub':L===2?' sub sub2':''}"><div class="arr"><button type="button" data-mv="up" data-p="${J}" ${i?'':'disabled'} title="Monter">↑</button><button type="button" data-mv="down" data-p="${J}" ${i<sib-1?'':'disabled'} title="Descendre">↓</button></div>
+   <div class="nm">${esc(n.name)}<span class="n">${n.n} fiche${n.n>1?'s':''}</span></div>
+   <div class="acts2">${acts}${n.n?'':`<button type="button" class="danger" data-act="del" data-p="${J}">Supprimer</button>`}</div></div>`};
+ const walk=ns=>{const named=ns.filter(n=>n.name);return named.map((n,i)=>{const L=n.path.length-1;
+  return row(n,named.length,i)+walk(n.kids)+(L<MAXD()-1?`<div class="mrow${L===0?' sub':' sub sub2'}"><span></span><button class="mini" type="button" data-act="add" data-p="${esc(JSON.stringify(n.path))}" style="justify-self:start">+ Nouvelle ${LVL[L+1]} dans « ${esc(n.name)} »</button><span></span></div>`:'')}).join('')};
+ $('man-list').innerHTML=walk(TREE);
 }
 async function openMan(){
  if(!needCats())return;
@@ -757,13 +807,12 @@ async function openMan(){
  try{await ensureCats()}catch(e){$('man-err').textContent='Impossible de préparer le classement : '+e.message}
  drawMan();
 }
-async function moveCat(R,S,dir){
+async function moveCat(P,dir){
  buildGroups();
- const list=S===undefined?GROUPS.filter(r=>r.name).map(r=>({R:r.name,S:''})):GROUPS.find(r=>r.name===R).subs.filter(x=>x.name).map(x=>({R,S:x.name}));
- const i=list.findIndex(x=>x.R===R&&x.S===(S||'')),j=dir==='up'?i-1:i+1;
- if(i<0||j<0||j>=list.length)return;
- const a=catRow(list[i].R,list[i].S),b=catRow(list[j].R,list[j].S);
- if(!a||!b)return;
+ const sib=kidsOf(P.slice(0,-1)).filter(n=>n.name);
+ const i=sib.findIndex(n=>eqP(n.path,P)),j=dir==='up'?i-1:i+1;
+ if(i<0||j<0||j>=sib.length)return;
+ const a=catAt(sib[i].path),b=catAt(sib[j].path);if(!a||!b)return;
  let oa=a.ordre,ob=b.ordre;if(oa===ob){ob=oa+(dir==='up'?-0.001:0.001)}
  const r1=await sb.from('categories').update({ordre:ob}).eq('id',a.id),r2=await sb.from('categories').update({ordre:oa}).eq('id',b.id);
  if(r1.error||r2.error){$('man-err').textContent='Modification impossible : '+(r1.error||r2.error).message;return}
@@ -771,105 +820,74 @@ async function moveCat(R,S,dir){
 }
 /* fenêtre d'action générique */
 let ACT=null;
-function rubOptions(except){return GROUPS.filter(r=>r.name&&r.name!==except).map(r=>`<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('')}
-function openAct(kind,R,S){
- ACT={kind,R,S};buildGroups();
+function pathFields(){
+ const lab=['Rubrique','Sous-rubrique <small>laisser vide pour aucune</small>','Section <small>laisser vide pour aucune</small>'];
+ let h='';for(let i=0;i<MAXD();i++)h+=`<label for="a-p${i}">${lab[i]}</label><input id="a-p${i}" list="a-l${i}" autocomplete="off"${i?'':' required'}><datalist id="a-l${i}"></datalist>`;
+ return h;
+}
+function wirePathFields(P){
+ const fill=()=>{const v=[0,1,2].map(i=>$('a-p'+i)?$('a-p'+i).value.trim():'');
+  for(let i=0;i<MAXD();i++){const ns=kidsOf(v.slice(0,i));$('a-l'+i).innerHTML=ns.filter(n=>n.name).map(n=>`<option value="${esc(n.name)}">`).join('')}
+  $('act-note').textContent=v[0]&&!nodeAt([v[0]])?`« ${v[0]} » est une nouvelle rubrique : elle sera créée.`:'';};
+ for(let i=0;i<MAXD();i++){$('a-p'+i).value=(P&&P[i])||'';$('a-p'+i).addEventListener('input',fill)}
+ fill();
+}
+function openAct(kind,P){
+ ACT={kind,P};buildGroups();
  const f=$('act-fields');$('act-err').textContent='';$('act-note').textContent='';
- const n=kind==='movesel'?SEL.size:DATA.filter(d=>d.rubrique===R&&(S===undefined||d.sous_rubrique===S)).length;
+ const n=kind==='movesel'?SEL.size:DATA.filter(d=>under(P,pathOf(d))).length;
+ const nm=P?P[P.length-1]:'',lv=P?LVL[P.length-1]:'';
  if(kind==='ren'){
-  $('act-title').textContent=S!==undefined?'Renommer la sous-rubrique':'Renommer la rubrique';
-  $('act-info').textContent=`« ${S??R} » — ${n} fiche${n>1?'s':''}. Si le nouveau nom existe déjà, les deux seront réunies.`;
-  f.innerHTML='<label for="a-name">Nouveau nom</label><input id="a-name" autocomplete="off" required>';$('a-name').value=S??R;
- }else if(kind==='mergerub'){
+  $('act-title').textContent='Renommer la '+lv;
+  $('act-info').textContent=`« ${nm} » — ${n} fiche${n>1?'s':''}. Si le nouveau nom existe déjà au même endroit, les deux seront réunies.`;
+  f.innerHTML='<label for="a-name">Nouveau nom</label><input id="a-name" autocomplete="off" required>';$('a-name').value=nm;
+ }else if(kind==='merge'){
   $('act-title').textContent='Fusionner deux rubriques';
-  $('act-info').textContent=`Les ${n} fiche${n>1?'s':''} et les sous-rubriques de « ${R} » passeront dans la rubrique choisie. « ${R} » disparaîtra.`;
-  f.innerHTML=`<label for="a-rub">Fusionner « ${esc(R)} » avec</label><select id="a-rub">${rubOptions(R)}</select>`;
- }else if(kind==='movesub'||kind==='movesel'){
-  $('act-title').textContent=kind==='movesel'?`Déplacer ${n} fiche${n>1?'s':''}`:'Déplacer ou fusionner une sous-rubrique';
-  $('act-info').textContent=kind==='movesel'?'Choisissez la nouvelle catégorie. Vous pouvez taper un nom nouveau pour la créer.':`Les ${n} fiche${n>1?'s':''} de « ${S} » (rubrique « ${R} ») iront dans la catégorie choisie. Si la sous-rubrique existe déjà, elles s’y ajouteront.`;
-  f.innerHTML=`<label for="a-rub">Rubrique</label><input id="a-rub" list="a-rubs" autocomplete="off" required><datalist id="a-rubs">${rubOptions('')}</datalist>
-   <label for="a-sub">Sous-rubrique <small>laisser vide pour aucune</small></label><input id="a-sub" list="a-subs" autocomplete="off"><datalist id="a-subs"></datalist>`;
-  const fill=()=>{const g=GROUPS.find(r=>r.name===$('a-rub').value.trim());$('a-subs').innerHTML=g?g.subs.filter(x=>x.name).map(x=>`<option value="${esc(x.name)}">`).join(''):'';
-   const v=$('a-rub').value.trim();$('act-note').textContent=v&&!g?`« ${v} » est une nouvelle rubrique : elle sera créée.`:''};
-  $('a-rub').addEventListener('input',fill);
-  $('a-rub').value=kind==='movesel'?(st.rub||''):R;$('a-sub').value=kind==='movesel'?(st.srub||''):S;fill();
+  $('act-info').textContent=`Les ${n} fiche${n>1?'s':''} et les sous-catégories de « ${nm} » passeront dans la rubrique choisie. « ${nm} » disparaîtra.`;
+  f.innerHTML=`<label for="a-rub">Fusionner « ${esc(nm)} » avec</label><select id="a-rub">${TREE.filter(r=>r.name&&r.name!==nm).map(r=>`<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('')}</select>`;
+ }else{
+  $('act-title').textContent=kind==='movesel'?`Déplacer ${n} fiche${n>1?'s':''}`:`Déplacer ou fusionner la ${lv} « ${nm} »`;
+  $('act-info').textContent=kind==='movesel'?'Choisissez la nouvelle catégorie. Un nom nouveau crée la catégorie.'
+   :`Indiquez sa nouvelle place. Elle emporte ses ${n} fiche${n>1?'s':''}${P.length<MAXD()?' et ses sous-catégories':''}. Si une catégorie porte déjà ce nom à cet endroit, les deux sont réunies.`;
+  f.innerHTML=pathFields();wirePathFields(kind==='movesel'?st.path:P);
  }
  $('dlg-act').showModal();const first=f.querySelector('input,select');if(first){first.focus();if(first.select)first.select()}
 }
 $('act-cancel').addEventListener('click',()=>$('dlg-act').close());
 $('act-form').addEventListener('submit',async e=>{
- e.preventDefault();const {kind,R,S}=ACT;$('act-go').disabled=true;$('act-err').textContent='';
+ e.preventDefault();const {kind,P}=ACT;$('act-go').disabled=true;$('act-err').textContent='';
  try{
-  if(kind==='ren'){
-   const v=$('a-name').value.trim();if(!v)throw new Error('Donnez un nom.');
-   if(S!==undefined){
-    if(v!==S){
-     let r=await sb.from('citations').update({sous_rubrique:v}).eq('rubrique',R).eq('sous_rubrique',S);if(r.error)throw r.error;
-     const old=catRow(R,S),dup=catRow(R,v);
-     if(old)r=dup?await sb.from('categories').delete().eq('id',old.id):await sb.from('categories').update({sous_rubrique:v}).eq('id',old.id);
-     if(r.error)throw r.error;
-     if(st.rub===R&&st.srub===S)st.srub=v;
-    }
-   }else if(v!==R){
-    let r=await sb.from('citations').update({rubrique:v}).eq('rubrique',R);if(r.error)throw r.error;
-    await mergeCats(R,v);
-    if(st.rub===R)st.rub=v;if(st.open[R]){delete st.open[R];st.open[v]=true}
-   }
-  }else if(kind==='mergerub'){
-   const T=$('a-rub').value;if(!T)throw new Error('Choisissez une rubrique.');
-   const r=await sb.from('citations').update({rubrique:T}).eq('rubrique',R);if(r.error)throw r.error;
-   await mergeCats(R,T);
-   if(st.rub===R)st.rub=T;st.open[T]=true;
-  }else if(kind==='movesub'||kind==='movesel'){
-   const T=$('a-rub').value.trim(),T2=$('a-sub').value.trim();if(!T)throw new Error('Indiquez une rubrique.');
-   if(kind==='movesub'){
-    if(T===R&&T2===S){$('dlg-act').close();return}
-    const r=await sb.from('citations').update({rubrique:T,sous_rubrique:T2||null}).eq('rubrique',R).eq('sous_rubrique',S);if(r.error)throw r.error;
-    const old=catRow(R,S);if(old){const d=await sb.from('categories').delete().eq('id',old.id);if(d.error)throw d.error}
-   }else{
-    const ids=[...SEL];const o=newOrdre(T,T2,null);
-    const r=await sb.from('citations').update({rubrique:T,sous_rubrique:T2||null,ordre:o}).in('id',ids);if(r.error)throw r.error;
-   }
-   if(!GROUPS.some(g=>g.name===T)){const i=await sb.from('categories').insert({rubrique:T,sous_rubrique:'',ordre:catOrdre(null)});if(i.error)throw i.error;await fetchCats()}
-   if(T2&&!catRow(T,T2)){const i=await sb.from('categories').insert({rubrique:T,sous_rubrique:T2,ordre:catOrdre(T)});if(i.error)throw i.error}
-   st.open[T]=true;
-   if(kind==='movesel'){SEL.clear();selMode=false;updSel()}
+  if(kind==='ren'){const v=$('a-name').value.trim();if(!v)throw new Error('Donnez un nom.');await relocate(P,P.slice(0,-1).concat(v))}
+  else if(kind==='merge'){const T=$('a-rub').value;if(!T)throw new Error('Choisissez une rubrique.');await relocate(P,[T])}
+  else if(kind==='move'){await relocate(P,readPath(['a-p0','a-p1','a-p2']))}
+  else if(kind==='movesel'){
+   const T=readPath(['a-p0','a-p1','a-p2']);await ensurePath(T);
+   const r=await sb.from('citations').update({...citCols(T),ordre:newOrdre(T,null)}).in('id',[...SEL]);if(r.error)throw r.error;
+   for(let k=1;k<=T.length;k++)st.open[pk(T.slice(0,k))]=true;
+   SEL.clear();selMode=false;updSel();
   }
   $('dlg-act').close();await resync();toast('Classement mis à jour');
- }catch(err){$('act-err').textContent='Impossible : '+(err.message||err)}
+ }catch(err){$('act-err').textContent='Impossible : '+(err.message||err);try{await resync()}catch(e2){}}
  finally{$('act-go').disabled=false}
 });
-// réunit les lignes de classement de la rubrique R dans T (sous-rubriques comprises)
-async function mergeCats(R,T){
- if(!CATS_OK)return;
- const tSubs=new Set(CATS.filter(c=>c.rubrique===T).map(c=>c.sous_rubrique));
- const tOrd=CATS.filter(c=>c.rubrique===T&&c.sous_rubrique).map(c=>c.ordre).filter(v=>v!=null);
- let o=tOrd.length?Math.max(...tOrd):0;
- const del=[];
- for(const c of CATS.filter(c=>c.rubrique===R)){
-  if(c.sous_rubrique===''?tSubs.has(''):tSubs.has(c.sous_rubrique))del.push(c.id);
-  else{const r=await sb.from('categories').update({rubrique:T,...(c.sous_rubrique?{ordre:o+=0.001}:{})}).eq('id',c.id);if(r.error)throw r.error}
- }
- if(del.length){const r=await sb.from('categories').delete().in('id',del);if(r.error)throw r.error}
-}
 $('man-list').addEventListener('click',async e=>{
- const b=e.target.closest('button');if(!b)return;
- const R=b.dataset.r,S=b.dataset.s;
- if(b.dataset.mv){b.disabled=true;await moveCat(R,S,b.dataset.mv);return}
+ const b=e.target.closest('button');if(!b||!b.dataset.p)return;
+ const P=JSON.parse(b.dataset.p);
+ if(b.dataset.mv){b.disabled=true;await moveCat(P,b.dataset.mv);return}
  const a=b.dataset.act;
- if(a==='addsub'){$('dlg-man').close();openCat(R);return}
+ if(a==='add'){$('dlg-man').close();openCat(P);return}
  if(a==='del'){
   if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer';return}
-  let q=sb.from('categories').delete().eq('rubrique',R);if(S!==undefined)q=q.eq('sous_rubrique',S);
-  const {error}=await q;if(error){$('man-err').textContent='Suppression impossible : '+error.message;return}
-  if(st.rub===R&&(S===undefined||st.srub===S)){if(S===undefined){st.rub='';st.srub=null}else st.srub=null}
+  const ids=CATS.filter(c=>under(P,catPath(c))).map(c=>c.id);
+  if(ids.length){const {error}=await sb.from('categories').delete().in('id',ids);if(error){$('man-err').textContent='Suppression impossible : '+error.message;return}}
+  if(under(P,st.path))st.path=P.slice(0,-1);
   await resync();return}
- openAct(a,R,S);
+ openAct(a,P);
 });
 $('man-open').addEventListener('click',openMan);
 $('m-man').addEventListener('click',()=>{$('menu-list').hidden=true;openMan()});
 $('man-close').addEventListener('click',()=>$('dlg-man').close());
-$('man-addrub').addEventListener('click',()=>{$('dlg-man').close();openCat(null)});
+$('man-addrub').addEventListener('click',()=>{$('dlg-man').close();openCat([])});
 /* sélection de fiches pour les déplacer (séparer une catégorie) */
 function updSel(){
  $('selbar').hidden=!selMode;$('sel-btn').textContent=selMode?'Annuler la sélection':'Sélectionner';
@@ -879,58 +897,37 @@ function updSel(){
 $('sel-btn').addEventListener('click',()=>{selMode=!selMode;if(!selMode)SEL.clear();updSel();run(true)});
 $('sel-end').addEventListener('click',()=>{selMode=false;SEL.clear();updSel();run(true)});
 $('sel-all').addEventListener('click',()=>{for(const d of res)SEL.add(d.id);updSel();run(true)});
-$('sel-move').addEventListener('click',()=>{if(!SEL.size)return;openAct('movesel')});
+$('sel-move').addEventListener('click',()=>{if(!SEL.size)return;openAct('movesel',null)});
 $('list').addEventListener('change',e=>{const c=e.target.closest('input[data-pick]');if(!c)return;const id=+c.dataset.pick;
  if(c.checked)SEL.add(id);else SEL.delete(id);c.closest('.fiche').classList.toggle('on',c.checked);updSel()});
 
-/* ---------- créer une rubrique / sous-rubrique ---------- */
+/* ---------- créer une catégorie ---------- */
 let NEWCAT=null;
-function openCat(rub){
- NEWCAT={rub:rub??null};
- $('cat-title').textContent=rub?'Nouvelle sous-rubrique':'Nouvelle rubrique';
- $('cat-info').textContent=rub?`Dans la rubrique « ${rub} ».`:'Elle s’ajoutera à la fin du classement.';
+function openCat(parent){
+ NEWCAT={parent};const L=parent.length;
+ $('cat-title').textContent='Nouvelle '+LVL[L];
+ $('cat-info').textContent=L?`Dans « ${parent.join(' › ')} ».`:'Elle s’ajoutera à la fin du classement.';
  $('cat-name').value='';$('cat-err').textContent='';
  $('dlg-cat').showModal();$('cat-name').focus();
-}
-function catOrdre(rub){
- const all=[...DATA.map(ordOf).filter(v=>v<1e7),...CATS.map(c=>c.ordre).filter(v=>v!=null)];
- if(!rub)return all.length?Math.max(...all)+1:1;
- const inR=[...DATA.filter(d=>d.rubrique===rub).map(ordOf).filter(v=>v<1e7),...CATS.filter(c=>c.rubrique===rub).map(c=>c.ordre).filter(v=>v!=null)];
- if(!inR.length)return all.length?Math.max(...all)+1:1;
- const mx=Math.max(...inR),after=all.filter(v=>v>mx);
- return after.length?(mx+Math.min(...after))/2:mx+1;
 }
 $('cat-cancel').addEventListener('click',()=>$('dlg-cat').close());
 $('cat-form').addEventListener('submit',async e=>{
  e.preventDefault();const v=$('cat-name').value.trim();
  if(!v){$('cat-err').textContent='Donnez un nom.';return}
  if(!CATS_OK){$('cat-err').textContent='La base n’est pas encore prête : lancez le script « mise-a-jour-categories.sql » dans Supabase (voir le guide).';return}
- const rub=NEWCAT.rub;
- const g=GROUPS.find(r=>r.name===(rub??v));
- if(!rub&&g){$('cat-err').textContent='Cette rubrique existe déjà.';return}
- if(rub&&g&&g.subs.some(s=>s.name===v)){$('cat-err').textContent='Cette sous-rubrique existe déjà dans « '+rub+' ».';return}
+ const T=NEWCAT.parent.concat(v);
+ if(T.length>MAXD()){$('cat-err').textContent='Lancez d’abord « mise-a-jour-3-niveaux.sql » dans Supabase (voir le guide).';return}
+ buildGroups();
+ if(nodeAt(T)){$('cat-err').textContent='Cette catégorie existe déjà à cet endroit.';return}
  $('cat-go').disabled=true;
- const row={rubrique:rub??v,sous_rubrique:rub?v:'',ordre:catOrdre(rub)};
- const {data,error}=await sb.from('categories').insert(row).select().single();
+ try{await ensurePath(T)}catch(err){$('cat-go').disabled=false;$('cat-err').textContent='Création impossible : '+err.message;return}
  $('cat-go').disabled=false;
- if(error){$('cat-err').textContent='Création impossible : '+error.message;return}
- CATS.push({...data,sous_rubrique:data.sous_rubrique||''});
- st.rub=row.rubrique;st.srub=rub?v:null;st.open[row.rubrique]=true;
- $('dlg-cat').close();sidebar();run();window.scrollTo(0,0);toast(rub?'Sous-rubrique créée':'Rubrique créée');
+ st.path=T;for(let k=1;k<=T.length;k++)st.open[pk(T.slice(0,k))]=true;
+ $('dlg-cat').close();sidebar();run();window.scrollTo(0,0);
+ const w=LVL[T.length-1];toast(w[0].toUpperCase()+w.slice(1)+' créée');
 });
-$('ren-del').addEventListener('click',async e=>{
- const b=e.currentTarget;
- if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer la suppression';return}
- let q=sb.from('categories').delete().eq(REN.kind==='rub'?'rubrique':'sous_rubrique',REN.old);
- if(REN.kind==='srub')q=q.eq('rubrique',REN.rub);
- const {error}=await q;
- if(error){$('ren-err').textContent='Suppression impossible : '+error.message;return}
- CATS=CATS.filter(c=>REN.kind==='rub'?c.rubrique!==REN.old:!(c.rubrique===REN.rub&&c.sous_rubrique===REN.old));
- if(REN.kind==='rub'){st.rub='';st.srub=null}else st.srub=null;
- $('dlg-ren').close();sidebar();run();toast('Catégorie supprimée');
-});
-$('add-rub').addEventListener('click',()=>openCat(null));
-$('exp-all').addEventListener('click',()=>{for(const r of GROUPS)if(r.name)st.open[r.name]=true;sidebar();save()});
+$('add-rub').addEventListener('click',()=>openCat([]));
+$('exp-all').addEventListener('click',()=>{for(const n of allNodes())if(n.name&&(n.kids.some(k=>k.name)||n.path.length===1))st.open[pk(n.path)]=true;sidebar();save()});
 $('col-all').addEventListener('click',()=>{st.open={};sidebar();save()});
 
 /* ---------- mot de passe ---------- */
@@ -964,20 +961,39 @@ async function exportXlsx(){
  ws.columns=[{width:22},{width:48},{width:90},{width:30},{width:14},{width:30}];
  const head=ws.addRow(['Qui ?','Référence & renvois','Citation','Mots clefs /\nmarqueurs','Date/ISBN','Dans la langue originale']);
  head.font={bold:true};
- buildGroups();let prevRub=null;
- for(const r of GROUPS)for(const s of r.subs){
-  const items=DATA.filter(d=>d.rubrique===r.name&&d.sous_rubrique===s.name).sort(inGroup);
-  for(const d of items){
-   const row=ws.addRow([d.qui||'',richRuns(d.reference),richRuns(d.texte),d.mots_cles||'',d.date_isbn||'',richRuns(d.langue_originale)]);
-   row.outlineLevel=1;row.hidden=true;row.alignment={wrapText:true,vertical:'top'};
-  }
-  const sum=ws.addRow([r.name!==prevRub?r.name:'',s.name,'','','','']);sum.font={bold:true};prevRub=r.name;
- }
+ buildGroups();
+ const data=(d,lv)=>{const row=ws.addRow([d.qui||'',richRuns(d.reference),richRuns(d.texte),d.mots_cles||'',d.date_isbn||'',richRuns(d.langue_originale)]);
+  row.outlineLevel=lv;row.hidden=true;row.alignment={wrapText:true,vertical:'top'}};
+ (function emit(ns){for(const n of ns){const L=n.path.length-1;
+  for(const d of DATA.filter(d=>eqP(pathOf(d),n.path)).sort(inGroup))data(d,L+1);
+  emit(n.kids);
+  const sum=ws.addRow(L===0?[n.name,'','','','','']:['',(L===2?'   › ':'')+n.name,'','','','']);
+  sum.outlineLevel=L;sum.font={bold:true,italic:L===2};if(L)sum.hidden=true;
+ }})(TREE);
  const buf=await wb.xlsx.writeBuffer();
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
  a.download='Citations_'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Fichier Excel téléchargé');
 }
+
+/* ---------- copier toutes les fiches affichées ---------- */
+$('copy-all').addEventListener('click',async()=>{
+ const list=res;if(!list.length)return;
+ if(list.length>300&&!$('copy-all').dataset.sure){$('copy-all').dataset.sure='1';$('copy-all').textContent=`Copier ${list.length} fiches ? Cliquez pour confirmer`;setTimeout(()=>{delete $('copy-all').dataset.sure;run(true)},4000);return}
+ delete $('copy-all').dataset.sure;
+ let plain='',html='',last=null;
+ for(const d of list){
+  const P=pathOf(d),g=pk(P);
+  if(st.sort==='file'&&g!==last){const t=P.filter(Boolean).join(' › ');if(t){plain+=t.toUpperCase()+'\n\n';html+=`<h3>${esc(t)}</h3>`}last=g}
+  const src=[d.qui,d.p.r].filter(Boolean).join(', ')+(d.date_isbn?' ('+d.date_isbn+')':'');
+  plain+=`« ${d.p.t} »\n— ${src}\n\n`;
+  html+=`<p>« ${fmt(d.texte).replace(/\n/g,'<br>')} »<br>— ${esc(d.qui||'')}${d.reference?', '+fmt(d.reference):''}${d.date_isbn?' ('+esc(d.date_isbn)+')':''}</p>`;
+ }
+ const n=list.length,ok=()=>toast(`${n} fiche${n>1?'s':''} copiée${n>1?'s':''} : collez-les dans Word ou un e-mail`);
+ try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain.trim()],{type:'text/plain'})})]);ok()}
+ catch(err){try{await navigator.clipboard.writeText(plain.trim());ok()}catch(e2){toast('Copie refusée par le navigateur')}}
+ run(true);
+});
 
 /* ---------- événements ---------- */
 let deb;$('q').addEventListener('input',e=>{clearTimeout(deb);deb=setTimeout(()=>{st.q=e.target.value.trim();run()},180)});
@@ -985,11 +1001,11 @@ $('field').addEventListener('change',e=>{st.field=e.target.value;run()});
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;run()});
 $('afilter').addEventListener('input',sidebar);
 $('mob').addEventListener('click',()=>$('side').classList.toggle('open'));
-$('add').addEventListener('click',()=>openEdit(null,st.rub?{rubrique:st.rub,sous_rubrique:st.srub||''}:null));
+$('add').addEventListener('click',()=>openEdit(null,st.path.length?{rubrique:st.path[0],sous_rubrique:st.path[1]||'',section:st.path[2]||''}:null));
 $('menu-btn').addEventListener('click',e=>{e.stopPropagation();const m=$('menu-list');m.hidden=!m.hidden;$('menu-btn').setAttribute('aria-expanded',String(!m.hidden))});
 document.addEventListener('click',e=>{if(!e.target.closest('.menu'))$('menu-list').hidden=true});
 $('m-export').addEventListener('click',exportXlsx);
-$('m-reload').addEventListener('click',async()=>{$('list').innerHTML='<div class="load" id="load">Rechargement…</div>';DATA=await fetchAll();await fetchCats();sidebar();run()});
+$('m-reload').addEventListener('click',async()=>{$('list').innerHTML='<div class="load" id="load">Rechargement…</div>';DATA=await fetchAll();SEC_OK=!DATA.length||('section' in DATA[0]);await fetchCats();sidebar();run()});
 $('m-pass').addEventListener('click',openPass);
 $('m-out').addEventListener('click',()=>sb.auth.signOut());
 $('rand').addEventListener('click',()=>{if(!DATA.length)return;const d=DATA[Math.floor(Math.random()*DATA.length)];res=[d];shown=1;
@@ -999,7 +1015,7 @@ $('list').addEventListener('click',e=>{
  const d=DATA.find(x=>x.id==b.closest('.fiche').dataset.id);
  if(b.dataset.x==='open'){b.closest('.fiche').querySelector('.txt').classList.remove('cut');b.remove()}
  else if(b.dataset.x==='edit')openEdit(d);
- else if(b.dataset.x==='same')openEdit(null,{qui:d.qui,reference:d.reference,date_isbn:d.date_isbn,rubrique:d.rubrique,sous_rubrique:d.sous_rubrique});
+ else if(b.dataset.x==='same')openEdit(null,{qui:d.qui,reference:d.reference,date_isbn:d.date_isbn,rubrique:d.rubrique,sous_rubrique:d.sous_rubrique,section:d.section});
  else if(b.dataset.x==='copy'){
   const plain=`« ${d.p.t} »\n— ${d.qui||''}${d.p.r?', '+d.p.r:''}`;
   const html=`<p>« ${fmt(d.texte).replace(/\n/g,'<br>')} »</p><p>— ${esc(d.qui||'')}${d.reference?', '+fmt(d.reference):''}</p>`;
@@ -1010,19 +1026,19 @@ $('list').addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.closest('dialog'))return;
- if(b.dataset.tog!==undefined){const r=b.dataset.tog;st.open[r]=!st.open[r];sidebar();save()}
- else if(b.dataset.addsub!==undefined){openCat(b.dataset.addsub)}
- else if(b.dataset.rub!==undefined){
-  const r=b.dataset.rub,s=b.dataset.srub;
-  if(s!==undefined){if(st.srub===s){st.srub=null}else{st.rub=r;st.srub=s}}
-  else{if(st.rub===r&&st.srub===null){st.rub='';}else{st.rub=r;st.srub=null;st.open[r]=true}}
+ if(b.dataset.tog!==undefined){const k=pk(JSON.parse(b.dataset.tog));st.open[k]=!st.open[k];sidebar();save()}
+ else if(b.dataset.add!==undefined){openCat(JSON.parse(b.dataset.add))}
+ else if(b.dataset.p!==undefined&&!b.closest('#man-list')){
+  const P=JSON.parse(b.dataset.p);
+  if(eqP(st.path,P))st.path=P.slice(0,-1);else{st.path=P;for(let k=1;k<=P.length;k++)st.open[pk(P.slice(0,k))]=true}
   sidebar();run();window.scrollTo(0,0)}
+ else if(b.dataset.pren){openAct('ren',st.path)}
  else if(b.dataset.livre!==undefined){st.livre=st.livre===b.dataset.livre?'':b.dataset.livre;sidebar();run();window.scrollTo(0,0)}
  else if(b.dataset.a!==undefined){st.author=st.author===b.dataset.a?'':b.dataset.a;sidebar();run();window.scrollTo(0,0)}
  else if(b.dataset.k!==undefined){st.kw=st.kw===b.dataset.k?'':b.dataset.k;sidebar();run();window.scrollTo(0,0)}
- else if(b.dataset.ren){openRen(b.dataset.ren)}
+ else if(b.dataset.ren){openRen()}
  else if(b.dataset.clear){const c=b.dataset.clear;
-  if(c==='q'){st.q='';$('q').value=''}else if(c==='rub'){st.rub='';st.srub=null}else if(c!=='none')st[c]='';
+  if(c==='q'){st.q='';$('q').value=''}else if(c==='path'){st.path=[]}else if(c!=='none')st[c]='';
   sidebar();run()}
  else if(b.id==='more'){shown+=40;run(true)}
 });
