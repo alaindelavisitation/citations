@@ -88,6 +88,8 @@ aside h2:first-child{margin-top:0}
 .grp:first-child{margin-top:0}.grp span{color:var(--mute)}
 .livre{font:600 13px/1.3 Inter,sans-serif;color:var(--acc);margin:18px 0 10px;letter-spacing:.01em}.livre span{color:var(--mute);font-weight:400}
 .hint{font-size:12.5px;color:var(--acc);min-height:1.2em;margin-top:4px}
+.isbnrow{display:flex;gap:6px}.isbnrow input{flex:1}.isbnrow button{flex:none}
+.hint button{all:unset;cursor:pointer;text-decoration:underline;margin-left:6px;font-weight:600}
 .fiche{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:20px 22px 16px;margin-bottom:14px;box-shadow:0 1px 0 var(--rule),0 3px 0 -1px var(--paper),0 4px 0 -1px var(--rule)}
 .who{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .who button.a{all:unset;cursor:pointer;font:600 14px/1.3 Inter,sans-serif;color:var(--acc)}
@@ -220,7 +222,8 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
    <div><label for="f-qui">Qui ? <small>auteur ou référence biblique</small></label>
     <input id="f-qui" list="dl-qui" autocomplete="off"><datalist id="dl-qui"></datalist>
     <div class="hint" id="f-bib" aria-live="polite"></div></div>
-   <div><label for="f-date">Date / ISBN</label><input id="f-date" autocomplete="off"></div>
+   <div><label for="f-date">Date / ISBN</label><div class="isbnrow"><input id="f-date" autocomplete="off" placeholder="ex. 978-2-204-…"><button type="button" id="f-isbn" title="Chercher ce livre par son ISBN et remplir la référence">Compléter</button></div>
+    <div class="hint" id="f-isbn-msg" aria-live="polite"></div></div>
   </div>
 
   <div class="lab" id="lab-ref">Référence &amp; renvois</div>
@@ -639,7 +642,7 @@ function openEdit(d,prefill){
  for(const [k,id] of Object.entries(INPUTS))$(id).value=src[k]||'';
  for(const [k,id] of Object.entries(RICH))$(id).innerHTML=src[k]?toEditor(src[k]):'';
  $('f-del').hidden=!d;$('f-del').dataset.sure='';$('f-del').textContent='Supprimer';
- $('f-err').textContent='';
+ $('f-err').textContent='';$('f-isbn-msg').textContent='';
  $('f-meta').textContent=d&&d.modifie_le?'Dernière modification le '+new Date(d.modifie_le).toLocaleString('fr-FR')+(d.modifie_par?' par '+d.modifie_par:''):'';
  refsFor($('f-qui').value);subsFor();bibHint();
  $('dlg').showModal();
@@ -708,6 +711,45 @@ $('f-del').addEventListener('click',async e=>{
  if(error){$('f-err').textContent='Suppression impossible : '+error.message;return}
  DATA=DATA.filter(x=>x.id!==editing.id);$('dlg').close();sidebar();run(true);toast('Citation supprimée');
 });
+
+/* ---------- ISBN : compléter la référence (comme la baguette magique de Zotero) ---------- */
+function findIsbn(txt){
+ const cands=String(txt||'').toUpperCase().match(/(?:97[89][\s-]?)?(?:\d[\s-]?){9}[\dX]/g)||[];
+ for(const c of cands){const x=c.replace(/[^0-9X]/g,'');
+  if(x.length===10){let t=0;for(let i=0;i<10;i++)t+=(10-i)*(x[i]==='X'?10:+x[i]);if(t%11===0)return x}
+  if(x.length===13&&!x.includes('X')){let t=0;for(let i=0;i<13;i++)t+=(+x[i])*(i%2?3:1);if(t%10===0)return x}}
+ return '';
+}
+async function lookupIsbn(isbn){
+ try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:'+isbn);
+  if(r.ok){const j=await r.json();const v=j.items&&j.items[0]&&j.items[0].volumeInfo;
+   if(v&&v.title)return {src:'Google Books',authors:v.authors||[],title:v.title,subtitle:v.subtitle||'',publisher:v.publisher||'',place:'',year:(v.publishedDate||'').slice(0,4)}}}catch(e){}
+ try{const r=await fetch('https://openlibrary.org/api/books?bibkeys=ISBN:'+isbn+'&format=json&jscmd=data');
+  if(r.ok){const j=await r.json();const v=j['ISBN:'+isbn];
+   if(v&&v.title)return {src:'Open Library',authors:(v.authors||[]).map(a=>a.name),title:v.title,subtitle:v.subtitle||'',publisher:(v.publishers&&v.publishers[0]&&v.publishers[0].name)||'',place:(v.publish_places&&v.publish_places[0]&&v.publish_places[0].name)||'',year:((v.publish_date||'').match(/\d{4}/)||[''])[0]}}}catch(e){}
+ return null;
+}
+function refFromBook(b){
+ const au=b.authors.length>3?b.authors[0]+' et al.':b.authors.join(', ').replace(/, ([^,]*)$/,' et $1');
+ return [au&&esc(au),'<i>'+esc(b.title+(b.subtitle?' : '+b.subtitle:''))+'</i>',b.place&&esc(b.place),b.publisher&&esc(b.publisher),b.year&&esc(b.year)].filter(Boolean).join(', ');
+}
+async function completeIsbn(){
+ const msg=$('f-isbn-msg'),isbn=findIsbn($('f-date').value);
+ if(!isbn){msg.textContent='Tapez ou collez un ISBN valide (10 ou 13 chiffres) dans ce champ.';return}
+ msg.textContent='Recherche…';$('f-isbn').disabled=true;
+ const b=await lookupIsbn(isbn);$('f-isbn').disabled=false;
+ if(!b){msg.textContent='Livre introuvable dans Google Books et Open Library (ou pas de connexion). Saisissez la référence à la main.';return}
+ const ref=refFromBook(b);
+ if(!$('f-qui').value.trim()&&b.authors.length){$('f-qui').value=b.authors[0];refsFor($('f-qui').value);bibHint()}
+ const put=()=>{$('f-ref').innerHTML=ref;msg.textContent=`Référence remplie d’après ${b.src}. Ajoutez la page si besoin.`;const ed=$('f-ref');ed.focus();
+  const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)};
+ if(!fromEditor($('f-ref'))){put();return}
+ msg.innerHTML=`Trouvé : <i>${esc(b.title)}</i> (${esc(b.src)}).<button type="button" id="f-isbn-rep">Remplacer la référence</button><button type="button" id="f-isbn-add">L’ajouter à la suite</button>`;
+ $('f-isbn-rep').onclick=put;
+ $('f-isbn-add').onclick=()=>{$('f-ref').innerHTML=toEditor(fromEditor($('f-ref')))+'<br>'+ref;msg.textContent=`Référence ajoutée d’après ${b.src}.`};
+}
+$('f-isbn').addEventListener('click',completeIsbn);
+$('f-date').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();completeIsbn()}});
 
 /* ---------- renommer partout (« Qui ? ») ---------- */
 let REN=null;
@@ -797,7 +839,7 @@ async function relocate(P,T){
 function drawMan(){
  buildGroups();
  const row=(n,sib,i)=>{const P=n.path,L=P.length-1,J=esc(JSON.stringify(P));
-  const acts=L===0?`<button type="button" data-act="ren" data-p="${J}">Renommer</button><button type="button" data-act="merge" data-p="${J}">Fusionner avec…</button>`
+  const acts=L===0?`<button type="button" data-act="ren" data-p="${J}">Renommer</button><button type="button" data-act="merge" data-p="${J}">Fusionner avec…</button><button type="button" data-act="move" data-p="${J}" title="En faire une sous-rubrique d’une autre rubrique">Rétrograder / déplacer…</button>`
    :`<button type="button" data-act="ren" data-p="${J}">Renommer</button><button type="button" data-act="move" data-p="${J}">Déplacer / fusionner…</button>${L===1&&SEC_OK&&DATA.some(d=>d.bib&&under(P,pathOf(d)))?`<button type="button" data-act="books" data-p="${J}" title="Créer une section par livre biblique et y ranger les fiches">Ranger par livre biblique</button>`:''}`;
   return `<div class="mrow${L===1?' sub':L===2?' sub sub2':''}"><div class="arr"><button type="button" data-mv="up" data-p="${J}" ${i?'':'disabled'} title="Monter">↑</button><button type="button" data-mv="down" data-p="${J}" ${i<sib-1?'':'disabled'} title="Descendre">↓</button></div>
    <div class="nm">${esc(n.name)}<span class="n">${n.n} fiche${n.n>1?'s':''}</span></div>
@@ -870,10 +912,11 @@ function openAct(kind,P){
   $('act-info').textContent=`Les ${n} fiche${n>1?'s':''} et les sous-catégories de « ${nm} » passeront dans la rubrique choisie. « ${nm} » disparaîtra.`;
   f.innerHTML=`<label for="a-rub">Fusionner « ${esc(nm)} » avec</label><select id="a-rub">${TREE.filter(r=>r.name&&r.name!==nm).map(r=>`<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('')}</select>`;
  }else{
-  $('act-title').textContent=kind==='movesel'?`Déplacer ${n} fiche${n>1?'s':''}`:`Déplacer ou fusionner la ${lv} « ${nm} »`;
+  $('act-title').textContent=kind==='movesel'?`Déplacer ${n} fiche${n>1?'s':''}`:P.length===1?`Rétrograder ou déplacer la rubrique « ${nm} »`:`Déplacer ou fusionner la ${lv} « ${nm} »`;
   $('act-info').textContent=kind==='movesel'?'Choisissez la nouvelle catégorie. Un nom nouveau crée la catégorie.'
-   :`Indiquez sa nouvelle place. Elle emporte ses ${n} fiche${n>1?'s':''}${P.length<MAXD()?' et ses sous-catégories':''}. Si une catégorie porte déjà ce nom à cet endroit, les deux sont réunies.`;
-  f.innerHTML=pathFields();wirePathFields(kind==='movesel'?st.path:P);
+   :P.length===1?`Pour en faire une sous-rubrique, choisissez la rubrique qui l’accueillera. Elle emporte ses ${n} fiche${n>1?'s':''} ; ses sous-rubriques deviennent des sections.`
+   :`Indiquez sa nouvelle place : ajoutez un niveau pour la rétrograder, retirez-en un pour la promouvoir. Elle emporte ses ${n} fiche${n>1?'s':''}${P.length<MAXD()?' et ses sections':''}. Si une catégorie porte déjà ce nom à cet endroit, les deux sont réunies.`;
+  f.innerHTML=pathFields();wirePathFields(kind==='movesel'?st.path:P.length===1?['',P[0]]:P);
  }
  $('dlg-act').showModal();const first=f.querySelector('input,select');if(first){first.focus();if(first.select)first.select()}
 }
