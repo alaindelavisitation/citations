@@ -58,6 +58,11 @@ aside h2:first-child{margin-top:0}
 .idx .tog:hover{color:var(--acc)}.idx .tog:focus-visible{outline:2px solid var(--acc)}
 .idx .tog.none{cursor:default}
 .idx li.dragging{opacity:.45}
+#ctx{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:5px;min-width:230px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#ctx .h{font-size:12px;color:var(--mute);padding:5px 10px 6px;border-bottom:1px solid var(--rule);margin-bottom:4px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ctx button{display:block;width:100%;text-align:left;border:0;min-height:36px;padding:6px 10px;font-size:14px;background:none;border-radius:5px}
+#ctx button:hover,#ctx button:focus-visible{background:var(--accbg)}
+#ctx button.danger{color:var(--bad)}
 .idx li.drop-before{box-shadow:inset 0 3px 0 var(--acc)}.idx li.drop-after{box-shadow:inset 0 -3px 0 var(--acc)}
 body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .idx .addsub{color:var(--acc);font-size:13px;padding-left:34px;font-weight:500}
@@ -314,6 +319,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
  </form>
 </dialog>
 
+<div id="ctx" role="menu" hidden></div>
 <div id="toast" role="status"></div>
 
 <script src="config.js"></script>
@@ -758,8 +764,8 @@ $('f-date').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault(
 
 /* ---------- renommer partout (« Qui ? ») ---------- */
 let REN=null;
-function openRen(){
- const old=st.author,n=DATA.filter(d=>d.qui===old).length;REN={old};
+function openRen(old){
+ old=old||st.author;const n=DATA.filter(d=>d.qui===old).length;REN={old};
  $('ren-title').textContent='Renommer un auteur partout';
  $('ren-info').textContent=`« ${old} » sera remplacé dans ${n} fiche${n>1?'s':''}.`;
  $('ren-new').value=old;$('ren-err').textContent='';$('ren-merge').textContent='';$('ren-del').hidden=true;
@@ -780,7 +786,7 @@ $('ren-form').addEventListener('submit',async e=>{
  if(error){$('ren-err').textContent='Modification impossible : '+error.message;return}
  const ids=new Set((data||[]).map(x=>x.id));
  for(const d of DATA)if(ids.has(d.id)){d.qui=v;prep(d)}
- st.author=v;$('dlg-ren').close();sidebar();run(true);toast(`${ids.size} fiche${ids.size>1?'s':''} modifiée${ids.size>1?'s':''}`);
+ if(st.author===REN.old)st.author=v;$('dlg-ren').close();sidebar();run(true);toast(`${ids.size} fiche${ids.size>1?'s':''} modifiée${ids.size>1?'s':''}`);
 });
 
 /* ---------- outils de gestion du classement ---------- */
@@ -932,6 +938,42 @@ async function reorderSiblings(parent,names){
  for(let i=0;i<rows.length;i++)if(rows[i].ordre!==v[i]){const r=await sb.from('categories').update({ordre:v[i]}).eq('id',rows[i].id);if(r.error)throw r.error;rows[i].ordre=v[i]}
  sidebar();run(true);
 }
+/* menu du clic droit */
+let ctxAt=0;
+function closeCtx(){$('ctx').hidden=true}
+function showCtx(x,y,title,items){
+ const m=$('ctx');
+ m.innerHTML=`<div class="h">${esc(title)}</div>`+items.map((it,i)=>`<button type="button" role="menuitem" data-i="${i}"${it.danger?' class="danger"':''}>${esc(it.label)}</button>`).join('');
+ m.hidden=false;ctxAt=Date.now();const r=m.getBoundingClientRect();
+ m.style.left=Math.min(x,innerWidth-r.width-8)+'px';m.style.top=Math.min(y,innerHeight-r.height-8)+'px';
+ m.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const it=items[+b.dataset.i];
+  if(it.confirm&&!b.dataset.sure){b.dataset.sure='1';b.textContent=it.confirm;return}
+  closeCtx();try{await it.run()}catch(err){toast('Impossible : '+(err.message||err))}};
+ m.querySelector('button')?.focus();
+}
+document.addEventListener('contextmenu',e=>{
+ if(ROLE!=='editeur')return;
+ const li=e.target.closest('#tree li.row[data-drag]'),au=e.target.closest('#authors button[data-a]');
+ if(li){e.preventDefault();buildGroups();
+  const P=JSON.parse(li.dataset.drag),L=P.length-1,n=nodeAt(P)?.n||0,items=[];
+  items.push({label:'Renommer…',run:()=>openAct('ren',P)});
+  if(L<MAXD()-1)items.push({label:'Nouvelle '+LVL[L+1]+'…',run:()=>openCat(P)});
+  if(L===0)items.push({label:'Fusionner avec…',run:()=>openAct('merge',P)});
+  items.push({label:L===0?'Rétrograder / déplacer…':'Déplacer / fusionner…',run:()=>openAct('move',P)});
+  if(L===1&&SEC_OK&&DATA.some(d=>d.bib&&under(P,pathOf(d))))items.push({label:'Ranger par livre biblique',run:()=>rangerLivres(P)});
+  items.push({label:'Nouvelle citation ici',run:()=>openEdit(null,{rubrique:P[0],sous_rubrique:P[1]||'',section:P[2]||''})});
+  if(!n)items.push({label:'Supprimer (vide)',danger:true,confirm:'Confirmer la suppression',run:async()=>{
+   const ids=CATS.filter(c=>under(P,catPath(c))).map(c=>c.id);
+   if(ids.length){const {error}=await sb.from('categories').delete().in('id',ids);if(error)throw error}
+   if(under(P,st.path))st.path=P.slice(0,-1);await resync();toast('Catégorie supprimée')}});
+  showCtx(e.clientX,e.clientY,P.join(' › '),items);return}
+ if(au&&au.dataset.a!=='(sans auteur)'){e.preventDefault();const a=au.dataset.a;
+  showCtx(e.clientX,e.clientY,a,[{label:'Renommer partout…',run:()=>openRen(a)}]);return}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))closeCtx()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCtx()});
+$('tree').addEventListener('scroll',()=>{if(Date.now()-ctxAt>400)closeCtx()});window.addEventListener('resize',closeCtx);
+
 /* fenêtre d'action générique */
 let ACT=null;
 function pathFields(){
@@ -1155,7 +1197,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.livre!==undefined){st.livre=st.livre===b.dataset.livre?'':b.dataset.livre;sidebar();run();window.scrollTo(0,0)}
  else if(b.dataset.a!==undefined){st.author=st.author===b.dataset.a?'':b.dataset.a;sidebar();run();window.scrollTo(0,0)}
  else if(b.dataset.k!==undefined){st.kw=st.kw===b.dataset.k?'':b.dataset.k;sidebar();run();window.scrollTo(0,0)}
- else if(b.dataset.ren){openRen()}
+ else if(b.dataset.ren){openRen(st.author)}
  else if(b.dataset.clear){const c=b.dataset.clear;
   if(c==='q'){st.q='';$('q').value=''}else if(c==='path'){st.path=[]}else if(c!=='none')st[c]='';
   sidebar();run()}
