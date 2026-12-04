@@ -899,7 +899,9 @@ async function relocate(P,T){
  const depth=Math.max(P.length,...fiches.map(d=>pathOf(d).length),...CATS.filter(c=>under(P,catPath(c))).map(c=>catPath(c).length))-P.length;
  if(T.length+depth>MAXD())throw new Error(`Trop de niveaux : « ${P[P.length-1]} » contient des sous-catégories qui dépasseraient ${MAXD()} niveaux.`);
  const merging=!!nodeAt(T);
- const topOrd=catOrdre(T.slice(0,-1)),prevOrd=catAt(P)?catAt(P).ordre:null;
+ const prevOrd=catAt(P)?catAt(P).ordre:null;
+ // simple renommage (même parent) : la catégorie garde sa place ; sinon elle va à la fin de son nouveau parent
+ const topOrd=eqP(P.slice(0,-1),T.slice(0,-1))&&prevOrd!=null?prevOrd:catOrdre(T.slice(0,-1));
  const byId=new Map(DATA.map(d=>[d.id,d]));
  await ensurePath(T.slice(0,-1));
  // fiches : un envoi par nouveau chemin
