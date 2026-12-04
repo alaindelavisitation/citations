@@ -349,7 +349,8 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 
 <dialog id="dlg-pass" style="width:min(440px,96vw)">
  <form id="pass-form" method="dialog">
-  <h2>Nouveau mot de passe</h2>
+  <h2 id="p-title">Nouveau mot de passe</h2>
+  <p class="meta" id="p-info" style="font-size:14px" hidden></p>
   <label for="p-new">Mot de passe <small>8 caractères minimum</small></label>
   <input id="p-new" type="password" autocomplete="new-password" minlength="8" required>
   <label for="p-new2">Le retaper</label>
@@ -419,6 +420,8 @@ if(!CFG.SUPABASE_URL||CFG.SUPABASE_URL.includes('VOTRE-PROJET')){
  document.body.innerHTML='<div class="empty" style="padding:60px 20px">Le logiciel n\'est pas encore relié à la base : remplissez le fichier <b>config.js</b> (voir le guide d\'installation).</div>';
  throw new Error('config manquante');
 }
+// arrivée par un lien d'invitation : à lire avant que la bibliothèque n'efface l'adresse
+const INVITE=/type=invite/.test(location.hash);
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
 
 let DATA=[],res=[],shown=60,ROLE=null,EMAIL='',editing=null,started=false;
@@ -547,6 +550,7 @@ $('l-forgot').addEventListener('click',async()=>{
 });
 sb.auth.onAuthStateChange((ev,session)=>{
  if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openPass(),0);
+ if(ev==='SIGNED_IN'&&INVITE)setTimeout(()=>openPass(true),600);
  if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'||ev==='PASSWORD_RECOVERY'))setTimeout(()=>start(session),0);
  if(ev==='SIGNED_OUT'||(ev==='INITIAL_SESSION'&&!session))showLogin();
 });
@@ -1354,7 +1358,10 @@ $('exp-all').addEventListener('click',()=>{for(const n of allNodes())if(n.name&&
 $('col-all').addEventListener('click',()=>{st.open={};sidebar();save()});
 
 /* ---------- mot de passe ---------- */
-function openPass(){$('p-new').value='';$('p-new2').value='';$('p-err').textContent='';$('dlg-pass').showModal()}
+function openPass(welcome){$('p-new').value='';$('p-new2').value='';$('p-err').textContent='';
+ $('p-title').textContent=welcome?'Bienvenue ! Choisissez votre mot de passe':'Nouveau mot de passe';
+ $('p-info').hidden=!welcome;$('p-info').textContent='Vous l’utiliserez avec votre adresse e-mail pour vous connecter la prochaine fois.';
+ $('dlg-pass').showModal();$('p-new').focus()}
 $('p-cancel').addEventListener('click',()=>$('dlg-pass').close());
 $('pass-form').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -1428,7 +1435,7 @@ $('menu-btn').addEventListener('click',e=>{e.stopPropagation();const m=$('menu-l
 document.addEventListener('click',e=>{if(!e.target.closest('.menu'))$('menu-list').hidden=true});
 $('m-export').addEventListener('click',exportXlsx);
 $('m-reload').addEventListener('click',async()=>{$('list').innerHTML='<div class="load" id="load">Rechargement…</div>';DATA=await fetchAll();detectCols();await fetchCats();sidebar();run()});
-$('m-pass').addEventListener('click',openPass);
+$('m-pass').addEventListener('click',()=>openPass(false));
 $('m-out').addEventListener('click',()=>sb.auth.signOut());
 $('rand').addEventListener('click',()=>{if(!DATA.length)return;const d=DATA[Math.floor(Math.random()*DATA.length)];res=[d];shown=1;
  $('list').innerHTML=card(d,[]);$('count').innerHTML='<b>Une fiche au hasard</b> — <button class="chip" data-clear="none">revenir à la liste</button>';window.scrollTo(0,0)});
