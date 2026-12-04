@@ -1,0 +1,28 @@
+# Sauvegarde hebdomadaire du Fichier de citations, envoyée par e-mail (Gmail).
+# Chaque lundi vers 7 h 20 (heure de Paris). Peut aussi être lancée à la main :
+# onglet Actions > « Sauvegarde par e-mail » > Run workflow.
+# Les secrets nécessaires sont décrits dans outils/sauvegarde.py.
+name: Sauvegarde par e-mail
+
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer
+        run: pip install --quiet "openpyxl>=3.1"
+      - name: Préparer et envoyer la sauvegarde
+        env:
+          SAUVEGARDE_CLE: ${{ secrets.SAUVEGARDE_CLE }}
+          GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
+          GMAIL_MOT_DE_PASSE_APPLI: ${{ secrets.GMAIL_MOT_DE_PASSE_APPLI }}
+          SAUVEGARDE_DESTINATAIRE: ${{ secrets.SAUVEGARDE_DESTINATAIRE }}
+        run: python outils/sauvegarde.py
