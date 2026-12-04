@@ -589,6 +589,7 @@ addEventListener('online',()=>setTimeout(retour,1200));
 addEventListener('offline',()=>{if(started){OFFLINE=true;offbar()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')retour()});
 setInterval(retour,60000);
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}  // demande au navigateur de ne pas effacer la copie locale
 const hasStoredAuth=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return false}};
 
 /* ---------- connexion ---------- */
