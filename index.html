@@ -164,6 +164,8 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 .empty,.load{padding:60px 0;text-align:center;color:var(--mute);font-size:17px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
+#offbar{font:500 13px/1.3 Inter,sans-serif;color:light-dark(#7a4b00,#f0c97a);background:light-dark(#fff6e0,#2d2616);border:1px solid light-dark(#f0d9a0,#5a4a26);border-radius:8px;padding:8px 12px;margin:0 0 12px}
+.pend{font:500 11.5px/1 Inter,sans-serif;color:light-dark(#7a4b00,#f0c97a);background:light-dark(#fff6e0,#2d2616);border-radius:4px;padding:3px 6px;margin-left:8px;white-space:nowrap}
 
 dialog{border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);padding:0;width:min(820px,96vw);max-height:94vh}
 dialog::backdrop{background:rgba(10,14,20,.45)}
@@ -255,6 +257,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
     </select>
    </div>
   </div>
+  <div id="offbar" hidden></div>
   <div id="list"><div class="load" id="load">Ouverture du fichier…</div></div>
  </main>
 </div>
@@ -527,12 +530,80 @@ const inGroup=(a,b)=>bibCmp(a,b)||ordOf(a)-ordOf(b);
 const BOOK_IDX=new Map(BOOKS.map((b,i)=>[b[1],i]));
 const coll=new Intl.Collator('fr',{numeric:true,sensitivity:'base'});
 
+/* ---------- hors ligne : copie locale (IndexedDB) + fiches en attente d'envoi ---------- */
+let OFFLINE=false,QUEUE=[],LOADED=false,cacheT=null,flushing=false;
+let IDB=null;
+function idb(){return IDB||(IDB=new Promise((ok,ko)=>{const r=indexedDB.open('citations-hors-ligne',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}))}
+async function kvGet(k){try{const db=await idb();return await new Promise((ok,ko)=>{const r=db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}catch(e){return undefined}}
+async function kvSet(k,v){try{const db=await idb();await new Promise((ok,ko)=>{const t=db.transaction('kv','readwrite');v===undefined?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);t.oncomplete=ok;t.onerror=()=>ko(t.error)})}catch(e){}}
+const isNet=e=>!navigator.onLine||/fetch|network|load failed|internet|offline|timed? ?out/i.test(String(e&&(e.message||e)));
+const rawRow=d=>{const o={...d};for(const k of ['p','n','kw','bib','_tmp','_pend'])delete o[k];return o};
+function saveCache(){if(!LOADED||!EMAIL)return;clearTimeout(cacheT);cacheT=setTimeout(()=>kvSet('cache',{email:EMAIL,role:ROLE,data:DATA.filter(d=>!d._tmp).map(rawRow),cats:CATS,quand:Date.now()}),1500)}
+function mergeQueue(){
+ for(const q of QUEUE){
+  if(q.op==='insert'){if(!DATA.some(d=>d.id===q.tmp))DATA.push(prep({...q.row,id:q.tmp,_tmp:true}))}
+  else{const d=DATA.find(x=>x.id===q.id);if(d){Object.assign(d,q.row);d._pend=true;prep(d)}}
+ }
+}
+function offbar(){const b=$('offbar');if(!b)return;const n=QUEUE.length;
+ b.hidden=!started||(!OFFLINE&&!n);
+ const att=n?`${n} fiche${n>1?'s':''} en attente d’envoi : ${n>1?'elles seront envoyées':'elle sera envoyée'} automatiquement au retour de la connexion.`:'';
+ b.textContent=OFFLINE?'Hors ligne — vous consultez la copie enregistrée sur cet appareil.'+(att?' '+att:''):att}
+async function queueSave(row){
+ let d;
+ if(editing){
+  if(editing._tmp){const q=QUEUE.find(x=>x.op==='insert'&&x.tmp===editing.id);if(q)q.row={...q.row,...row}}
+  else{const q=QUEUE.find(x=>x.op==='update'&&x.id===editing.id);if(q)q.row={...q.row,...row};else QUEUE.push({op:'update',id:editing.id,row})}
+  d=DATA.find(x=>x.id===editing.id);Object.assign(d,row);if(!d._tmp)d._pend=true;prep(d);
+ }else{const tmp=-Date.now();QUEUE.push({op:'insert',tmp,row});d=prep({...row,id:tmp,_tmp:true});DATA.push(d)}
+ await kvSet('queue',QUEUE);
+}
+async function flush(){
+ if(flushing||!QUEUE.length){offbar();return}
+ flushing=true;let n=0;
+ try{for(const q of [...QUEUE]){
+  const r=q.op==='insert'?await sb.from('citations').insert(q.row).select().single():await sb.from('citations').update(q.row).eq('id',q.id).select().single();
+  if(r.error){
+   if(isNet(r.error)){OFFLINE=true;break}
+   if(q.op==='update'&&r.error.code==='PGRST116'){QUEUE.splice(QUEUE.indexOf(q),1);await kvSet('queue',QUEUE);continue}  // fiche supprimée entre-temps
+   toast('Une fiche en attente n’a pas pu être envoyée : '+r.error.message);break}
+  QUEUE.splice(QUEUE.indexOf(q),1);await kvSet('queue',QUEUE);n++;
+  const old=q.op==='insert'?q.tmp:q.id,i=DATA.findIndex(x=>x.id===old),d=prep(r.data);
+  if(i>=0)DATA[i]=d;else DATA.push(d);
+  if(editing&&editing.id===old)editing=d;
+ }}finally{flushing=false}
+ if(n){sidebar();run(true);toast(n>1?n+' fiches en attente ont été envoyées':'La fiche en attente a été envoyée')}
+ offbar();
+}
+async function retour(){
+ if(!started||flushing)return;
+ if(!OFFLINE&&!QUEUE.length)return;
+ let session=null;try{({data:{session}}=await sb.auth.getSession())}catch(e){}
+ if(!session)return;
+ const was=OFFLINE;OFFLINE=false;
+ await flush();if(OFFLINE){offbar();return}
+ if(was){try{DATA=await fetchAll();detectCols();await fetchCats();mergeQueue();sidebar();run(true)}catch(e){if(isNet(e))OFFLINE=true}}
+ offbar();
+}
+addEventListener('online',()=>setTimeout(retour,1200));
+addEventListener('offline',()=>{if(started){OFFLINE=true;offbar()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')retour()});
+setInterval(retour,60000);
+const hasStoredAuth=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return false}};
+
 /* ---------- connexion ---------- */
 function showLogin(msg){$('app').hidden=true;$('login').hidden=false;$('l-err').textContent=msg||'';started=false}
-async function start(session){
+async function start(session,cache){
  if(started)return;started=true;
- EMAIL=session.user.email||'';
- const {data:role,error}=await sb.rpc('mon_role');
+ QUEUE=(await kvGet('queue'))||[];
+ if(!cache)cache=await kvGet('cache');
+ EMAIL=session?session.user.email||'':(cache?cache.email:'');
+ const mine=cache&&cache.email===EMAIL&&Array.isArray(cache.data)?cache:null;
+ let role=null,error=null;
+ if(session)({data:role,error}=await sb.rpc('mon_role'));
+ if(!session||(error&&isNet(error))){
+  if(!mine){started=false;showLogin('Pas de connexion internet. Le fichier n’est pas encore enregistré sur cet appareil : ouvrez-le une première fois avec une connexion.');return}
+  OFFLINE=true;role=mine.role;error=null}
  if(error||!role){await sb.auth.signOut();showLogin('Ce compte n\'est pas autorisé à consulter le fichier. Demandez à l\'administrateur de vous ajouter.');return}
  ROLE=role;
  $('whoami').textContent=EMAIL+' · '+(ROLE==='editeur'?'peut modifier':'consultation seule');
@@ -540,8 +611,13 @@ async function start(session){
  $('login').hidden=true;$('app').hidden=false;
  $('q').value=st.q;$('field').value=st.field;$('sort').value=st.sort;
  $('add-rub-wrap').hidden=ROLE!=='editeur';$('sel-btn').hidden=ROLE!=='editeur';
- try{DATA=await fetchAll();detectCols();await fetchCats()}catch(e){$('list').innerHTML='<div class="empty">Impossible de charger les fiches : '+esc(e.message)+'</div>';return}
- sidebar();run();
+ try{if(OFFLINE)throw new Error('offline');DATA=await fetchAll();detectCols();await fetchCats()}
+ catch(e){
+  if(mine&&(OFFLINE||isNet(e))){OFFLINE=true;DATA=mine.data.map(prep);CATS=mine.cats||[];CATS_OK=true;detectCols()}
+  else{$('list').innerHTML='<div class="empty">Impossible de charger les fiches : '+esc(e.message)+'</div>';return}}
+ LOADED=true;mergeQueue();
+ sidebar();run();offbar();
+ if(!OFFLINE){saveCache();flush()}
 }
 $('login-form').addEventListener('submit',async e=>{
  e.preventDefault();$('l-go').disabled=true;$('l-err').textContent='';
@@ -559,7 +635,11 @@ sb.auth.onAuthStateChange((ev,session)=>{
  if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openPass(),0);
  if(ev==='SIGNED_IN'&&INVITE)setTimeout(()=>openPass(true),600);
  if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'||ev==='PASSWORD_RECOVERY'))setTimeout(()=>start(session),0);
- if(ev==='SIGNED_OUT'||(ev==='INITIAL_SESSION'&&!session))showLogin();
+ if(ev==='SIGNED_OUT')showLogin();
+ if(ev==='INITIAL_SESSION'&&!session){
+  if(!hasStoredAuth()){showLogin();return}
+  kvGet('cache').then(c=>{if(c&&c.email)start(null,c);else showLogin()});
+ }
 });
 
 /* ---------- panneau de gauche ---------- */
@@ -614,7 +694,7 @@ function treeHTML(nodes,ed){
    (open||adding?treeHTML(named,ed)+(adding?`<li class="row l${L+1}"><span class="tog none"></span><input class="inl" id="inl" placeholder="Nom de la ${LVL[L+1]}" aria-label="Nom de la nouvelle ${LVL[L+1]}"></li>`:''):'');
  }).join('');
 }
-function sidebar(){
+function sidebar(){saveCache();
  buildGroups();
  const ed=ROLE==='editeur';
  for(const [k,P] of CSEL)if(!NODES.has(k))CSEL.delete(k);
@@ -674,7 +754,7 @@ function card(d,terms){
  const place=pathOf(d).filter(Boolean).join(' › ');
  return `<article class="fiche${selMode&&SEL.has(d.id)?' on':''}" data-id="${d.id}">
  ${selMode?`<label class="pick" title="Sélectionner cette fiche"><input type="checkbox" data-pick="${d.id}" ${SEL.has(d.id)?'checked':''} aria-label="Sélectionner cette fiche"></label>`:''}
- <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}" title="Toutes les fiches de « ${esc(d.qui||'')} »">${hl(d.qui||'Sans auteur',terms)}</button><span class="ref" title="${esc(d.p.r)}">${d.reference?fmt(d.reference,terms):''}</span>${st.sort==='file'?'':`<span class="no">${esc(place)}</span>`}</div>
+ <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}" title="Toutes les fiches de « ${esc(d.qui||'')} »">${hl(d.qui||'Sans auteur',terms)}</button><span class="ref" title="${esc(d.p.r)}">${d.reference?fmt(d.reference,terms):''}</span>${st.sort==='file'?'':`<span class="no">${esc(place)}</span>`}${d._tmp||d._pend?'<span class="pend">en attente d’envoi</span>':''}</div>
  <div class="txt${long?' cut':''}">${d.texte?fmt(d.texte,terms):'(pas de texte)'}</div>
  ${long?'<button class="more-t" data-x="open">Lire la suite ▾</button>':''}
  ${d.langue_originale?origHTML(d,terms):''}
@@ -787,11 +867,13 @@ $('edit-form').addEventListener('submit',async e=>{
  if(row.section&&!row.sous_rubrique){$('f-err').textContent='Indiquez une sous-rubrique avant la section.';return}
  if(row.sous_section&&!row.section){$('f-err').textContent='Indiquez une section avant la sous-section.';return}
  if(!row.section&&row.sous_rubrique){const bs=bookSection([row.rubrique||'',row.sous_rubrique],row.qui);
-  if(bs){row.section=bs;try{await ensurePath([row.rubrique,row.sous_rubrique,bs])}catch(err){}}}
+  if(bs){row.section=bs;if(!OFFLINE)try{await ensurePath([row.rubrique,row.sous_rubrique,bs])}catch(err){}}}
  row.ordre=newOrdre(pathOf({rubrique:row.rubrique||'',sous_rubrique:row.sous_rubrique||'',section:row.section||'',sous_section:row.sous_section||''}),editing);
  $('f-save').disabled=true;$('f-err').textContent='';
+ if(OFFLINE||(editing&&editing._tmp)){await queueSave(row);$('f-save').disabled=false;$('dlg').close();sidebar();run(true);offbar();toast(OFFLINE?'Enregistrée sur cet appareil — elle sera envoyée au retour de la connexion':'Fiche modifiée (en attente d’envoi)');return}
  const q=editing?sb.from('citations').update(row).eq('id',editing.id).select().single():sb.from('citations').insert(row).select().single();
  const {data,error}=await q;$('f-save').disabled=false;
+ if(error&&isNet(error)){OFFLINE=true;await queueSave(row);$('dlg').close();sidebar();run(true);offbar();toast('Pas de connexion : la fiche est enregistrée sur cet appareil et sera envoyée plus tard');return}
  if(error){$('f-err').textContent='Enregistrement impossible : '+error.message;return}
  prep(data);
  if(editing){const i=DATA.findIndex(x=>x.id===editing.id);DATA[i]=data}else DATA.push(data);
@@ -800,9 +882,12 @@ $('edit-form').addEventListener('submit',async e=>{
 $('f-del').addEventListener('click',async e=>{
  const b=e.currentTarget;
  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer la suppression définitive';return}
+ if(editing._tmp){QUEUE=QUEUE.filter(q=>q.tmp!==editing.id);await kvSet('queue',QUEUE);DATA=DATA.filter(x=>x.id!==editing.id);$('dlg').close();sidebar();run(true);offbar();toast('Citation supprimée');return}
+ if(OFFLINE){$('f-err').textContent='La suppression d’une fiche déjà envoyée nécessite une connexion internet.';return}
  b.disabled=true;
  const {error}=await sb.from('citations').delete().eq('id',editing.id);
  b.disabled=false;
+ if(error&&isNet(error)){$('f-err').textContent='La suppression nécessite une connexion internet.';return}
  if(error){$('f-err').textContent='Suppression impossible : '+error.message;return}
  DATA=DATA.filter(x=>x.id!==editing.id);$('dlg').close();sidebar();run(true);toast('Citation supprimée');
 });
@@ -1441,9 +1526,15 @@ $('add').addEventListener('click',()=>openEdit(null,st.path.length?{rubrique:st.
 $('menu-btn').addEventListener('click',e=>{e.stopPropagation();const m=$('menu-list');m.hidden=!m.hidden;$('menu-btn').setAttribute('aria-expanded',String(!m.hidden))});
 document.addEventListener('click',e=>{if(!e.target.closest('.menu'))$('menu-list').hidden=true});
 $('m-export').addEventListener('click',exportXlsx);
-$('m-reload').addEventListener('click',async()=>{$('list').innerHTML='<div class="load" id="load">Rechargement…</div>';DATA=await fetchAll();detectCols();await fetchCats();sidebar();run()});
+$('m-reload').addEventListener('click',async()=>{
+ if(OFFLINE){await retour();if(OFFLINE){toast('Toujours hors ligne : la copie enregistrée reste affichée');return}}
+ $('list').innerHTML='<div class="load" id="load">Rechargement…</div>';
+ try{await flush();DATA=await fetchAll();detectCols();await fetchCats();mergeQueue()}catch(e){if(isNet(e)){OFFLINE=true;const c=await kvGet('cache');if(c&&c.data){DATA=c.data.map(prep);CATS=c.cats||[];mergeQueue()}}else toast('Rechargement impossible : '+e.message)}
+ sidebar();run();offbar()});
 $('m-pass').addEventListener('click',()=>openPass(false));
-$('m-out').addEventListener('click',()=>sb.auth.signOut());
+$('m-out').addEventListener('click',async()=>{
+ if(QUEUE.length){toast('Des fiches attendent encore d’être envoyées : reconnectez-vous à internet avant de vous déconnecter');return}
+ LOADED=false;clearTimeout(cacheT);await kvSet('cache',undefined);sb.auth.signOut()});
 $('rand').addEventListener('click',()=>{if(!DATA.length)return;const d=DATA[Math.floor(Math.random()*DATA.length)];res=[d];shown=1;
  $('list').innerHTML=card(d,[]);$('count').innerHTML='<b>Une fiche au hasard</b> — <button class="chip" data-clear="none">revenir à la liste</button>';window.scrollTo(0,0)});
 $('list').addEventListener('click',e=>{
