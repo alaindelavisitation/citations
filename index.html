@@ -636,12 +636,23 @@ sb.auth.onAuthStateChange((ev,session)=>{
  if(ev==='PASSWORD_RECOVERY')setTimeout(()=>openPass(),0);
  if(ev==='SIGNED_IN'&&INVITE)setTimeout(()=>openPass(true),600);
  if(session&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'||ev==='PASSWORD_RECOVERY'))setTimeout(()=>start(session),0);
+ if(session&&started&&OFFLINE)setTimeout(retour,0);
  if(ev==='SIGNED_OUT')showLogin();
  if(ev==='INITIAL_SESSION'&&!session){
   if(!hasStoredAuth()){showLogin();return}
   kvGet('cache').then(c=>{if(c&&c.email)start(null,c);else showLogin()});
  }
 });
+
+// Sans réseau, le module de connexion insiste ~30 s (parfois 2 fois) avant d'abandonner :
+// on ouvre tout de suite la copie enregistrée, puis on se reconnecte en arrière-plan.
+(async()=>{
+ if(!hasStoredAuth())return;
+ const c=await kvGet('cache');if(!c||!c.email)return;
+ const go=()=>{if(!started){$('login').hidden=true;start(null,c)}};
+ if(!navigator.onLine)go();else setTimeout(go,5000);
+ addEventListener('offline',go,{once:true});
+})();
 
 /* ---------- panneau de gauche ---------- */
 /* ===== Classement : chemin Rubrique › Sous-rubrique › Section ===== */
