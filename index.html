@@ -192,9 +192,10 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 .refs button{all:unset;cursor:pointer;font-size:13px;color:var(--acc);padding:4px 0;white-space:normal}
 .meta{font-size:12.5px;color:var(--mute);margin-top:10px}
 .mobfilters{display:none}
+#side-close{display:none;width:100%;margin:0 0 12px;font-weight:600}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}
- aside{display:none}aside.open{display:block}.mobfilters{display:inline-flex}.txt{font-size:18px}.fiche{padding-right:0}.txt{max-width:none}}
+ aside{display:none}aside.open{display:block}.mobfilters{display:inline-flex}#side-close{display:block}.txt{font-size:18px}.fiche{padding-right:0}.txt{max-width:none}}
 @media(max-width:600px){header{position:static}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}dialog form{padding:18px 16px}}
 </style>
 </head>
@@ -239,6 +240,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 
 <div class="wrap">
  <aside id="side">
+  <button type="button" id="side-close">▲ Masquer les filtres</button>
   <h2>Chercher dans</h2>
   <select id="field" aria-label="Champ de recherche">
    <option value="all">Tous les champs</option><option value="t">Texte de la citation</option>
@@ -255,7 +257,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
    <div class="count" id="count">Chargement…</div>
    <div class="active" id="active"></div>
    <div class="tools">
-    <button class="mobfilters" id="mob">Filtres</button>
+    <button class="mobfilters" id="mob" aria-controls="side" aria-expanded="false">Filtres</button>
     <button id="copy-all" title="Copier toutes les fiches affichées par la recherche et les filtres">Copier tout</button>
     <button id="sel-btn" hidden title="Choisir des fiches pour les déplacer vers une autre catégorie">Sélectionner</button>
     <select id="sort" aria-label="Trier" style="width:auto">
@@ -1575,7 +1577,10 @@ $('copy-all').addEventListener('click',async()=>{
 let deb;$('q').addEventListener('input',e=>{clearTimeout(deb);deb=setTimeout(()=>{st.q=e.target.value.trim();run()},180)});
 $('field').addEventListener('change',e=>{st.field=e.target.value;run()});
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;run()});
-$('mob').addEventListener('click',()=>$('side').classList.toggle('open'));
+function setSide(open){const sd=$('side'),b=$('mob');sd.classList.toggle('open',open);b.setAttribute('aria-expanded',open);b.textContent=open?'Masquer les filtres':'Filtres';
+ if(open)sd.scrollIntoView({block:'start'});else{b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}}
+$('mob').addEventListener('click',()=>setSide(!$('side').classList.contains('open')));
+$('side-close').addEventListener('click',()=>setSide(false));
 $('add').addEventListener('click',()=>openEdit(null,st.path.length?{rubrique:st.path[0],sous_rubrique:st.path[1]||'',section:st.path[2]||'',sous_section:st.path[3]||''}:null));
 $('menu-btn').addEventListener('click',e=>{e.stopPropagation();const m=$('menu-list');m.hidden=!m.hidden;$('menu-btn').setAttribute('aria-expanded',String(!m.hidden))});
 document.addEventListener('click',e=>{if(!e.target.closest('.menu'))$('menu-list').hidden=true});
