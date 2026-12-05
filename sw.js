@@ -1,7 +1,7 @@
 // Service worker : permet d'installer l'application et de l'ouvrir hors ligne.
 // Fichiers du site : réseau d'abord (toujours à jour), copie de secours si pas de connexion.
 // Les citations elles-mêmes sont gardées par la page (IndexedDB), pas ici.
-const C = 'citations-v2';
+const C = 'citations-v3';
 const SHELL = ['./', 'index.html', 'config.js', 'lib/supabase.js', 'lib/591.supabase.js', 'lib/exceljs.min.js',
   'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'apple-touch-icon.png'];
 
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
     if (url.pathname.endsWith('/sw.js')) return;
     const key = req.mode === 'navigate' && /\/(index\.html)?$/.test(url.pathname) ? './' : req;
     e.respondWith(
-      timeout(fetch(req), req.mode === 'navigate' ? 6000 : 10000).then(r => {
+      timeout(fetch(req, { cache: 'no-cache' }), req.mode === 'navigate' ? 6000 : 10000).then(r => {
         if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(key, cp)) }
         return r;
       }).catch(async () => (await caches.match(key, { ignoreSearch: true })) || (await caches.match(req, { ignoreSearch: true })) || Response.error())
