@@ -44,6 +44,8 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .top{max-width:1680px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 h1.t{font:500 26px/1.05 'EB Garamond',Georgia,serif;margin:0;flex:none}
 .searchbox{flex:1 1 300px;display:flex;gap:8px}
+@media(max-width:600px){.searchbox{flex-wrap:wrap}.searchbox #q{flex:1 1 100%}}
+#recent[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:var(--acc)}
 .menu{position:relative}
 .menu-list{position:absolute;right:0;top:50px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:6px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:6}
 .menu-list button{display:block;width:100%;text-align:left;border:0}
@@ -223,6 +225,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
  <h1 class="t titre">Fichier de citations</h1>
  <div class="searchbox">
   <input id="q" type="search" placeholder="Rechercher un mot, un auteur, une référence…" aria-label="Rechercher" autocomplete="off">
+  <button id="recent" title="Citations ajoutées ces 6 derniers mois, la plus récente en haut" aria-pressed="false">Récentes</button>
   <button id="rand" title="Une fiche au hasard">Au hasard</button>
  </div>
  <button class="pri" id="add" hidden>+ Nouvelle citation</button>
@@ -445,7 +448,7 @@ const INVITE=/type=invite/.test(location.hash);
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
 
 let DATA=[],res=[],shown=60,ROLE=null,EMAIL='',editing=null,started=false;
-const st={q:'',field:'all',author:'',kw:'',path:[],livre:'',sort:'file',open:{}};
+const st={q:'',field:'all',author:'',kw:'',path:[],livre:'',sort:'file',open:{},recents:''};
 try{Object.assign(st,JSON.parse(localStorage.getItem('citst2')||'{}'))}catch(e){}
 if(!st.open||typeof st.open!=='object')st.open={};
 if(!Array.isArray(st.path))st.path=[];
@@ -769,7 +772,12 @@ function sidebar(){saveCache();
 }
 
 /* ---------- liste ---------- */
+// « Récentes » : fiches saisies dans le logiciel (pas l'import Excel initial) depuis 6 mois
+const creeT=d=>d._tmp?-d.id:(Date.parse(d.cree_le)||0);   // fiche hors ligne : id = -horodatage
+const SF=()=>st.sort==='file'&&!st.recents;   // regroupement par catégorie
+const isRecent=d=>!d.ligne_excel&&creeT(d)>=Date.now()-182.5*864e5;
 function run(keep){
+ $('recent').setAttribute('aria-pressed',String(!!st.recents));
  const terms=norm(st.q).split(/\s+/).filter(Boolean);
  const F=st.field==='all'?['t','q','r','k','o']:[st.field];
  res=DATA.filter(d=>{
@@ -777,9 +785,11 @@ function run(keep){
   if(st.author&&(d.qui||'(sans auteur)')!==st.author)return false;
   if(st.livre&&(!d.bib||d.bib.ab!==st.livre))return false;
   if(st.kw&&!d.kw.includes(st.kw))return false;
+  if(st.recents&&!isRecent(d))return false;
   return terms.every(t=>F.some(f=>d.n[f].includes(t)));
  });
- if(st.sort==='author')res.sort((a,b)=>(a.bib&&b.bib?bibCmp(a,b):a.bib?-1:b.bib?1:coll.compare(a.qui||'',b.qui||''))||ordOf(a)-ordOf(b));
+ if(st.recents)res.sort((a,b)=>creeT(b)-creeT(a)||b.id-a.id);
+ else if(st.sort==='author')res.sort((a,b)=>(a.bib&&b.bib?bibCmp(a,b):a.bib?-1:b.bib?1:coll.compare(a.qui||'',b.qui||''))||ordOf(a)-ordOf(b));
  else if(st.sort==='short')res.sort((a,b)=>a.p.t.length-b.p.t.length);
  else if(st.sort==='long')res.sort((a,b)=>b.p.t.length-a.p.t.length);
  else if(st.sort==='recent')res.sort((a,b)=>String(b.modifie_le).localeCompare(String(a.modifie_le)));
@@ -828,7 +838,7 @@ function card(d,terms){
  const place=pathOf(d).filter(Boolean).join(' › ');
  return `<article class="fiche${selMode&&SEL.has(d.id)?' on':''}" data-id="${d.id}">
  ${selMode?`<label class="pick" title="Sélectionner cette fiche"><input type="checkbox" data-pick="${d.id}" ${SEL.has(d.id)?'checked':''} aria-label="Sélectionner cette fiche"></label>`:''}
- <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}" title="Toutes les fiches de « ${esc(d.qui||'')} »">${hl(d.qui||'Sans auteur',terms)}</button><span class="ref" title="${esc(d.p.r)}">${d.reference?fmt(d.reference,terms):''}</span>${st.sort==='file'?'':`<span class="no">${esc(place)}</span>`}${d._tmp||d._pend?'<span class="pend">en attente d’envoi</span>':''}</div>
+ <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}" title="Toutes les fiches de « ${esc(d.qui||'')} »">${hl(d.qui||'Sans auteur',terms)}</button><span class="ref" title="${esc(d.p.r)}">${d.reference?fmt(d.reference,terms):''}</span>${SF()?'':`<span class="no">${st.recents&&creeT(d)?esc(new Date(creeT(d)).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}))+' · ':''}${esc(place)}</span>`}${d._tmp||d._pend?'<span class="pend">en attente d’envoi</span>':''}</div>
  <div class="txt${long&&!ex?' cut':''}"${ex?' hidden':''}>${d.texte?fmt(d.texte,terms):'(pas de texte)'}</div>
  ${ex?`<div class="txt ext${ex.len>650?' cut':''}" title="Passages en gras — cliquez sur « Lire le texte entier » pour tout voir">${ex.html}</div>`:''}
  ${long?`<button class="more-t" data-x="open">${ex?'Lire le texte entier ▾':'Lire la suite ▾'}</button>`:''}
@@ -845,6 +855,7 @@ function render(terms){
  if(st.livre){const b=BOOKS.find(x=>x[0]===st.livre);ch.push(`<button class="chip" data-clear="livre">Livre : ${esc(b?b[1]:st.livre)} ×</button>`)}
  if(st.author)ch.push(`<button class="chip" data-clear="author">Qui : ${esc(st.author)} ×</button>`);
  if(st.kw)ch.push(`<button class="chip" data-clear="kw">Mot-clé : ${esc(st.kw)} ×</button>`);
+ if(st.recents)ch.push(`<button class="chip" data-clear="recents">Ajoutées ces 6 derniers mois, la plus récente en haut ×</button>`);
  if(st.q)ch.push(`<button class="chip" data-clear="q">« ${esc(st.q)} » ×</button>`);
  if(ROLE==='editeur'){
   if(st.author&&st.author!=='(sans auteur)')ch.push(`<button class="chip ren" data-ren="qui">✎ Renommer « ${esc(st.author)} » partout</button>`);
@@ -855,10 +866,10 @@ function render(terms){
   $('list').innerHTML=vide?`<div class="empty">« ${esc(st.path[st.path.length-1])} » ne contient encore aucune fiche.${ROLE==='editeur'?'<br>Cliquez sur « + Nouvelle citation » : elle sera rangée ici.':''}</div>`:'<div class="empty">Aucune fiche ne correspond. Essayez un autre mot ou retirez un filtre.</div>';return}
  let html='',last=null,lastBk=null;
  for(const d of res.slice(0,shown)){
-  if(st.sort==='file'){const P=pathOf(d),g=pk(P);
+  if(SF()){const P=pathOf(d),g=pk(P);
    if(g!==last){const ng=selMode?res.filter(x=>pk(pathOf(x))===g).length:0;
     html+=`<h3 class="grp">${esc(P[0]||'Sans rubrique')}${P.slice(1).map(x=>' <span>› '+esc(x)+'</span>').join('')}${selMode?` <button class="small selg" data-selg="${esc(g)}">Tout cocher dans ce groupe (${ng})</button>`:''}</h3>`;last=g;lastBk=null}}
-  if((st.sort==='file'||st.sort==='author')&&d.bib&&d.bib.idx!==lastBk){html+=`<h4 class="livre">${esc(d.bib.name)} <span>(${esc(d.bib.ab)})</span></h4>`;lastBk=d.bib.idx}
+  if((SF()||(st.sort==='author'&&!st.recents))&&d.bib&&d.bib.idx!==lastBk){html+=`<h4 class="livre">${esc(d.bib.name)} <span>(${esc(d.bib.ab)})</span></h4>`;lastBk=d.bib.idx}
   html+=card(d,terms);
  }
  if(n>shown)html+=`<button class="more" id="more">Afficher ${Math.min(60,n-shown)} fiches de plus</button>`;
@@ -1581,7 +1592,7 @@ $('copy-all').addEventListener('click',async()=>{
  let plain='',html='',last=null;
  for(const d of list){
   const P=pathOf(d),g=pk(P);
-  if(st.sort==='file'&&g!==last){const t=P.filter(Boolean).join(' › ');if(t){plain+=t.toUpperCase()+'\n\n';html+=`<h3>${esc(t)}</h3>`}last=g}
+  if(SF()&&g!==last){const t=P.filter(Boolean).join(' › ');if(t){plain+=t.toUpperCase()+'\n\n';html+=`<h3>${esc(t)}</h3>`}last=g}
   const src=[d.qui,d.p.r].filter(Boolean).join(', ')+(d.date_isbn?' ('+d.date_isbn+')':'');
   plain+=`« ${d.p.t} »\n— ${src}\n\n`;
   html+=`<p>« ${fmt(d.texte).replace(/\n/g,'<br>')} »<br>— ${esc(d.qui||'')}${d.reference?', '+fmt(d.reference):''}${d.date_isbn?' ('+esc(d.date_isbn)+')':''}</p>`;
@@ -1613,6 +1624,7 @@ $('m-pass').addEventListener('click',()=>openPass(false));
 $('m-out').addEventListener('click',async()=>{
  if(QUEUE.length){toast('Des fiches attendent encore d’être envoyées : reconnectez-vous à internet avant de vous déconnecter');return}
  LOADED=false;clearTimeout(cacheT);await kvSet('cache',undefined);sb.auth.signOut()});
+$('recent').addEventListener('click',()=>{st.recents=st.recents?'':'1';run();window.scrollTo(0,0)});
 $('rand').addEventListener('click',()=>{if(!DATA.length)return;const d=DATA[Math.floor(Math.random()*DATA.length)];res=[d];shown=1;
  $('list').innerHTML=card(d,[]);$('count').innerHTML='<b>Une fiche au hasard</b> — <button class="chip" data-clear="none">revenir à la liste</button>';window.scrollTo(0,0)});
 $('list').addEventListener('click',e=>{
