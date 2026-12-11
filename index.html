@@ -816,22 +816,48 @@ function origHTML(d,terms){
  const short=esc(words.slice(0,12).join(' '))+'…';
  return `<div class="orig orig-c"><button type="button" class="origbtn" data-xo aria-expanded="${hit}"><span class="ar">${hit?'▾':'▸'}</span> <span class="olab">Texte original</span><span class="o-short"${hit?' hidden':''}> — ${short}</span></button><div class="o-full"${hit?'':' hidden'}>${fmt(d.langue_originale,terms)}</div></div>`;
 }
-// passages en gras d'une citation longue, reliés par […]
+// Citation longue avec du gras : extrait de la même hauteur qu'une citation coupée (~8 lignes),
+// centré sur les passages en gras, complétés par le texte normal qui les entoure (phrases entières si possible).
+let CPL=90;   // caractères par ligne, estimés à chaque affichage
+let CW=0;
+function estimCPL(){const L=$('list');if(!L)return;
+ if(!CW||CW<6.5){const c=document.createElement('canvas').getContext('2d');c.font="400 18px 'EB Garamond',Georgia,serif";const t='Remercier signifie s’accepter débiteur, se reconnaître dépendant ; c’est laisser Dieu être Dieu. ';CW=c.measureText(t).width/t.length}
+ const w=L.clientWidth*(innerWidth<=860?1:0.75);CPL=Math.max(28,Math.min(w,110*CW*1.1)/CW*0.96)}
 function boldExtract(d,terms){
  if(!d.texte||!/<b>/i.test(d.texte))return null;
- const body=parse(d.texte),segs=[];let last=null;
- const walk=n=>{for(const c of [...n.childNodes]){
-  if(c.nodeType===1&&c.tagName==='B'){const t=c.textContent;if(!t.trim())continue;
-   if(last&&last.next===c){last.html+=c.outerHTML;last.txt+=t}else{last={html:c.outerHTML,txt:t};segs.push(last)}
-   let nx=c.nextSibling;while(nx&&nx.nodeType===3&&!/[a-zA-ZÀ-ÿ0-9]/.test(nx.textContent)){last.html+=nx.textContent.replace(/[&<>]/g,'');nx=nx.nextSibling}last.next=nx}
-  else if(c.nodeType===1)walk(c)}};
- walk(body);
- const bt=segs.map(x=>x.txt).join(' ');
- if(bt.replace(/\s/g,'').length<25||bt.length>d.p.t.length*0.8)return null;
- if(terms&&terms.length){const nf=d.n.t,nb=norm(bt);if(terms.some(t=>nf.includes(t)&&!nb.includes(t)))return null}  // le mot cherché est hors du gras : texte normal
- const k=x=>norm(x).replace(/[^a-z0-9]+/g,' ').trim(),F=k(d.p.t),E='<span class="ell">[…]</span>';
- const html=segs.map(x=>fmt(x.html.replace(/\n/g,' '),terms)).join(' '+E+' ');
- return {html:(F.startsWith(k(segs[0].txt))?'':E+' ')+html+(F.endsWith(k(segs[segs.length-1].txt))?'':' '+E),len:bt.length};
+ const body=parse(d.texte),nodes=[],tw=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let T='',n;
+ while(n=tw.nextNode()){nodes.push([n,T.length]);T+=n.nodeValue}
+ const pos=o=>{for(let k=nodes.length-1;k>=0;k--)if(nodes[k][1]<=o)return [nodes[k][0],Math.min(o-nodes[k][1],nodes[k][0].nodeValue.length)];return [nodes[0][0],0]};
+ const off=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),f=w.nextNode();const e=nodes.find(x=>x[0]===f);return e?e[1]:-1};
+ // plages en gras (fusionnées si seulement séparées par de la ponctuation/espaces)
+ let B=[...body.querySelectorAll('b')].filter(b=>!b.parentElement.closest('b')&&b.textContent.trim()).map(b=>{const a=off(b);return [a,a+b.textContent.length]}).filter(r=>r[0]>=0).sort((x,y)=>x[0]-y[0]);
+ B=B.reduce((m,r)=>{const l=m[m.length-1];if(l&&!/[\p{L}\p{N}]/u.test(T.slice(l[1],r[0])))l[1]=Math.max(l[1],r[1]);else m.push(r);return m},[]);
+ const bl=B.reduce((a,r)=>a+r[1]-r[0],0);
+ if(bl<25||bl>T.length*0.8)return null;
+ const budget=Math.round(CPL*7.1);
+ if(T.length<=budget*1.1)return null;   // tient presque en entier : texte normal
+ let W;
+ if(bl>=budget*0.85)W=B.map(r=>[...r]);   // beaucoup de gras : le gras seul
+ else{
+  let extra=(budget-bl)/(2*B.length);
+  const snapS=(x,lim)=>{if(x<=lim+30)return lim;const k=T.slice(Math.max(lim,x-70),x).search(/[.!?;:»]\s+[^.!?;:»]*$/);
+   if(k>=0){const st=Math.max(lim,x-70)+k;return st+T.slice(st).search(/[\p{L}\p{N}«"(]/u)}
+   const sp=T.indexOf(' ',x);return sp>0&&sp<x+25?sp+1:x};
+  const snapE=(x,lim)=>{if(x>=lim-30)return lim;const m=T.slice(x,Math.min(lim,x+60)).search(/[.!?»]/);
+   if(m>=0)return x+m+1;const sp=T.lastIndexOf(' ',x);return sp>x-25?sp:x};
+  for(let it=0;it<6;it++){   // le texte non utilisé d'un côté (début/fin de citation) est redonné aux autres
+  W=B.map(([a,b])=>[snapS(Math.round(a-extra),0),snapE(Math.round(b+extra),T.length)]).map(([a,b],k)=>[Math.min(a,B[k][0]),Math.max(b,B[k][1])]);
+   W=W.reduce((m,r)=>{const l=m[m.length-1];if(l&&r[0]<=l[1]+12)l[1]=Math.max(l[1],r[1]);else m.push(r);return m},[]);
+ 
+   const used=W.reduce((x,r)=>x+r[1]-r[0],0);if(budget-used<CPL||W.length===1&&W[0][0]===0&&W[0][1]===T.length)break;
+   extra+=(budget-used)/(2*W.length)} }
+ const E='<span class="ell">[…]</span>',parts=[];let plain='';
+ for(const [a,b] of W){const r=document.createRange(),[sn,so]=pos(a),[en,eo]=pos(b);r.setStart(sn,so);r.setEnd(en,eo);
+  const div=document.createElement('div');div.appendChild(r.cloneContents());
+  parts.push(fmt(div.innerHTML.replace(/\s*\n\s*/g,' ').trim(),terms));plain+=' '+T.slice(a,b)}
+ if(terms&&terms.length){const nf=d.n.t,np=norm(plain);if(terms.some(t=>nf.includes(t)&&!np.includes(t)))return null}  // mot cherché hors de l'extrait
+ const k=x=>!/[\p{L}\p{N}]/u.test(x);
+ return {html:(k(T.slice(0,W[0][0]))?'':E+' ')+parts.join(' '+E+' ')+(k(T.slice(W[W.length-1][1]))?'':' '+E),len:plain.length+ (W.length+1)*4,budget};
 }
 function card(d,terms){
  const long=d.p.t.length>650;const ex=long?boldExtract(d,terms):null;const ed=ROLE==='editeur';
@@ -840,13 +866,13 @@ function card(d,terms){
  ${selMode?`<label class="pick" title="Sélectionner cette fiche"><input type="checkbox" data-pick="${d.id}" ${SEL.has(d.id)?'checked':''} aria-label="Sélectionner cette fiche"></label>`:''}
  <div class="who"><button class="a" data-a="${esc(d.qui||'(sans auteur)')}" title="Toutes les fiches de « ${esc(d.qui||'')} »">${hl(d.qui||'Sans auteur',terms)}</button><span class="ref" title="${esc(d.p.r)}">${d.reference?fmt(d.reference,terms):''}</span>${SF()?'':`<span class="no">${st.recents&&creeT(d)?esc(new Date(creeT(d)).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}))+' · ':''}${esc(place)}</span>`}${d._tmp||d._pend?'<span class="pend">en attente d’envoi</span>':''}</div>
  <div class="txt${long&&!ex?' cut':''}"${ex?' hidden':''}>${d.texte?fmt(d.texte,terms):'(pas de texte)'}</div>
- ${ex?`<div class="txt ext${ex.len>650?' cut':''}" title="Passages en gras — cliquez sur « Lire le texte entier » pour tout voir">${ex.html}</div>`:''}
+ ${ex?`<div class="txt ext${ex.len>ex.budget*1.2?' cut':''}" title="Extrait centré sur les passages en gras — « Lire le texte entier » pour tout voir">${ex.html}</div>`:''}
  ${long?`<button class="more-t" data-x="open">${ex?'Lire le texte entier ▾':'Lire la suite ▾'}</button>`:''}
  ${d.langue_originale?origHTML(d,terms):''}
  <div class="acts-h"><button data-x="copy" title="Copier la citation et sa référence">Copier</button>${ed?'<button data-x="same" title="Nouvelle fiche dans le même groupe, avec le même auteur et la même référence">+ Même livre</button><button data-x="edit">Modifier</button>':''}</div>
  </article>`;
 }
-function render(terms){
+function render(terms){estimCPL();
  const n=res.length;
  $('copy-all').hidden=!n;$('copy-all').textContent=n===DATA.length?'Copier tout':n===1?'Copier cette fiche':`Copier ces ${n.toLocaleString('fr-FR')} fiches`;
  $('count').innerHTML=`<b>${n.toLocaleString('fr-FR')}</b> fiche${n>1?'s':''} sur ${DATA.length.toLocaleString('fr-FR')}`;
