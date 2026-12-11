@@ -916,8 +916,11 @@ function parseRef(ref){
   const cm=seg.match(/^(\d+)\s*(?:\((\d+)\))?\s*(?:[,:]\s*(.*))?$/);if(!cm)continue;
   const chs=[+cm[1]];if(cm[2])chs.push(+cm[2]);
   if(!cm[3]){for(const c of chs)spans.push([c*1000,c*1000+999]);continue}
-  const cross=cm[3].match(/^(\d+)\s*[-–]\s*(\d+)\s*,\s*(\d+)/);   // « 14 – 27, 66 » : d'un chapitre à l'autre
-  if(cross){for(const c of chs)spans.push([c*1000+ +cross[1],+cross[2]*1000+ +cross[3]]);continue}
+  // « 14 – 27, 66 » : d'un chapitre à l'autre (tiret entouré d'espaces, ou chapitre suivant avec un verset plus petit)
+  // mais « 46b-48, 49-50 » = plusieurs groupes de versets du même chapitre
+  const cross=cm[3].match(/^(\d+)(\s+[-–]\s+|\s*[-–]\s*)(\d+)\s*,\s*(\d+)/);
+  if(cross&&(/\s/.test(cross[2])||(+cross[3]>chs[0]&&+cross[3]<=chs[0]+3&&+cross[4]<+cross[1]))){const [,v1,,c2,v2]=cross;
+   for(const c of chs)spans.push([c*1000+ +v1,+c2*1000+ +v2]);continue}
   for(const r of cm[3].split(/[.,]/)){const v=r.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?/);if(!v)continue;
    for(const c of chs)spans.push([c*1000+ +v[1],c*1000+ +(v[2]||v[1])])}}
  if(!spans.length)return null;
