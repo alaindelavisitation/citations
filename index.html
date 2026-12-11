@@ -706,7 +706,7 @@ function vbarHTML(){
  const l=listeOf(v);let h=`<b>${esc(viewName(v))}</b>`;
  if(v==='lect'){const D=LECT?LECT.date:ymd(new Date());
   h=`<b>${LECT&&!LECT.loading?esc(lectDayName()):'Lectures du jour…'}</b><button type="button" data-lx="-1" title="Jour précédent">◀</button><button type="button" data-lx="today">Aujourd’hui</button><button type="button" data-lx="sun">Dimanche prochain</button><button type="button" data-lx="1" title="Jour suivant">▶</button><input type="date" id="lect-date" value="${D}" aria-label="Choisir une date">
-   <span class="meta" style="flex:1 1 100%;font-size:13px">Citations dont le passage biblique (dans « Qui ? », la référence ou le texte) recoupe les lectures de la messe, d’après l’AELF.</span>`}
+   <span class="meta" style="flex:1 1 100%;font-size:13px">Citations dont le passage biblique (dans « Qui ? », la référence ou le texte) recoupe les lectures de la messe (AELF), y compris les passages parallèles des autres évangiles.</span>`}
  if(l||v==='fav')h+=`<button type="button" data-vx="docx">Exporter en Word</button><button type="button" data-vx="print">Imprimer / PDF</button>`;
  if(l)h+=`<button type="button" data-vx="ren">Renommer</button><button type="button" class="danger" data-vx="del">Supprimer la liste</button>`;
  if(v==='trash')h+=`<span class="meta" style="flex:1 1 100%;font-size:13px">Les fiches restent 30 jours dans la corbeille, puis sont effacées.</span>`;
@@ -922,6 +922,137 @@ function parseRef(ref){
    for(const c of chs)spans.push([c*1000+ +v[1],c*1000+ +(v[2]||v[1])])}}
  if(!spans.length)return null;
  return {idx,spans}}
+// Synopse des évangiles (d'après la synopse d'Aland) : chaque ligne = un même épisode dans plusieurs évangiles
+const SYNOPSE=`Mt 1,1-17|Lc 3,23-38
+Mt 3,1-12|Mc 1,1-8|Lc 3,1-18|Jn 1,19-28
+Mt 3,13-17|Mc 1,9-11|Lc 3,21-22|Jn 1,29-34
+Mt 4,1-11|Mc 1,12-13|Lc 4,1-13
+Mt 4,12-17|Mc 1,14-15|Lc 4,14-15
+Mt 13,53-58|Mc 6,1-6|Lc 4,16-30
+Mt 4,18-22|Mc 1,16-20|Lc 5,1-11
+Mc 1,21-28|Lc 4,31-37
+Mt 8,14-17|Mc 1,29-34|Lc 4,38-41
+Mt 4,23-25|Mc 1,35-39|Lc 4,42-44
+Mt 8,1-4|Mc 1,40-45|Lc 5,12-16
+Mt 9,1-8|Mc 2,1-12|Lc 5,17-26
+Mt 9,9-13|Mc 2,13-17|Lc 5,27-32
+Mt 9,14-17|Mc 2,18-22|Lc 5,33-39
+Mt 12,1-8|Mc 2,23-28|Lc 6,1-5
+Mt 12,9-14|Mc 3,1-6|Lc 6,6-11
+Mt 12,15-21|Mc 3,7-12|Lc 6,17-19
+Mt 10,1-4|Mc 3,13-19|Lc 6,12-16
+Mt 5,1-12|Lc 6,20-26
+Mt 5,13|Mc 9,49-50|Lc 14,34-35
+Mt 5,14-16|Mc 4,21|Lc 8,16|Lc 11,33
+Mt 5,25-26|Lc 12,57-59
+Mt 5,38-48|Lc 6,27-36
+Mt 6,9-13|Lc 11,2-4
+Mt 6,19-21|Lc 12,33-34
+Mt 6,22-23|Lc 11,34-36
+Mt 6,24|Lc 16,13
+Mt 6,25-34|Lc 12,22-31
+Mt 7,1-5|Mc 4,24-25|Lc 6,37-42
+Mt 7,7-11|Lc 11,9-13
+Mt 7,12|Lc 6,31
+Mt 7,13-14|Lc 13,23-24
+Mt 7,15-20|Lc 6,43-45
+Mt 7,21-23|Lc 6,46|Lc 13,25-27
+Mt 7,24-27|Lc 6,47-49
+Mt 8,5-13|Lc 7,1-10|Jn 4,46-54
+Mt 8,18-22|Lc 9,57-62
+Mt 8,23-27|Mc 4,35-41|Lc 8,22-25
+Mt 8,28-34|Mc 5,1-20|Lc 8,26-39
+Mt 9,18-26|Mc 5,21-43|Lc 8,40-56
+Mt 9,35-38|Mc 6,6|Lc 10,2
+Mt 10,5-15|Mc 6,7-13|Lc 9,1-6|Lc 10,1-12
+Mt 10,17-25|Mc 13,9-13|Lc 21,12-19
+Mt 10,26-33|Lc 12,2-9
+Mt 10,34-36|Lc 12,51-53
+Mt 10,37-39|Lc 14,26-27
+Mt 10,40-42|Mc 9,41|Lc 10,16
+Mt 11,2-19|Lc 7,18-35
+Mt 11,20-24|Lc 10,13-15
+Mt 11,25-27|Lc 10,21-22
+Mt 12,22-30|Mc 3,20-27|Lc 11,14-23
+Mt 12,31-37|Mc 3,28-30|Lc 12,10
+Mt 12,38-42|Lc 11,29-32
+Mt 12,43-45|Lc 11,24-26
+Mt 12,46-50|Mc 3,31-35|Lc 8,19-21
+Mt 13,1-9|Mc 4,1-9|Lc 8,4-8
+Mt 13,10-17|Mc 4,10-12|Lc 8,9-10
+Mt 13,18-23|Mc 4,13-20|Lc 8,11-15
+Mt 13,31-32|Mc 4,30-32|Lc 13,18-19
+Mt 13,33|Lc 13,20-21
+Mt 14,1-12|Mc 6,14-29|Lc 9,7-9
+Mt 14,13-21|Mc 6,30-44|Lc 9,10-17|Jn 6,1-15
+Mt 14,22-33|Mc 6,45-52|Jn 6,16-21
+Mt 14,34-36|Mc 6,53-56
+Mt 15,1-20|Mc 7,1-23
+Mt 15,21-28|Mc 7,24-30
+Mt 15,32-39|Mc 8,1-10
+Mt 16,1-4|Mc 8,11-13|Lc 12,54-56
+Mt 16,5-12|Mc 8,14-21|Lc 12,1
+Mt 16,13-20|Mc 8,27-30|Lc 9,18-21|Jn 6,67-69
+Mt 16,21-23|Mc 8,31-33|Lc 9,22
+Mt 16,24-28|Mc 8,34-9,1|Lc 9,23-27
+Mt 17,1-9|Mc 9,2-10|Lc 9,28-36
+Mt 17,10-13|Mc 9,11-13
+Mt 17,14-21|Mc 9,14-29|Lc 9,37-43
+Mt 17,22-23|Mc 9,30-32|Lc 9,43-45
+Mt 18,1-5|Mc 9,33-37|Lc 9,46-48
+Mc 9,38-41|Lc 9,49-50
+Mt 18,6-9|Mc 9,42-48|Lc 17,1-2
+Mt 18,12-14|Lc 15,3-7
+Mt 18,15.21-22|Lc 17,3-4
+Mt 19,1-12|Mc 10,1-12|Lc 16,18
+Mt 19,13-15|Mc 10,13-16|Lc 18,15-17
+Mt 19,16-30|Mc 10,17-31|Lc 18,18-30
+Mt 20,17-19|Mc 10,32-34|Lc 18,31-34
+Mt 20,20-28|Mc 10,35-45|Lc 22,24-27
+Mt 20,29-34|Mc 10,46-52|Lc 18,35-43
+Mt 21,1-11|Mc 11,1-11|Lc 19,28-40|Jn 12,12-19
+Mt 21,12-17|Mc 11,15-19|Lc 19,45-48|Jn 2,13-22
+Mt 21,18-22|Mc 11,12-14.20-26
+Mt 21,23-27|Mc 11,27-33|Lc 20,1-8
+Mt 21,33-46|Mc 12,1-12|Lc 20,9-19
+Mt 22,1-14|Lc 14,15-24
+Mt 22,15-22|Mc 12,13-17|Lc 20,20-26
+Mt 22,23-33|Mc 12,18-27|Lc 20,27-40
+Mt 22,34-40|Mc 12,28-34|Lc 10,25-28
+Mt 22,41-46|Mc 12,35-37|Lc 20,41-44
+Mt 23,1-36|Mc 12,38-40|Lc 11,37-52|Lc 20,45-47
+Mt 23,37-39|Lc 13,34-35
+Mc 12,41-44|Lc 21,1-4
+Mt 24,1-36|Mc 13,1-32|Lc 21,5-33
+Mt 24,37-41|Lc 17,26-36
+Mt 24,42-51|Mc 13,33-37|Lc 12,39-46
+Mt 25,14-30|Lc 19,11-27
+Mt 26,1-5|Mc 14,1-2|Lc 22,1-2|Jn 11,45-53
+Mt 26,6-13|Mc 14,3-9|Jn 12,1-8
+Mt 26,14-16|Mc 14,10-11|Lc 22,3-6
+Mt 26,17-19|Mc 14,12-16|Lc 22,7-13
+Mt 26,20-25|Mc 14,17-21|Lc 22,21-23|Jn 13,21-30
+Mt 26,26-29|Mc 14,22-25|Lc 22,14-20|1 Co 11,23-26
+Mt 26,30-35|Mc 14,26-31|Lc 22,31-34|Jn 13,36-38
+Mt 26,36-46|Mc 14,32-42|Lc 22,39-46
+Mt 26,47-56|Mc 14,43-52|Lc 22,47-53|Jn 18,1-11
+Mt 26,57-68|Mc 14,53-65|Lc 22,54-55.63-71|Jn 18,12-24
+Mt 26,69-75|Mc 14,66-72|Lc 22,56-62|Jn 18,15-18.25-27
+Mt 27,1-2.11-14|Mc 15,1-5|Lc 23,1-5|Jn 18,28-38
+Mt 27,15-26|Mc 15,6-15|Lc 23,13-25|Jn 18,39-19,16
+Mt 27,27-31|Mc 15,16-20|Jn 19,2-3
+Mt 27,32-44|Mc 15,21-32|Lc 23,26-43|Jn 19,17-27
+Mt 27,45-56|Mc 15,33-41|Lc 23,44-49|Jn 19,28-37
+Mt 27,57-61|Mc 15,42-47|Lc 23,50-56|Jn 19,38-42
+Mt 28,1-10|Mc 16,1-8|Lc 24,1-12|Jn 20,1-10
+Mt 28,16-20|Mc 16,14-18|Lc 24,36-49|Jn 20,19-23
+Mc 16,19-20|Lc 24,50-53|Ac 1,9-11`.split('\n').map(l=>l.split('|').map(r=>({r,p:parseRef(r)})).filter(x=>x.p));
+const ovl=(A,B)=>A.some(([a,b])=>B.some(([c,e])=>a<=e&&c<=b));
+// passages parallèles d'une lecture (évangile) : ceux des autres évangiles pour les mêmes épisodes
+function parallels(p){if(!p)return [];const out=[];
+ for(const row of SYNOPSE){if(!row.some(x=>x.p.idx===p.idx&&ovl(x.p.spans,p.spans)))continue;
+  for(const x of row)if(!(x.p.idx===p.idx&&ovl(x.p.spans,p.spans))&&!out.some(o=>o.r===x.r))out.push(x)}
+ return out}
 // références bibliques d'une fiche : son « Qui ? » + celles citées dans le texte ou la référence
 const REFRX=/(?:^|[\s(\[;\/])((?:[1-3]\s?)?[A-ZÉ][a-zé]{0,11})\.?\s?(\d{1,3})\s?[,.:]\s?(\d{1,3})(?:\s?[-–]\s?(\d{1,3}))?/g;
 function refsOf(d){
@@ -933,14 +1064,18 @@ function refsOf(d){
  while((m=REFRX.exec(txt))){const idx=BOOK_KEY.get(bkey(m[1]));if(idx==null)continue;const c=+m[2],v1=+m[3],v2=m[4]?+m[4]:v1;if(v2<v1)continue;
   out.push({idx,spans:[[c*1000+v1,c*1000+v2]],own:false})}
  d._refs=out;d._refsT=d.p.t;return out}
-function lectMatch(R){   // niveau 1 : versets communs ; 2 : même chapitre
+function lectMatch(R){   // niveau 1 : versets communs ; 2 : passages parallèles des évangiles ; 3 : même chapitre
  const m=new Map();
  R.forEach((r,g)=>{if(!r.p)return;
+  r.par=parallels(r.p);
+  for(const d of DATA){const o=m.get(d.id);if(o&&o.lvl<=2)continue;
+   for(const x of refsOf(d)){if(x.spans.every(([a,b])=>a%1000===0&&b%1000===999))continue;   // chapitre entier : trop vague
+    if(r.par.some(q=>q.p.idx===x.idx&&ovl(q.p.spans,x.spans))){if(!o||o.lvl>2||(o.lvl===2&&g<o.g))m.set(d.id,{g,lvl:2,own:x.own});break}}}
   for(const d of DATA){if(m.has(d.id)&&m.get(d.id).lvl===1)continue;
    for(const x of refsOf(d)){if(x.idx!==r.p.idx)continue;let lvl=0;
     for(const [a,b] of x.spans)for(const [c,e] of r.p.spans){
      if(a<=e&&c<=b&&!(a%1000===0&&b%1000===999))lvl=1;
-     else if(!lvl&&(Math.floor(a/1000)<=Math.floor(e/1000)&&Math.floor(c/1000)<=Math.floor(b/1000)))lvl=2}
+     else if(!lvl&&(Math.floor(a/1000)<=Math.floor(e/1000)&&Math.floor(c/1000)<=Math.floor(b/1000)))lvl=3}
     if(lvl){const o=m.get(d.id);if(!o||lvl<o.lvl||(lvl===o.lvl&&g<o.g))m.set(d.id,{g,lvl,own:x.own})}}}});
  return m}
 async function aelf(date){
@@ -1495,7 +1630,7 @@ function renderLect(terms){
   html+=`<h3 class="lect-h"><span class="ty">${esc(TYPES[r.type]||r.type)}</span><span class="rf">${esc(r.ref)}</span>${r.titre?` <span class="ti">— « ${esc(r.titre.replace(/<[^>]+>/g,''))} »</span>`:''}</h3>`;
   const L=by.get(g)||[];
   if(!L.length){html+=`<p class="lect-none">${r.p?'Aucune citation de votre fichier sur ce passage.':'Référence non reconnue.'}</p>`;return}
-  let lv=0;for(const d of L){const m=LECT.match.get(d.id);if(m.lvl!==lv){lv=m.lvl;html+=`<p class="lect-sub">${lv===1?'Sur ces versets':'Sur le même chapitre'}</p>`}html+=card(d,terms)}});
+  let lv=0;for(const d of L){const m=LECT.match.get(d.id);if(m.lvl!==lv){lv=m.lvl;html+=`<p class="lect-sub">${lv===1?'Sur ces versets':lv===2?'Sur les passages parallèles ('+esc(r.par.map(q=>q.r).join(' ; '))+')':'Sur le même chapitre'}</p>`}html+=card(d,terms)}});
  $('list').innerHTML=html;
 }
 
