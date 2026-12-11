@@ -158,8 +158,8 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .orig-c{white-space:normal}.o-full{margin-top:4px;white-space:pre-line;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .acts-h{position:absolute;right:0;top:8px;display:flex;gap:2px;background:var(--bg);padding:2px 0 2px 8px;box-shadow:-10px 0 10px var(--bg);opacity:0;transition:opacity .12s}
 .fiche:hover .acts-h,.fiche:focus-within .acts-h{opacity:1}
-@media(hover:none){.acts-h{position:static;opacity:1;box-shadow:none;padding:4px 0 0;justify-content:flex-end}}
-.acts-h button{all:unset;cursor:pointer;font:500 12.5px/1 Inter,sans-serif;color:var(--acc);padding:6px 8px;border-radius:5px}
+@media(hover:none){.acts-h{position:static;opacity:1;box-shadow:none;padding:4px 0 0;justify-content:flex-start;flex-wrap:wrap;margin-left:-8px}}
+.acts-h button{all:unset;cursor:pointer;white-space:nowrap;font:500 12.5px/1 Inter,sans-serif;color:var(--acc);padding:6px 8px;border-radius:5px}
 .acts-h button:hover,.acts-h button:focus-visible{background:var(--accbg)}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .small{font-size:13px;min-height:36px;padding:4px 10px}
@@ -168,6 +168,30 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 .empty,.load{padding:60px 0;text-align:center;color:var(--mute);font-size:17px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
+.theme-tog{display:flex;gap:8px;align-items:flex-start;margin:8px 0 14px;font:400 13.5px/1.35 Inter,sans-serif;cursor:pointer}
+.theme-tog input{width:auto;min-height:auto;margin-top:2px}
+.note{margin:6px 0 2px;padding:6px 10px;border-left:3px solid #c9971c;background:light-dark(#fffaf0,#2a2416);font:400 14px/1.45 Inter,sans-serif;white-space:pre-line;color:var(--ink)}
+.note .nl{font:600 11.5px/1 Inter,sans-serif;color:#a07a12;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+.note-ed{margin:6px 0}.note-ed textarea{width:100%;min-height:70px;font:400 14px/1.4 Inter,sans-serif}
+.note-ed div{display:flex;gap:6px;margin-top:4px}.note-ed button{font-size:13px;padding:4px 10px;min-height:auto}
+.seealso{margin:6px 0 0;font:400 13px/1.5 Inter,sans-serif;color:var(--mute)}
+.seealso .lk{all:unset;cursor:pointer;color:var(--acc);border-bottom:1px dotted var(--acc);margin-right:4px}
+.seealso .ulk{all:unset;cursor:pointer;color:var(--mute);margin-right:10px;font-size:12px}
+.kwsug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;font:400 13px/1.3 Inter,sans-serif;align-items:center}
+.kwsug button{font-size:12.5px;padding:3px 9px;min-height:auto;border-radius:99px}
+#reader{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;flex-direction:column}
+#reader[hidden]{display:none}
+#reader .rd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;font:500 13.5px/1 Inter,sans-serif;color:var(--mute)}
+#reader .rd-top button,#reader .rd-nav button{font-size:14px;padding:6px 14px;min-height:auto}
+#reader .rd-body{flex:1;overflow:auto;padding:4vh max(20px,calc((100vw - 760px)/2)) 6vh}
+#reader .rd-txt{font:400 clamp(21px,2.4vw,27px)/1.55 'EB Garamond',Georgia,serif;white-space:pre-line;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+#reader .rd-who{margin-top:22px;font:500 15px/1.4 Inter,sans-serif;color:var(--mute)}
+#reader .rd-who b{color:var(--ink)}
+#reader .rd-nav{display:flex;justify-content:center;gap:12px;padding:12px;border-top:1px solid var(--rule)}
+.lk-res{max-height:50vh;overflow:auto;margin-top:8px}
+.lk-res button{all:unset;display:block;cursor:pointer;padding:8px 6px;border-bottom:1px solid var(--rule);font:400 14px/1.35 Inter,sans-serif;width:100%;box-sizing:border-box}
+.lk-res button:hover{background:var(--accbg)}
+.lk-res b{font-weight:600}
 .lect-h{margin:22px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink);font:500 19px/1.3 'EB Garamond',Georgia,serif}
 .lect-h .ty{font:600 12px/1 Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--acc);display:block;margin-bottom:4px}
 .lect-h .rf{font-weight:600}
@@ -289,6 +313,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
    <option value="all">Tous les champs</option><option value="t">Texte de la citation</option>
    <option value="q">Auteur / « Qui ? »</option><option value="r">Référence</option><option value="k">Mots-clés</option>
   </select>
+  <label class="theme-tog"><input type="checkbox" id="theme-on"> <span>Élargir aux thèmes proches<br><small class="meta">« humilité » trouve aussi « petitesse », « s’abaisser »…</small></span></label>
   <div id="views"></div>
   <h2 class="h2row"><span>Classement</span><span><button class="mini" id="exp-all" type="button">Tout déplier</button><button class="mini" id="col-all" type="button">Tout replier</button></span></h2>
   <div style="margin:-2px 0 8px" id="add-rub-wrap" hidden><button class="mini" id="add-rub" type="button">+ Nouvelle rubrique</button> <button class="mini" id="csel-mode" type="button" hidden aria-pressed="false">Sélectionner</button><button class="mini" id="man-open" type="button" hidden>Gérer</button>
@@ -302,6 +327,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
    <div class="active" id="active"></div>
    <div class="tools">
     <button class="mobfilters" id="mob" aria-controls="side" aria-expanded="false">Filtres</button>
+    <button id="read-btn" title="Lire les fiches affichées une à une, en grand, sans distraction">Mode lecture</button>
     <button id="copy-all" title="Copier toutes les fiches affichées par la recherche et les filtres">Copier tout</button>
     <button id="sel-btn" hidden title="Choisir des fiches pour les déplacer vers une autre catégorie">Sélectionner</button>
     <select id="sort" aria-label="Trier" style="width:auto">
@@ -351,6 +377,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 
   <label for="f-kw">Mots clefs / marqueurs <small>séparés par des espaces</small></label>
   <input id="f-kw" autocomplete="off">
+  <div class="kwsug" id="kw-sug"></div>
 
   <div class="lab" id="lab-orig">Dans la langue originale <small>facultatif</small></div>
   <div class="tb" data-for="f-orig"><button type="button" data-cmd="bold" title="Gras"><b>G</b></button><button type="button" data-cmd="italic" title="Italique"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné"><u>S</u></button></div>
@@ -386,6 +413,16 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">Harmoniser les auteurs</h2><button type="button" id="auth-close">Fermer</button></div>
   <p class="meta" style="font-size:14px;margin:8px 0 6px">Noms qui semblent désigner la même personne. Cochez la bonne orthographe puis « Harmoniser » : toutes les fiches du groupe prendront ce nom.</p>
   <div id="auth-list"></div><p class="err" id="auth-err" role="alert"></p>
+ </div>
+</dialog>
+
+<div id="reader" hidden role="dialog" aria-label="Mode lecture"><div class="rd-top"><span id="rd-n"></span><span><button type="button" id="rd-copy">Copier</button> <button type="button" id="rd-close">Fermer ✕</button></span></div><div class="rd-body" id="rd-body"></div><div class="rd-nav"><button type="button" id="rd-prev">◀ Précédente</button><button type="button" id="rd-next">Suivante ▶</button></div></div>
+<dialog id="dlg-link" style="width:min(640px,96vw)">
+ <div style="padding:22px 24px">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">Relier à une autre citation</h2><button type="button" id="lk-close">Fermer</button></div>
+  <p class="meta" style="font-size:14px;margin:8px 0">Cherchez la citation à relier (auteur, mots du texte…), puis cliquez dessus. Le lien « Voir aussi » apparaîtra sur les deux fiches.</p>
+  <input id="lk-q" type="search" placeholder="Rechercher…" autocomplete="off">
+  <div class="lk-res" id="lk-res"></div>
  </div>
 </dialog>
 
@@ -617,14 +654,16 @@ let TRASH=[],FAV=new Set(),LISTES=[],ITEMS=new Map(),DUPG=new Map(),DUPN=0,DUPGR
 const SHOW_VIEW=()=>st.view||'';
 async function fetchPerso(){
  try{
-  const [f,l,i]=await Promise.all([sb.from('favoris').select('citation_id'),sb.from('listes').select('*').order('ordre').order('id'),sb.from('liste_items').select('*')]);
-  const ne=[f,l,i].find(r=>r.error&&isNet(r.error));if(ne||OFFLINE)throw new Error('offline');
+  const [f,l,i,no,li]=await Promise.all([sb.from('favoris').select('citation_id'),sb.from('listes').select('*').order('ordre').order('id'),sb.from('liste_items').select('*'),sb.from('notes').select('citation_id,texte'),sb.from('liens').select('a,b')]);
+  const ne=[f,l,i,no,li].find(r=>r.error&&isNet(r.error));if(ne||OFFLINE)throw new Error('offline');
+  if(!no.error)NOTES=new Map(no.data.map(x=>[x.citation_id,x.texte]));
+  if(!li.error){LIENS=new Map();for(const x of li.data)addLien(x.a,x.b)}
   if(!f.error)FAV=new Set(f.data.map(x=>x.citation_id));
   if(!l.error)LISTES=l.data;
   if(!i.error){ITEMS=new Map(LISTES.map(x=>[x.id,new Map()]));for(const it of i.data){if(!ITEMS.has(it.liste_id))ITEMS.set(it.liste_id,new Map());ITEMS.get(it.liste_id).set(it.citation_id,it.ordre)}}
-  kvSet('perso',{email:EMAIL,fav:[...FAV],listes:LISTES,items:[...ITEMS].map(([k,m])=>[k,[...m]])});
- }catch(e){const c=await kvGet('perso');if(c&&c.email===EMAIL){FAV=new Set(c.fav);LISTES=c.listes;ITEMS=new Map(c.items.map(([k,a])=>[k,new Map(a)]))}}
- if(started&&LOADED){sidebar();if(st.view)run(true)}
+  kvSet('perso',{email:EMAIL,fav:[...FAV],listes:LISTES,items:[...ITEMS].map(([k,m])=>[k,[...m]]),notes:[...NOTES],liens:[...LIENS].map(([k,v])=>[k,[...v]])});
+ }catch(e){const c=await kvGet('perso');if(c&&c.email===EMAIL){FAV=new Set(c.fav);LISTES=c.listes;ITEMS=new Map(c.items.map(([k,a])=>[k,new Map(a)]));NOTES=new Map(c.notes||[]);LIENS=new Map((c.liens||[]).map(([k,v])=>[k,new Set(v)]))}}
+ if(started&&LOADED){sidebar();run(true)}
 }
 const listeOf=v=>v&&v.startsWith('l:')?LISTES.find(l=>l.id===+v.slice(2)):null;
 function viewName(v){if(v==='lect')return 'Lectures du jour';if(v==='fav')return '★ Favoris';if(v==='trash')return 'Corbeille';if(v==='todo')return 'Fiches à compléter';if(v==='dups')return 'Doublons probables';const l=listeOf(v);return l?'Liste « '+l.nom+' »':v.startsWith('l:')?'Liste':''}
@@ -925,6 +964,127 @@ function lectGo(date){st.lectDate=date;loadLect(date)}
 $('lect-btn').addEventListener('click',()=>{if(st.view==='lect'){st.view='';viewsHTML();run();return}
  st.view='lect';viewsHTML();lectGo(ymd(new Date()));window.scrollTo(0,0)});
 
+/* ---------- thèmes : recherche élargie et mots-clés suggérés ---------- */
+const THEMES={
+ 'humilité':'humil humble petitesse s abaiss abaisse abaissement derniere place aneanti orgueil modestie',
+ 'abandon':'abandon s en remettre remettre entre providence fiat bon plaisir',
+ 'confiance':'confian ne crains n ayez pas peur assurance s appuyer abandon',
+ 'espérance':'esper espoir attente promesse avenir',
+ 'foi':'foi croire croyan crois fidelite credo',
+ 'amour':'amour aimer aime aimez charite dilection tendresse cœur coeur',
+ 'prière':'priere prier prie oraison contempl recueill adoration invoqu psaume louange',
+ 'silence':'silence silencieu taire se tait solitude desert recueill',
+ 'souffrance':'souffr croix douleur epreuve tribulation crucifi passion larme agonie',
+ 'joie':'joie joyeu allegresse exult rejou bonheur beatitude jubil',
+ 'paix':'paix paisible serenit calme repos tranquill apais',
+ 'pauvreté':'pauvre pauvrete depouill detache denuement richesse',
+ 'obéissance':'obeiss obeir soumission soumis volonte de dieu',
+ 'miséricorde':'miseric pardon pardonn compassion pitie clemence',
+ 'péché':'peche pecheur faute tentation repent contrition penitence offense',
+ 'conversion':'conversion convert repent penitence retour a dieu metanoia',
+ 'grâce':'grace gratuit don de dieu',
+ 'action de grâce':'rendre grace remerci louange louer magnifi gratitude reconnaissan',
+ 'Marie':'marie vierge mere de dieu notre-dame theotokos magnificat annonciation visitation',
+ 'eucharistie':'eucharist communion hostie messe sacrement pain de vie autel tabernacle',
+ 'Esprit Saint':'esprit saint saint-esprit paraclet consolateur pentecote onction',
+ 'sainteté':'saintete sanctif perfection parfait vertu',
+ 'vertus':'prudence justice force temperance magnanim vertu',
+ 'mort':'mort mourir eternit ciel paradis resurrection vie eternelle fins dernieres jugement',
+ 'vocation':'vocation appel appele consacr voeu religieu sacerdo',
+ 'service':'service servir serviteur servante',
+ 'moment présent':'moment present instant present devoir d etat aujourd hui chaque instant',
+ 'volonté de Dieu':'volonte de dieu bon plaisir dessein providence',
+ 'vérité':'verite vrai connaiss intelligen raison',
+ 'sagesse':'sagesse sage discernement prudence',
+ 'beauté':'beaute beau splendeur contempl',
+ 'liberté':'liberte libre servitude esclav',
+ 'loisir':'loisir fete repos oisivet acedie travail contempl',
+ 'acédie':'acedie tiedeur tiede paresse negligence ennui routine',
+ 'combat spirituel':'combat lutte demon tentation vigilan veiller ascese',
+ 'enfance spirituelle':'enfance enfant petite voie petitesse tout-petit',
+ 'Église':'eglise corps du christ communion des saints',
+ 'Parole de Dieu':'parole de dieu ecriture evangile lectio medit',
+ 'paternité de Dieu':'pere celeste paternit fils adoptif filial abba',
+ 'don de soi':'don de soi sacrifice offrande immolation oblation se donner',
+ 'patience':'patien perseveran endurance longanimit attendre',
+ 'douceur':'douceur doux mansuetude bonte',
+ 'vanité':'vanite mondain gloire honneur apparence amour-propre'};
+const TH=Object.entries(THEMES).map(([name,w])=>{
+ // expressions de plusieurs mots, puis mots seuls (débuts de mots)
+ const phr=[];const MULTI=['s abaiss','s abaisse','derniere place','s en remettre','remettre entre','bon plaisir','ne crains','n ayez pas peur','s appuyer','se tait','mere de dieu','pain de vie','esprit saint','vie eternelle','fins dernieres','moment present','instant present','devoir d etat','aujourd hui','chaque instant','volonte de dieu','corps du christ','communion des saints','petite voie','parole de dieu','pere celeste','fils adoptif','don de soi','se donner','don de dieu','rendre grace','retour a dieu'];
+ let ww=' '+w+' ';for(const m of MULTI)if(ww.includes(' '+m+' ')){phr.push(m);ww=ww.replace(' '+m+' ',' ')}
+ const stems=[...phr,...ww.trim().split(/\s+/).filter(x=>x.length>2)];
+ const n=norm(name);
+ return {name,n,stems,rx:new RegExp('(^|[^a-z])('+stems.map(x=>x.replace(/[-]/g,'[- ]').replace(/ /g,'[ \'’-]')).join('|')+')')}});
+function themesFor(t){t=norm(t);return TH.filter(x=>x.n===t||x.n.startsWith(t)&&t.length>=5||x.stems.some(s=>s.length>=4&&(t.startsWith(s)||s===t)))}
+function themesIn(nt){const out=[];for(const x of TH){const g=new RegExp(x.rx.source,'g');const n=(nt.match(g)||[]).length;if(n>=2)out.push([x.name,n])}return out.sort((a,b)=>b[1]-a[1])}
+// mots-clés suggérés : thèmes présents dans le texte + mots-clés des citations proches
+let IDF=null;
+function idf(){if(IDF)return IDF;const df=new Map();for(const d of DATA){for(const w of new Set(d.n.t.split(/[^a-z']+/).filter(x=>x.length>3&&!STOP.has(x))))df.set(w,(df.get(w)||0)+1)}
+ const N=DATA.length;IDF=new Map([...df].map(([w,c])=>[w,Math.log(N/c)]));return IDF}
+function kwSuggest(){
+ const box=$('kw-sug');const t=norm(toPlain(fromEditor($('f-texte'))));if(t.length<40){box.innerHTML='';return}
+ const have=new Set(norm($('f-kw').value).split(/[\s,;]+/).filter(Boolean));const I=idf();
+ const words=new Set(t.split(/[^a-z']+/).filter(x=>x.length>3&&!STOP.has(x)));
+ const sc=[];for(const d of DATA){if(editing&&d.id===editing.id)continue;if(!d.kw.length)continue;let s=0;for(const w of words)if(I.has(w)&&d.n.t.includes(w))s+=I.get(w);if(s>0)sc.push([s,d])}
+ sc.sort((a,b)=>b[0]-a[0]);const cnt=new Map();for(const [,d] of sc.slice(0,10))for(const k of d.kw)cnt.set(k,(cnt.get(k)||0)+1);
+ const sug=[];for(const [name] of themesIn(t))sug.push(name.toLowerCase().replace(/ /g,'-'));
+ for(const [k] of [...cnt].sort((a,b)=>b[1]-a[1]))sug.push(k);
+ const out=[...new Set(sug)].filter(k=>!have.has(norm(k))).slice(0,8);
+ box.innerHTML=out.length?'<span class="meta">Suggestions :</span>'+out.map(k=>`<button type="button" data-kw="${esc(k)}">+ ${esc(k)}</button>`).join(''):''}
+$('kw-sug').addEventListener('click',e=>{const b=e.target.closest('[data-kw]');if(!b)return;const v=$('f-kw').value.trim();$('f-kw').value=(v?v+' ':'')+b.dataset.kw;b.remove()});
+let kwT;$('f-texte').addEventListener('input',()=>{clearTimeout(kwT);kwT=setTimeout(kwSuggest,600)});
+$('theme-on').addEventListener('change',e=>{st.theme=e.target.checked?'1':'';run()});
+
+/* ---------- notes personnelles ---------- */
+let NOTES=new Map();
+function noteHTML(d){const n=NOTES.get(d.id);return n?`<div class="note"><span class="nl">Ma note</span>${esc(n)}</div>`:''}
+function noteEdit(d,el){const box=document.createElement('div');box.className='note-ed';
+ box.innerHTML=`<textarea aria-label="Note personnelle" placeholder="Note personnelle, visible de vous seul (jamais copiée ni exportée)">${esc(NOTES.get(d.id)||'')}</textarea><div><button type="button" class="pri" data-ns>Enregistrer la note</button>${NOTES.has(d.id)?'<button type="button" class="danger" data-nd>Supprimer la note</button>':''}<button type="button" data-nc>Annuler</button></div>`;
+ const old=el.querySelector('.note');if(old)old.replaceWith(box);else el.querySelector('.acts-h').before(box);box.querySelector('textarea').focus();
+ box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.nc!==undefined){rerenderCard(d);return}
+  const txt=b.dataset.nd!==undefined?'':box.querySelector('textarea').value.trim();
+  const r=txt?await sb.from('notes').upsert({citation_id:d.id,texte:txt,modifie_le:new Date().toISOString()},{onConflict:'email,citation_id'}):await sb.from('notes').delete().eq('citation_id',d.id);
+  if(r.error){toast('Note non enregistrée : '+(isNet(r.error)?'pas de connexion':r.error.message));return}
+  txt?NOTES.set(d.id,txt):NOTES.delete(d.id);rerenderCard(d);toast(txt?'Note enregistrée':'Note supprimée')})}
+
+/* ---------- liens « Voir aussi » ---------- */
+let LIENS=new Map();
+function addLien(a,b){for(const [x,y] of [[a,b],[b,a]]){if(!LIENS.has(x))LIENS.set(x,new Set());LIENS.get(x).add(y)}}
+function delLienLocal(a,b){LIENS.get(a)?.delete(b);LIENS.get(b)?.delete(a)}
+function seeAlsoHTML(d){const S=LIENS.get(d.id);if(!S||!S.size)return '';const ed=ROLE==='editeur';
+ const items=[...S].map(id=>DATA.find(x=>x.id===id)).filter(Boolean);if(!items.length)return '';
+ return `<div class="seealso">Voir aussi : ${items.map(o=>`<button class="lk" data-goto="${o.id}" title="${esc(o.p.t.slice(0,200))}">${esc(o.qui||'Sans auteur')} — ${esc(o.p.t.slice(0,40))}…</button>${ed?`<button class="ulk" data-unlink="${o.id}" title="Supprimer ce lien">✕</button>`:''}`).join('')}</div>`}
+let LKFROM=null;
+function openLink(d){LKFROM=d;$('lk-q').value='';$('lk-res').innerHTML='';$('dlg-link').showModal();$('lk-q').focus()}
+$('lk-close').addEventListener('click',()=>$('dlg-link').close());
+$('lk-q').addEventListener('input',()=>{const Q=parseQ($('lk-q').value);if(!Q.must.length){$('lk-res').innerHTML='';return}
+ const F=['t','q','r','k'];const has=(d,t)=>F.some(f=>d.n[f].includes(t));
+ const R=DATA.filter(d=>d.id!==LKFROM.id&&Q.must.every(a=>a.some(t=>has(d,t)))&&!Q.not.some(t=>has(d,t))).slice(0,30);
+ $('lk-res').innerHTML=R.length?R.map(d=>`<button type="button" data-lk="${d.id}"><b>${esc(d.qui||'Sans auteur')}</b> — ${esc(d.p.t.slice(0,140))}${d.p.t.length>140?'…':''}</button>`).join(''):'<p class="meta">Aucune citation trouvée.</p>'});
+$('lk-res').addEventListener('click',async e=>{const b=e.target.closest('[data-lk]');if(!b)return;const o=+b.dataset.lk,a=Math.min(o,LKFROM.id),c=Math.max(o,LKFROM.id);
+ const {error}=await sb.from('liens').insert({a,b:c});if(error&&!/duplicate/i.test(error.message)){toast('Lien impossible : '+error.message);return}
+ addLien(a,c);$('dlg-link').close();rerenderCard(LKFROM);const od=DATA.find(x=>x.id===o);if(od)rerenderCard(od);toast('Citations reliées')});
+
+/* ---------- mode lecture ---------- */
+let RD={list:[],i:0};
+function readerOpen(list,i){if(!list.length){toast('Aucune fiche à lire');return}RD={list,i:i||0};$('reader').hidden=false;document.body.style.overflow='hidden';readerDraw()}
+function readerDraw(){const d=RD.list[RD.i];
+ $('rd-n').textContent=RD.list.length>1?`${RD.i+1} / ${RD.list.length}`:'';
+ $('rd-body').innerHTML=`<div class="rd-txt">${fmt(d.texte||'')}</div><div class="rd-who"><b>${esc(d.qui||'')}</b>${d.reference?' — '+fmt(d.reference):''}</div>${noteHTML(d)}${seeAlsoHTML(d)}`;
+ $('rd-body').scrollTop=0;$('rd-prev').disabled=RD.i===0;$('rd-next').disabled=RD.i>=RD.list.length-1}
+function readerClose(){$('reader').hidden=true;document.body.style.overflow=''}
+$('rd-close').addEventListener('click',readerClose);
+$('rd-prev').addEventListener('click',()=>{if(RD.i>0){RD.i--;readerDraw()}});
+$('rd-next').addEventListener('click',()=>{if(RD.i<RD.list.length-1){RD.i++;readerDraw()}});
+$('rd-copy').addEventListener('click',()=>{const d=RD.list[RD.i];navigator.clipboard.writeText(`« ${d.p.t} »\n— ${d.qui||''}${d.p.r?', '+d.p.r:''}`).then(()=>toast('Citation copiée'))});
+$('rd-body').addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){const d=DATA.find(x=>x.id===+g.dataset.goto);if(d)readerOpen([d],0)}});
+document.addEventListener('keydown',e=>{if($('reader').hidden)return;if(e.key==='Escape')readerClose();else if(e.key==='ArrowRight'||e.key===' '&&!e.target.closest('button')){e.preventDefault();$('rd-next').click()}else if(e.key==='ArrowLeft')$('rd-prev').click()});
+{let x0=null,y0=0;$('reader').addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ $('reader').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?$('rd-next'):$('rd-prev')).click()})}
+$('read-btn').addEventListener('click',()=>readerOpen(res,0));
+
 /* ---------- hors ligne : copie locale (IndexedDB) + fiches en attente d'envoi ---------- */
 let DUPCONF='',OFFLINE=false,QUEUE=[],LOADED=false,cacheT=null,flushing=false;
 let IDB=null;
@@ -1040,7 +1200,7 @@ async function start(session,cache){
  $('whoami').textContent=EMAIL+' · '+(ROLE==='editeur'?'peut modifier':'consultation seule');
  $('add').hidden=ROLE!=='editeur';
  $('login').hidden=true;$('app').hidden=false;
- $('q').value=st.q;$('field').value=st.field;$('sort').value=st.sort;
+ $('q').value=st.q;$('field').value=st.field;$('theme-on').checked=!!st.theme;$('sort').value=st.sort;
  $('add-rub-wrap').hidden=ROLE!=='editeur';$('sel-btn').hidden=ROLE!=='editeur';
  try{if(OFFLINE)throw new Error('offline');DATA=await fetchAll();detectCols();await fetchCats()}
  catch(e){
@@ -1174,10 +1334,11 @@ function parseQ(q){
   if(neg)not.push(t);else if(orNext&&must.length)must[must.length-1].push(t);else must.push([t]);
   orNext=false}
  return {must,not,hl:must.flat()}}
-const curTerms=()=>parseQ(st.q).hl;
+const curTerms=()=>parseQ(st.q).hl;let THEMEHIT=[];
 function run(keep){
  $('recent').setAttribute('aria-pressed',String(!!st.recents));$('lect-btn').setAttribute('aria-pressed',String(st.view==='lect'));
- const Q=parseQ(st.q),terms=Q.hl;
+ const Q=parseQ(st.q),terms=Q.hl;THEMEHIT=[];
+ if(st.theme)Q.must=Q.must.map(alts=>{const add=[];for(const t of alts)for(const th of themesFor(t)){add.push(th.rx);THEMEHIT.push(th)}return add.length?[...alts,...add]:alts});
  const V=SHOW_VIEW(),L=listeOf(V);
 
  const F=st.field==='all'?['t','q','r','k','o']:[st.field];
@@ -1192,7 +1353,7 @@ function run(keep){
   if(st.livre&&(!d.bib||d.bib.ab!==st.livre))return false;
   if(st.kw&&!d.kw.includes(st.kw))return false;
   if(st.recents&&!isRecent(d))return false;
-  const has=t=>F.some(f=>d.n[f].includes(t));
+  const has=t=>t instanceof RegExp?F.some(f=>t.test(d.n[f])):F.some(f=>d.n[f].includes(t))||(st.field==='all'&&NOTES.has(d.id)&&norm(NOTES.get(d.id)).includes(t));
   return Q.must.every(alts=>alts.some(has))&&!Q.not.some(has);
  });
  if(L){const m=ITEMS.get(L.id);res.sort((a,b)=>m.get(a.id)-m.get(b.id))}
@@ -1281,9 +1442,10 @@ function card(d,terms){
  ${ex?`<div class="txt ext${ex.len>ex.budget*1.2?' cut':''}" title="Extrait centré sur les passages en gras — « Lire le texte entier » pour tout voir">${ex.html}</div>`:''}
  ${long?`<button class="more-t" data-x="open">${ex?'Lire le texte entier ▾':'Lire la suite ▾'}</button>`:''}
  ${d.langue_originale?origHTML(d,terms):''}
+ ${noteHTML(d)}${seeAlsoHTML(d)}
  ${st.view==='trash'?(ed?`<div class="acts-v"><button data-x="restore" class="pri">Restaurer</button><button data-x="purge" class="danger">Effacer définitivement</button></div>`:''):
  `${(st.view||'').startsWith('l:')?`<div class="acts-v"><button data-x="up" title="Monter dans la liste">↑</button><button data-x="down" title="Descendre dans la liste">↓</button><button data-x="unlist">Retirer de la liste</button></div>`:''}
- <div class="acts-h"><button data-x="copy" title="Copier la citation et sa référence">Copier</button><button data-x="fav" title="${FAV.has(d.id)?'Retirer des favoris':'Ajouter aux favoris'}">${FAV.has(d.id)?'★ Favori':'☆ Favori'}</button><button data-x="tolist" title="Ajouter à une de mes listes">+ Liste</button>${ed?'<button data-x="same" title="Nouvelle fiche dans le même groupe, avec le même auteur et la même référence">+ Même livre</button><button data-x="edit">Modifier</button>':''}</div>`}
+ <div class="acts-h"><button data-x="copy" title="Copier la citation et sa référence">Copier</button><button data-x="fav" title="${FAV.has(d.id)?'Retirer des favoris':'Ajouter aux favoris'}">${FAV.has(d.id)?'★ Favori':'☆ Favori'}</button><button data-x="tolist" title="Ajouter à une de mes listes">+ Liste</button><button data-x="note" title="Note personnelle, visible de vous seul">${NOTES.has(d.id)?'✎ Ma note':'+ Note'}</button><button data-x="read" title="Lire en grand">Lire</button>${ed?'<button data-x="link" title="Relier à une autre citation (« Voir aussi »)">🔗 Relier</button>':''}${ed?'<button data-x="same" title="Nouvelle fiche dans le même groupe, avec le même auteur et la même référence">+ Même livre</button><button data-x="edit">Modifier</button>':''}</div>`}
  </article>`;
 }
 function render(terms){estimCPL();
@@ -1297,6 +1459,7 @@ function render(terms){estimCPL();
  if(st.kw)ch.push(`<button class="chip" data-clear="kw">Mot-clé : ${esc(st.kw)} ×</button>`);
  if(st.recents)ch.push(`<button class="chip" data-clear="recents">Ajoutées ces 6 derniers mois, la plus récente en haut ×</button>`);
  if(st.q)ch.push(`<button class="chip" data-clear="q">« ${esc(st.q)} » ×</button>`);
+ if(st.theme&&THEMEHIT.length)ch.push(`<button class="chip" data-clear="theme" title="${esc([...new Set(THEMEHIT.flatMap(t=>t.stems))].slice(0,30).join(', '))}">Thème${THEMEHIT.length>1?'s':''} : ${esc([...new Set(THEMEHIT.map(t=>t.name))].join(', '))} ×</button>`);
  if(ROLE==='editeur'){
   if(st.author&&st.author!=='(sans auteur)')ch.push(`<button class="chip ren" data-ren="qui">✎ Renommer « ${esc(st.author)} » partout</button>`);
   if(st.path.length&&st.path[0])ch.push(`<button class="chip ren" data-pren="1">✎ Renommer la ${LVL[st.path.length-1]} « ${esc(st.path[st.path.length-1])} »</button>`);
@@ -1359,7 +1522,7 @@ function openEdit(d,prefill){
  for(const [k,id] of Object.entries(INPUTS))$(id).value=src[k]||'';
  for(const [k,id] of Object.entries(RICH))$(id).innerHTML=src[k]?toEditor(src[k]):'';
  $('f-del').hidden=!d;$('f-del').dataset.sure='';$('f-del').textContent='Supprimer';$('f-hist').hidden=!d||!!d._tmp||OFFLINE;DUPCONF='';
- $('f-err').textContent='';$('f-isbn-msg').textContent='';$('f-ocr-msg').textContent='';
+ $('f-err').textContent='';$('f-isbn-msg').textContent='';$('f-ocr-msg').textContent='';$('kw-sug').innerHTML='';IDF=null;setTimeout(kwSuggest,50);
  $('f-meta').textContent=d&&d.modifie_le?'Dernière modification le '+new Date(d.modifie_le).toLocaleString('fr-FR')+(d.modifie_par?' par '+d.modifie_par:''):'';
  refsFor($('f-qui').value);subsFor();bibHint();
  $('dlg').showModal();
@@ -2097,6 +2260,10 @@ $('list').addEventListener('click',e=>{
  const xo=e.target.closest('button[data-xo]');
  if(xo){const box=xo.parentElement,open=xo.getAttribute('aria-expanded')!=='true';xo.setAttribute('aria-expanded',String(open));
   xo.querySelector('.ar').textContent=open?'▾':'▸';xo.querySelector('.o-short').hidden=open;box.querySelector('.o-full').hidden=!open;return}
+ const gt=e.target.closest('button[data-goto]');if(gt){const o=DATA.find(x=>x.id===+gt.dataset.goto);if(o)readerOpen([o],0);return}
+ const ul=e.target.closest('button[data-unlink]');
+ if(ul){const a=+ul.closest('.fiche').dataset.id,o=+ul.dataset.unlink;sb.from('liens').delete().eq('a',Math.min(a,o)).eq('b',Math.max(a,o)).then(({error})=>{if(error){toast('Impossible : '+error.message);return}
+  delLienLocal(a,o);for(const id of [a,o]){const x=DATA.find(z=>z.id===id);if(x)rerenderCard(x)}toast('Lien supprimé')});return}
  const dk=e.target.closest('button[data-dupok]');
  if(dk){DUPOK.add(dk.dataset.dupok);try{localStorage.setItem('dups-ok',JSON.stringify([...DUPOK]))}catch(err){}findDups();viewsHTML();run(true);toast('Paire retirée des doublons');return}
  const g=e.target.closest('button[data-selg]');
@@ -2105,6 +2272,9 @@ $('list').addEventListener('click',e=>{
  const b=e.target.closest('button[data-x]');if(!b)return;
  const id=+b.closest('.fiche').dataset.id,d=DATA.find(x=>x.id===id)||TRASH.find(x=>x.id===id);if(!d)return;const L=listeOf(st.view);
  if(b.dataset.x==='fav')favToggle(d);
+ else if(b.dataset.x==='note')noteEdit(d,b.closest('.fiche'));
+ else if(b.dataset.x==='read'){const i=res.indexOf(d);readerOpen(i>=0?res:[d],Math.max(0,i))}
+ else if(b.dataset.x==='link')openLink(d);
  else if(b.dataset.x==='tolist')listPop(b,d);
  else if(b.dataset.x==='restore')restore(d);
  else if(b.dataset.x==='purge'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer : effacer pour toujours';return}purge(d)}
@@ -2138,7 +2308,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.k!==undefined){st.kw=st.kw===b.dataset.k?'':b.dataset.k;sidebar();run();window.scrollTo(0,0)}
  else if(b.dataset.ren){openRen(st.author)}
  else if(b.dataset.clear){const c=b.dataset.clear;
-  if(c==='q'){st.q='';$('q').value=''}else if(c==='path'){st.path=[]}else if(c!=='none')st[c]='';
+  if(c==='theme'){st.theme='';$('theme-on').checked=false}else if(c==='q'){st.q='';$('q').value=''}else if(c==='path'){st.path=[]}else if(c!=='none')st[c]='';
   sidebar();run()}
  else if(b.id==='more'){shown+=60;run(true)}
 });
