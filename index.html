@@ -335,7 +335,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   <div class="rich" id="f-ref" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-ref"></div>
   <div class="refs" id="f-refs"></div>
 
-  <div class="lab labrow" id="lab-texte"><span>Citation</span><span><button type="button" class="mini" id="f-ocr" title="Prendre en photo une page de livre (ou choisir une image) : le texte est reconnu et ajouté ici">📷 Depuis une photo</button><input type="file" id="f-ocr-file" accept="image/*" hidden></span></div>
+  <div class="lab labrow" id="lab-texte"><span>Citation</span><span><button type="button" class="mini" id="f-ocr-cam" title="Photographier une page de livre : le texte est reconnu et ajouté ici">📷 Photographier une page</button><button type="button" class="mini" id="f-ocr" title="Choisir une photo ou une capture d’écran déjà enregistrée : le texte est reconnu et ajouté ici">🖼 Texte d’une image</button><input type="file" id="f-ocr-file" accept="image/*" hidden><input type="file" id="f-ocr-camfile" accept="image/*" capture="environment" hidden></span></div>
   <div class="hint" id="f-ocr-msg" aria-live="polite"></div>
   <div class="tb" data-for="f-texte"><button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>G</b></button><button type="button" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné (Ctrl+U)"><u>S</u></button></div>
   <div class="rich" id="f-texte" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-texte" data-ph="Tapez ou collez la citation (la mise en forme de Word est conservée)"></div>
@@ -824,7 +824,11 @@ function cleanOcr(t){return t.replace(/\r/g,'').replace(/[ \t]+\n/g,'\n')
  .replace(/([\p{L},;])\n\n+(?=[\p{L}«])/gu,'$1 ')        // faux paragraphe (phrase non terminée)
  .replace(/\n{3,}/g,'\n\n').replace(/ {2,}/g,' ').replace(/'/g,'’').replace(/’{2,}/g,'’').replace(/ ([;:!?»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').trim()}
 $('f-ocr').addEventListener('click',()=>$('f-ocr-file').click());
-$('f-ocr-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+$('f-ocr-cam').addEventListener('click',()=>$('f-ocr-camfile').click());
+$('f-ocr-cam').hidden=!matchMedia('(pointer:coarse)').matches;   // appareil photo : téléphone et tablette
+$('f-ocr-camfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)ocrFile(f)});
+$('f-ocr-file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)ocrFile(f)});
+async function ocrFile(f){
  const msg=t=>{$('f-ocr-msg').textContent=t};$('f-ocr').disabled=true;
  try{msg('Ouverture de la photo…');const img=await shrink(f);const w=await ocrWorker(msg);msg('Lecture du texte…');
   const {data}=await w.recognize(img);const t=cleanOcr(data.text||'');
@@ -832,7 +836,7 @@ $('f-ocr-file').addEventListener('change',async e=>{const f=e.target.files[0];e.
   const ed=$('f-texte'),cur=fromEditor(ed);ed.innerHTML=toEditor((cur?cur+'\n\n':'')+esc(t));
   msg(`Texte reconnu (${Math.round(data.confidence)} % de confiance). Relisez-le : des erreurs restent possibles. Supprimez ce qui ne fait pas partie de la citation.`);ed.focus()}
  catch(err){msg('Lecture impossible : '+(isNet(err)?'pas de connexion (la première lecture nécessite internet)':err.message))}
- finally{$('f-ocr').disabled=false}});
+ finally{$('f-ocr').disabled=false}}
 
 /* ---------- texte partagé depuis une autre application (Android) ou un raccourci (iPhone) ---------- */
 (()=>{const u=new URLSearchParams(location.search);const t=u.get('texte')||u.get('text'),ti=u.get('titre')||u.get('title'),li=u.get('lien')||u.get('url');
