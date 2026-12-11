@@ -197,6 +197,11 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 .lect-h .rf{font-weight:600}
 .lect-h .ti{font-style:italic;color:var(--mute)}
 .lect-sub{font:600 12.5px/1.3 Inter,sans-serif;color:var(--mute);margin:12px 0 0}
+.lect-more{margin:12px 0 0}
+.lect-more>summary{cursor:pointer;font:600 12.5px/1.3 Inter,sans-serif;color:var(--acc);padding:4px 0;list-style:none}
+.lect-more>summary::before{content:"▸ ";}
+.lect-more[open]>summary::before{content:"▾ ";}
+.lect-more>summary::-webkit-details-marker{display:none}
 .lect-none{font:400 14px/1.4 Inter,sans-serif;color:var(--mute);margin:8px 0 4px}
 .vbar input[type=date]{width:auto;min-height:auto;padding:4px 8px;font-size:13px}
 #views .row button.rb span:first-child{display:flex;gap:6px;align-items:center}
@@ -706,7 +711,7 @@ function vbarHTML(){
  const l=listeOf(v);let h=`<b>${esc(viewName(v))}</b>`;
  if(v==='lect'){const D=LECT?LECT.date:ymd(new Date());
   h=`<b>${LECT&&!LECT.loading?esc(lectDayName()):'Lectures du jour…'}</b><button type="button" data-lx="-1" title="Jour précédent">◀</button><button type="button" data-lx="today">Aujourd’hui</button><button type="button" data-lx="sun">Dimanche prochain</button><button type="button" data-lx="1" title="Jour suivant">▶</button><input type="date" id="lect-date" value="${D}" aria-label="Choisir une date">
-   <span class="meta" style="flex:1 1 100%;font-size:13px">Citations dont le passage biblique (dans « Qui ? », la référence ou le texte) recoupe les lectures de la messe (AELF), y compris les passages parallèles des autres évangiles.</span>`}
+   <span class="meta" style="flex:1 1 100%;font-size:13px">Citations dont le passage biblique (dans « Qui ? », la référence ou le texte) recoupe les lectures de la messe (AELF), y compris les passages parallèles des autres évangiles et le reste de l’épisode.</span>`}
  if(l||v==='fav')h+=`<button type="button" data-vx="docx">Exporter en Word</button><button type="button" data-vx="print">Imprimer / PDF</button>`;
  if(l)h+=`<button type="button" data-vx="ren">Renommer</button><button type="button" class="danger" data-vx="del">Supprimer la liste</button>`;
  if(v==='trash')h+=`<span class="meta" style="flex:1 1 100%;font-size:13px">Les fiches restent 30 jours dans la corbeille, puis sont effacées.</span>`;
@@ -1067,19 +1072,35 @@ function refsOf(d){
  while((m=REFRX.exec(txt))){const idx=BOOK_KEY.get(bkey(m[1]));if(idx==null)continue;const c=+m[2],v1=+m[3],v2=m[4]?+m[4]:v1;if(v2<v1)continue;
   out.push({idx,spans:[[c*1000+v1,c*1000+v2]],own:false})}
  d._refs=out;d._refsT=d.p.t;return out}
-function lectMatch(R){   // niveau 1 : versets communs ; 2 : passages parallèles des évangiles ; 3 : même chapitre
+// Épisodes (péricopes) propres à un seul évangile, en plus de ceux de la synopse
+const PERI_EXTRA=`Lc 1,1-4|Lc 1,5-25|Lc 1,26-38|Lc 1,39-56|Lc 1,57-80|Lc 2,1-20|Lc 2,21-40|Lc 2,41-52|Lc 7,11-17|Lc 7,36-50|Lc 8,1-3|Lc 9,51-56|Lc 10,17-20|Lc 10,29-37|Lc 10,38-42|Lc 11,1-13|Lc 11,27-28|Lc 12,13-21|Lc 12,35-48|Lc 12,49-53|Lc 13,1-9|Lc 13,10-17|Lc 13,22-30|Lc 13,31-35|Lc 14,1-6|Lc 14,7-14|Lc 14,25-35|Lc 15,1-10|Lc 15,11-32|Lc 16,1-13|Lc 16,14-18|Lc 16,19-31|Lc 17,5-10|Lc 17,11-19|Lc 17,20-37|Lc 18,1-8|Lc 18,9-14|Lc 19,1-10|Lc 19,41-44|Lc 23,6-12|Lc 23,39-43|Lc 24,13-35|Mt 1,18-25|Mt 2,1-12|Mt 2,13-23|Mt 5,17-20|Mt 5,21-26|Mt 5,27-32|Mt 5,33-37|Mt 6,1-4|Mt 6,5-8|Mt 6,16-18|Mt 9,27-34|Mt 11,28-30|Mt 13,24-30|Mt 13,36-43|Mt 13,44-46|Mt 13,47-52|Mt 17,24-27|Mt 18,10-14|Mt 18,15-20|Mt 18,21-35|Mt 20,1-16|Mt 21,28-32|Mt 25,1-13|Mt 25,31-46|Mt 27,3-10|Mt 27,62-66|Mt 28,11-15|Mc 4,26-29|Mc 7,31-37|Mc 8,22-26|Jn 1,1-18|Jn 1,35-42|Jn 1,43-51|Jn 2,1-12|Jn 3,1-21|Jn 3,22-36|Jn 4,1-42|Jn 5,1-18|Jn 5,19-47|Jn 6,22-59|Jn 6,60-71|Jn 7,1-52|Jn 7,53-8,11|Jn 8,12-59|Jn 9,1-41|Jn 10,1-21|Jn 10,22-42|Jn 11,1-44|Jn 12,20-36|Jn 12,37-50|Jn 13,1-20|Jn 13,31-35|Jn 14,1-31|Jn 15,1-17|Jn 15,18-16,4|Jn 16,5-33|Jn 17,1-26|Jn 19,25-27|Jn 20,11-18|Jn 20,24-29|Jn 20,30-31|Jn 21,1-14|Jn 21,15-19|Jn 21,20-25`.split('|').map(r=>({r,p:parseRef(r)})).filter(x=>x.p);
+const PERI=[...SYNOPSE.flat(),...PERI_EXTRA];
+const PS_IDX=BOOK_KEY.get(bkey('Ps'));
+// épisode d'une lecture : péricope(s) qui la contiennent ; psaume entier ; sinon 5 versets de part et d'autre
+function episode(p){
+ if(p.idx===PS_IDX)return {spans:p.spans.map(([a])=>[Math.floor(a/1000)*1000,Math.floor(a/1000)*1000+999]),label:'Dans le même psaume'};
+ const hit=PERI.filter(x=>x.p.idx===p.idx&&ovl(x.p.spans,p.spans));
+ if(hit.length)return {spans:hit.flatMap(x=>x.p.spans),label:'Dans le même épisode ('+[...new Set(hit.map(x=>x.r))].join(' ; ')+')'};
+ return {spans:p.spans.map(([a,b])=>[Math.max(Math.floor(a/1000)*1000+1,a-5),b+5]),label:'Autour du passage (5 versets avant et après)'}}
+// niveaux affichés : 1 versets lus · 2 passages parallèles · 3 même épisode · 4 reste du chapitre (replié) · 5 passage cité en passant dans le texte
+const LPRI={1:1,2:2,3:3,5:4,4:5};   // préférence quand une fiche correspond de plusieurs façons
+const whole=x=>x.spans.every(([a,b])=>a%1000===0&&b%1000===999);
+function lectMatch(R){
  const m=new Map();
  R.forEach((r,g)=>{if(!r.p)return;
-  r.par=parallels(r.p);
-  for(const d of DATA){const o=m.get(d.id);if(o&&o.lvl<=2)continue;
-   for(const x of refsOf(d)){if(x.spans.every(([a,b])=>a%1000===0&&b%1000===999))continue;   // chapitre entier : trop vague
-    if(r.par.some(q=>q.p.idx===x.idx&&ovl(q.p.spans,x.spans))){if(!o||o.lvl>2||(o.lvl===2&&g<o.g))m.set(d.id,{g,lvl:2,own:x.own});break}}}
-  for(const d of DATA){if(m.has(d.id)&&m.get(d.id).lvl===1)continue;
-   for(const x of refsOf(d)){if(x.idx!==r.p.idx)continue;let lvl=0;
-    for(const [a,b] of x.spans)for(const [c,e] of r.p.spans){
-     if(a<=e&&c<=b&&!(a%1000===0&&b%1000===999))lvl=1;
-     else if(!lvl&&(Math.floor(a/1000)<=Math.floor(e/1000)&&Math.floor(c/1000)<=Math.floor(b/1000)))lvl=3}
-    if(lvl){const o=m.get(d.id);if(!o||lvl<o.lvl||(lvl===o.lvl&&g<o.g))m.set(d.id,{g,lvl,own:x.own})}}}});
+  r.par=parallels(r.p);r.ep=episode(r.p);
+  for(const d of DATA){
+   let best=0;
+   for(const x of refsOf(d)){let l=0;const W=whole(x);
+    if(x.idx===r.p.idx&&!W&&ovl(x.spans,r.p.spans))l=1;
+    else if(!W&&r.par.some(q=>q.p.idx===x.idx&&ovl(q.p.spans,x.spans)))l=2;
+    else if(x.idx===r.p.idx&&!W&&ovl(x.spans,r.ep.spans))l=3;
+    else if(x.idx===r.p.idx&&x.spans.some(([a,b])=>r.p.spans.some(([c,e])=>Math.floor(a/1000)<=Math.floor(e/1000)&&Math.floor(c/1000)<=Math.floor(b/1000))))l=4;
+    if(!l)continue;
+    if(!x.own&&l<=3)l=5;
+    if(!best||LPRI[l]<LPRI[best])best=l}
+   if(!best)continue;
+   const o=m.get(d.id);if(!o||LPRI[best]<LPRI[o.lvl])m.set(d.id,{g,lvl:best})}});
  return m}
 async function aelf(date){
  const k='aelf-'+date;
@@ -1496,7 +1517,7 @@ function run(keep){
  });
  if(L){const m=ITEMS.get(L.id);res.sort((a,b)=>m.get(a.id)-m.get(b.id))}
  else if(st.view==='trash')res.sort((a,b)=>String(b.supprime_le).localeCompare(String(a.supprime_le)));
- else if(st.view==='lect'){const M=LECT.match;res.sort((a,b)=>M.get(a.id).g-M.get(b.id).g||M.get(a.id).lvl-M.get(b.id).lvl||(M.get(b.id).own-M.get(a.id).own)||bibCmp(a,b)||ordOf(a)-ordOf(b))}
+ else if(st.view==='lect'){const M=LECT.match;res.sort((a,b)=>M.get(a.id).g-M.get(b.id).g||M.get(a.id).lvl-M.get(b.id).lvl||bibCmp(a,b)||ordOf(a)-ordOf(b))}
  else if(st.view==='dups')res.sort((a,b)=>DUPG.get(a.id).g-DUPG.get(b.id).g||a.id-b.id);
  else if(st.recents)res.sort((a,b)=>creeT(b)-creeT(a)||b.id-a.id);
  else if(st.sort==='author')res.sort((a,b)=>(a.bib&&b.bib?bibCmp(a,b):a.bib?-1:b.bib?1:coll.compare(a.qui||'',b.qui||''))||ordOf(a)-ordOf(b));
@@ -1633,7 +1654,11 @@ function renderLect(terms){
   html+=`<h3 class="lect-h"><span class="ty">${esc(TYPES[r.type]||r.type)}</span><span class="rf">${esc(r.ref)}</span>${r.titre?` <span class="ti">— « ${esc(r.titre.replace(/<[^>]+>/g,''))} »</span>`:''}</h3>`;
   const L=by.get(g)||[];
   if(!L.length){html+=`<p class="lect-none">${r.p?'Aucune citation de votre fichier sur ce passage.':'Référence non reconnue.'}</p>`;return}
-  let lv=0;for(const d of L){const m=LECT.match.get(d.id);if(m.lvl!==lv){lv=m.lvl;html+=`<p class="lect-sub">${lv===1?'Sur ces versets':lv===2?'Sur les passages parallèles ('+esc(r.par.map(q=>q.r).join(' ; '))+')':'Sur le même chapitre'}</p>`}html+=card(d,terms)}});
+  const lab={1:'Sur ces versets',2:'Sur les passages parallèles ('+esc(r.par.map(q=>q.r).join(' ; '))+')',3:esc(r.ep.label),5:'Le passage est cité dans…'};
+  for(const lv of [1,2,3,4,5]){const G=L.filter(d=>LECT.match.get(d.id).lvl===lv);if(!G.length)continue;
+   if(lv===4){const ch=[...new Set(r.p.spans.map(([a])=>Math.floor(a/1000)))].join(', ');
+    html+=`<details class="lect-more"><summary>${G.length} autre${G.length>1?'s':''} citation${G.length>1?'s':''} du chapitre ${esc(ch)}</summary>${G.map(d=>card(d,terms)).join('')}</details>`}
+   else html+=`<p class="lect-sub">${lab[lv]}</p>`+G.map(d=>card(d,terms)).join('')}});
  $('list').innerHTML=html;
 }
 
