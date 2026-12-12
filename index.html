@@ -298,7 +298,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
  <h1 class="t titre">Fichier de citations</h1>
  <div class="searchbox">
   <input id="q" type="search" placeholder="Rechercher un mot, un auteur, une référence…" aria-label="Rechercher" autocomplete="off">
-  <button id="recent" title="Citations ajoutées ces 6 derniers mois, la plus récente en haut" aria-pressed="false">Récentes</button>
+  <button id="recent" title="Les 40 dernières citations ajoutées, la plus récente en haut" aria-pressed="false">Récentes</button>
   <button id="lect-btn" title="Les citations de votre fichier qui portent sur les lectures de la messe du jour (AELF)" aria-pressed="false">Lectures du jour</button>
   <button id="rand" title="Une fiche au hasard">Au hasard</button>
  </div>
@@ -1574,7 +1574,10 @@ function sidebar(){saveCache();viewsHTML();
 // « Récentes » : fiches saisies dans le logiciel (pas l'import Excel initial) depuis 6 mois
 const creeT=d=>d._tmp?-d.id:(Date.parse(d.cree_le)||0);   // fiche hors ligne : id = -horodatage
 const SF=()=>st.sort==='file'&&!st.recents&&!['trash','dups','lect'].includes(st.view||'')&&!(st.view||'').startsWith('l:');   // regroupement par catégorie
-const isRecent=d=>!d.ligne_excel&&creeT(d)>=Date.now()-182.5*864e5;
+// « Récentes » : les 40 dernières fiches saisies dans le logiciel (l'import Excel initial n'a pas de vraie date)
+const NRECENT=40;let RECENT=new Set();
+function recentSet(){RECENT=new Set(DATA.filter(d=>!d.ligne_excel).sort((a,b)=>creeT(b)-creeT(a)||b.id-a.id).slice(0,NRECENT).map(d=>d.id))}
+const isRecent=d=>RECENT.has(d.id);
 // recherche : "expression exacte", -exclure, mot1 OU mot2 (ou |), singulier/pluriel
 function parseQ(q){
  const toks=[];String(q||'').replace(/(-?)"([^"]+)"|(-?)«\s*([^»]+?)\s*»|(\S+)/g,(m,n1,ph1,n2,ph2,w)=>{const ph=ph1||ph2;
@@ -1593,7 +1596,7 @@ function run(keep){
  $('recent').setAttribute('aria-pressed',String(!!st.recents));$('lect-btn').setAttribute('aria-pressed',String(st.view==='lect'));
  const Q=parseQ(st.q),terms=Q.hl;THEMEHIT=[];
  if(st.theme)Q.must=Q.must.map(alts=>{const add=[];for(const t of alts)for(const th of themesFor(t)){add.push(th.rx);THEMEHIT.push(th)}return add.length?[...alts,...add]:alts});
- const V=SHOW_VIEW(),L=listeOf(V);
+ const V=SHOW_VIEW(),L=listeOf(V);if(st.recents)recentSet();
 
  const F=st.field==='all'?['t','q','r','k','o']:[st.field];
  let base=DATA;
@@ -1711,7 +1714,7 @@ function render(terms){estimCPL();
  if(st.livre){const b=BOOKS.find(x=>x[0]===st.livre);ch.push(`<button class="chip" data-clear="livre">Livre : ${esc(b?b[1]:st.livre)} ×</button>`)}
  if(st.author)ch.push(`<button class="chip" data-clear="author">Qui : ${esc(st.author)} ×</button>`);
  if(st.kw)ch.push(`<button class="chip" data-clear="kw">Mot-clé : ${esc(st.kw)} ×</button>`);
- if(st.recents)ch.push(`<button class="chip" data-clear="recents">Ajoutées ces 6 derniers mois, la plus récente en haut ×</button>`);
+ if(st.recents)ch.push(`<button class="chip" data-clear="recents">Les 40 dernières ajoutées, la plus récente en haut ×</button>`);
  if(st.q)ch.push(`<button class="chip" data-clear="q">« ${esc(st.q)} » ×</button>`);
  if(st.theme&&THEMEHIT.length)ch.push(`<button class="chip" data-clear="theme" title="${esc([...new Set(THEMEHIT.flatMap(t=>t.stems))].slice(0,30).join(', '))}">Thème${THEMEHIT.length>1?'s':''} : ${esc([...new Set(THEMEHIT.map(t=>t.name))].join(', '))} ×</button>`);
  if(ROLE==='editeur'){
