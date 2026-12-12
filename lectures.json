@@ -1,0 +1,799 @@
+{
+"2026-12-10": {
+"informations": {
+"date": "2026-12-10",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": "avent",
+"semaine": "2ème Semaine de l'Avent",
+"jour": "jeudi",
+"jour_liturgique_nom": "de la férie",
+"fete": "Bienheureuse Vierge Marie de Lorette",
+"degre": "",
+"ligne1": "jeudi, 2ème Semaine de l'Avent",
+"ligne2": "Bienheureuse Vierge Marie de Lorette",
+"ligne3": "Mémoire facultative",
+"couleur2": "blanc",
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 41, 13-20",
+"titre": "« Ton rédempteur, c’est le Dieu Saint d’Israël »"
+},
+{
+"type": "psaume",
+"ref": "144 (145), 1.9, 10-11, 12-13ab",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 11, 11-15",
+"titre": "« Personne ne s’est levé de plus grand que Jean le Baptiste »"
+}
+]
+}
+]
+},
+"2026-12-11": {
+"informations": {
+"date": "2026-12-11",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": "avent",
+"semaine": "2ème Semaine de l'Avent",
+"jour": "vendredi",
+"jour_liturgique_nom": "de la férie",
+"fete": "S. Damase Ier, pape",
+"degre": "",
+"ligne1": "vendredi, 2ème Semaine de l'Avent",
+"ligne2": "S. Damase Ier, pape",
+"ligne3": "Mémoire facultative",
+"couleur2": "blanc",
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 48, 17-19",
+"titre": "« Si tu avais prêté attention à mes commandements ! »"
+},
+{
+"type": "psaume",
+"ref": "1, 1-2, 3, 4.6",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 11, 16-19",
+"titre": "Ils n’écoutent ni Jean ni le Fils de l’homme."
+}
+]
+}
+]
+},
+"2026-12-12": {
+"informations": {
+"date": "2026-12-12",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": "avent",
+"semaine": "2ème Semaine de l'Avent",
+"jour": "samedi",
+"jour_liturgique_nom": "de la férie",
+"fete": "Bienheureuse Vierge Marie de Guadaloupé",
+"degre": "",
+"ligne1": "samedi, 2ème Semaine de l'Avent",
+"ligne2": "Bienheureuse Vierge Marie de Guadaloupé",
+"ligne3": "Mémoire facultative",
+"couleur2": "blanc",
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Si 48, 1-4.9-11",
+"titre": "Élie doit revenir"
+},
+{
+"type": "psaume",
+"ref": "79 (80), 2ac.3bc, 15-16a, 18-19",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 17, 10-13",
+"titre": "« Élie est déjà venu et ils ne l’ont pas reconnu »"
+}
+]
+}
+]
+},
+"2026-12-13": {
+"informations": {
+"date": "2026-12-13",
+"zone": "romain",
+"couleur": "rose",
+"annee": "B",
+"temps_liturgique": "avent",
+"semaine": "3ème Semaine de l'Avent",
+"jour": "dimanche",
+"jour_liturgique_nom": "3ème Dimanche de l'Avent, de Gaudete (semaine III du Psautier)",
+"fete": "",
+"degre": "",
+"ligne1": "3ème Dimanche de l'Avent, de Gaudete (semaine III du Psautier)",
+"ligne2": "",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 61, 1-2a.10-11",
+"titre": "« Je tressaille de joie dans le Seigneur »"
+},
+{
+"type": "cantique",
+"ref": "Lc 1, 46b-48, 49-50, 53-54",
+"titre": null
+},
+{
+"type": "lecture_2",
+"ref": "1 Th 5, 16-24",
+"titre": "« Que votre esprit, votre âme et votre corps soient gardés pour la venue du Seigneur »"
+},
+{
+"type": "evangile",
+"ref": "Jn 1, 6-8.19-28",
+"titre": "« Au milieu de vous se tient celui que vous ne connaissez pas »"
+}
+]
+}
+]
+},
+"2026-12-14": {
+"informations": {
+"date": "2026-12-14",
+"zone": "romain",
+"couleur": "blanc",
+"annee": null,
+"temps_liturgique": "avent",
+"semaine": "3ème Semaine de l'Avent",
+"jour": "lundi",
+"jour_liturgique_nom": "de la férie",
+"fete": "S. Jean de la Croix, prêtre,docteur de l'Église",
+"degre": "",
+"ligne1": "lundi, 3ème Semaine de l'Avent",
+"ligne2": "S. Jean de la Croix, prêtre,docteur de l'Église",
+"ligne3": "Mémoire",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Nb 24, 2-7.15-17a",
+"titre": "« Un astre se lève, issu de Jacob »"
+},
+{
+"type": "psaume",
+"ref": "Ps 24 (25), 4-5ab, 6-7bc, 8-9",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 21, 23-27",
+"titre": "« Le baptême de Jean, d’où venait-il ? »"
+}
+]
+}
+]
+},
+"2026-12-15": {
+"informations": {
+"date": "2026-12-15",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": "avent",
+"semaine": "3ème Semaine de l'Avent",
+"jour": "mardi",
+"jour_liturgique_nom": "de la férie",
+"fete": "de la férie",
+"degre": "",
+"ligne1": "mardi, 3ème Semaine de l'Avent",
+"ligne2": "de la férie",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "So 3, 1-2.9-13",
+"titre": "Le salut messianique est promis à tous les pauvres."
+},
+{
+"type": "psaume",
+"ref": "33 (34), 2-3, 6-7, 16-18, 19.23",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 21, 28-32",
+"titre": "« Jean est venu : les publicains et les prostituées ont cru à sa parole »"
+}
+]
+}
+]
+},
+"2026-12-16": {
+"informations": {
+"date": "2026-12-16",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": "avent",
+"semaine": "3ème Semaine de l'Avent",
+"jour": "mercredi",
+"jour_liturgique_nom": "de la férie",
+"fete": "de la férie",
+"degre": "",
+"ligne1": "mercredi, 3ème Semaine de l'Avent",
+"ligne2": "de la férie",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 45, 6b-8.18.21b-25",
+"titre": "« Cieux, distillez d’en haut votre rosée »"
+},
+{
+"type": "psaume",
+"ref": "Ps 84 (85), 9ab.10, 11-12, 13-14",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Lc 7, 18b-23",
+"titre": "« Allez annoncer à Jean ce que vous avez vu et entendu »"
+}
+]
+}
+]
+},
+"2026-12-17": {
+"informations": {
+"date": "2026-12-17",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "17 décembre",
+"fete": "de la férie",
+"degre": "Férie de l'Avent",
+"ligne1": "17 décembre",
+"ligne2": "de la férie",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Gn 49, 1-2.8-10",
+"titre": "« Le sceptre royal n’échappera pas à Juda »"
+},
+{
+"type": "psaume",
+"ref": "Ps 71 (72), 1-2, 3-4, 7-8, 17",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 1, 1-17",
+"titre": "« Jésus, fils de David, fils d’Abraham »"
+}
+]
+}
+]
+},
+"2026-12-18": {
+"informations": {
+"date": "2026-12-18",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "18 décembre",
+"fete": "de la férie",
+"degre": "Férie de l'Avent",
+"ligne1": "18 décembre",
+"ligne2": "de la férie",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Jr 23, 5-8",
+"titre": "« Je susciterai pour David un Germe juste »"
+},
+{
+"type": "psaume",
+"ref": "Ps 71 (72), 1-2, 12-13, 18-19",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 1, 18-24",
+"titre": "Jésus, engendré en Marie, épouse de Joseph, fils de David"
+}
+]
+}
+]
+},
+"2026-12-19": {
+"informations": {
+"date": "2026-12-19",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "19 décembre",
+"fete": "de la férie",
+"degre": "Férie de l'Avent",
+"ligne1": "(samedi) 19 décembre",
+"ligne2": "de la férie",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Jg 13, 2-7.24-25a",
+"titre": "Un ange annonce la naissance de Samson"
+},
+{
+"type": "psaume",
+"ref": "Ps 70 (71), 1-2, 3, 5a.6, 16.17",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Lc 1, 5-25",
+"titre": "L'ange Gabriel annonce la naissance de Jean le Baptiste"
+}
+]
+}
+]
+},
+"2026-12-20": {
+"informations": {
+"date": "2026-12-20",
+"zone": "romain",
+"couleur": "violet",
+"annee": "B",
+"temps_liturgique": "avent",
+"semaine": "4ème Semaine de l'Avent",
+"jour": "dimanche",
+"jour_liturgique_nom": "4ème Dimanche de l'Avent (semaine IV du Psautier)",
+"fete": "",
+"degre": "",
+"ligne1": "4ème Dimanche de l'Avent (semaine IV du Psautier)",
+"ligne2": "",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "2 S 7, 1-5.8b-12.14a.16",
+"titre": "La royauté de David subsistera toujours devant le Seigneur"
+},
+{
+"type": "psaume",
+"ref": "88 (89), 2-3, 4-5, 27.29",
+"titre": null
+},
+{
+"type": "lecture_2",
+"ref": "Rm 16, 25-27",
+"titre": "Le mystère gardé depuis toujours dans le silence est maintenant manifesté"
+},
+{
+"type": "evangile",
+"ref": "Lc 1, 26-38",
+"titre": "« Voici que tu vas concevoir et enfanter un fils »"
+}
+]
+}
+]
+},
+"2026-12-21": {
+"informations": {
+"date": "2026-12-21",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "21 décembre",
+"fete": "S. Pierre Canisius, prêtre, docteur de l'Église",
+"degre": "Férie de l'Avent",
+"ligne1": "21 décembre",
+"ligne2": "S. Pierre Canisius, prêtre, docteur de l'Église",
+"ligne3": "Mémoire facultative",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Ct 2, 8-14",
+"titre": "« Voici mon bien-aimé qui vient. Il bondit sur les montagnes »"
+},
+{
+"type": "lecture_1",
+"ref": "So 3, 14-18a",
+"titre": "« Le roi d’Israël, le Seigneur, est en toi »"
+},
+{
+"type": "psaume",
+"ref": "Ps 32 (33), 2-3, 11-12, 20-21",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Lc 1, 39-45",
+"titre": "« D’où m’est-il donné que la mère de mon Seigneur vienne jusqu’à moi ? »"
+}
+]
+}
+]
+},
+"2026-12-22": {
+"informations": {
+"date": "2026-12-22",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "22 décembre",
+"fete": "",
+"degre": "Férie de l'Avent",
+"ligne1": "22 décembre",
+"ligne2": "",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 S 1, 24-28",
+"titre": "Anne rend grâce pour la naissance de son fils Samuel"
+},
+{
+"type": "cantique",
+"ref": "1 S 2, 1, 4-5ab, 6-7, 8abcd",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Lc 1, 46-56",
+"titre": "« Le Puissant fit pour moi des merveilles »"
+}
+]
+}
+]
+},
+"2026-12-23": {
+"informations": {
+"date": "2026-12-23",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "23 décembre",
+"fete": "S. Jean de Kenty, prêtre",
+"degre": "Férie de l'Avent",
+"ligne1": "23 décembre",
+"ligne2": "S. Jean de Kenty, prêtre",
+"ligne3": "Mémoire facultative",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Ml 3, 1-4.23-24",
+"titre": "« Je vais vous envoyer Élie le prophète, avant que vienne le jour du Seigneur »"
+},
+{
+"type": "psaume",
+"ref": "Ps 24 (25), 4-5ab, 8-9, 10.14",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Lc 1, 57-66",
+"titre": "Naissance de Jean Baptiste"
+}
+]
+}
+]
+},
+"2026-12-24": {
+"informations": {
+"date": "2026-12-24",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "24 décembre",
+"fete": "de la férie",
+"degre": "Férie de l'Avent",
+"ligne1": "24 décembre",
+"ligne2": "de la férie",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du matin",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "2 S 7, 1-5.8b-12.14a.16",
+"titre": "La royauté de David subsistera pour toujours devant la face du Seigneur"
+},
+{
+"type": "psaume",
+"ref": "88 (89), 2-3, 4-5, 27.29",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Lc 1, 67-79",
+"titre": "Le soleil levant nous visitera"
+}
+]
+}
+]
+},
+"2026-12-25": {
+"informations": {
+"date": "2026-12-25",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "Nativité du Seigneur",
+"fete": "Solennité du Seigneur",
+"degre": "Solennité du Seigneur",
+"ligne1": "Nativité du Seigneur",
+"ligne2": "Solennité du Seigneur",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe de la veille au soir",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 62, 1-5",
+"titre": "« Tu seras la joie de ton Dieu »"
+},
+{
+"type": "psaume",
+"ref": "88 (89), 4-5, 16-17, 27.29",
+"titre": null
+},
+{
+"type": "lecture_2",
+"ref": "Ac 13, 16-17.22-25",
+"titre": "Le témoignage de Paul au sujet du Christ, fils de David"
+},
+{
+"type": "evangile",
+"ref": "Mt 1, 1-25",
+"titre": "« Généalogie de Jésus, Christ, fils de David »"
+},
+{
+"type": "evangile",
+"ref": "Mt 1, 18-25",
+"titre": "« Généalogie de Jésus, Christ, fils de David »"
+}
+]
+},
+{
+"nom": "Messe de la nuit",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 9, 1-6",
+"titre": "« Un enfant nous est né »"
+},
+{
+"type": "psaume",
+"ref": "95 (96), 1-2a, 2b-3, 11-12a, 12b-13a, 13bc",
+"titre": null
+},
+{
+"type": "lecture_2",
+"ref": "Tt 2, 11-14",
+"titre": "« La grâce de Dieu s’est manifestée pour tous les hommes »"
+},
+{
+"type": "evangile",
+"ref": "Lc 2, 1-14",
+"titre": "« Aujourd’hui vous est né un Sauveur »"
+}
+]
+},
+{
+"nom": "Messe de l'aurore",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 62, 11-12",
+"titre": "« Voici ton Sauveur qui vient »"
+},
+{
+"type": "psaume",
+"ref": "96 (97), 1.6, 11-12",
+"titre": null
+},
+{
+"type": "lecture_2",
+"ref": "Tt 3, 4-7",
+"titre": "« Dieu nous a sauvés par sa miséricorde »"
+},
+{
+"type": "evangile",
+"ref": "Lc 2, 15-20",
+"titre": "« Les bergers découvrirent Marie et Joseph, avec le nouveau-né »"
+}
+]
+},
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 52, 7-10",
+"titre": "« Tous les lointains de la terre ont vu le salut de notre Dieu »"
+},
+{
+"type": "psaume",
+"ref": "97 (98), 1, 2-3ab, 3cd-4, 5-6",
+"titre": null
+},
+{
+"type": "lecture_2",
+"ref": "He 1, 1-6",
+"titre": "« Dieu nous a parlé par son Fils »"
+},
+{
+"type": "evangile",
+"ref": "Jn 1, 1-18",
+"titre": "« Le Verbe s’est fait chair, il a habité parmi nous »"
+}
+]
+}
+]
+},
+"2026-12-26": {
+"informations": {
+"date": "2026-12-26",
+"zone": "romain",
+"couleur": "rouge",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "Saint Etienne, premier martyr",
+"fete": "Fête",
+"degre": "Fête",
+"ligne1": "Saint Etienne, premier martyr",
+"ligne2": "Fête",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Ac 6, 8-10; 7, 54-60",
+"titre": "« Voici que je contemple les cieux ouverts »"
+},
+{
+"type": "psaume",
+"ref": "Ps 30, 3bc.4b, 6.8a.9b, 17.20cd",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 10, 17-22",
+"titre": "« Ce n'est pas vous qui parlerez, c'est l'Esprit de votre Père »"
+}
+]
+}
+]
+}
+}
