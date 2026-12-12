@@ -1763,11 +1763,16 @@ function renderLect(terms){
 /* ---------- formulaire de saisie ---------- */
 const INPUTS={qui:'f-qui',mots_cles:'f-kw',date_isbn:'f-date',rubrique:'f-rub',sous_rubrique:'f-srub',section:'f-sec',sous_section:'f-ss'};
 const RICH={reference:'f-ref',texte:'f-texte',langue_originale:'f-orig'};
+// numéro de page en fin de référence : « , p. 45 », « p.45-47 », « , ici p. 130 », « , col. 300 », « , n° 12 »…
+const PAGERX=/(,?\s*(?:ici\s+)?(?:pp?\.|pages?|col\.|n°|§|f°)\s*[\dIVXLCivxlc][\w\s,.\-–\/]*?)\s*\.?\s*$/i;
+const ICIRX=/(,?\s*ici\s+(?:pp?\.|col\.|n°)\s*[\dIVXLCivxlc][^<]*?)\s*\.?\s*$/i;   // chapitre : « p. 120-150, ici p. 130 » → seule la page citée change
+const pageTail=h=>{h=String(h||'').replace(/<br>\s*$/,'');const m=h.match(ICIRX)||h.match(PAGERX);return m?m[1]:''};
+const stripPage=h=>{h=String(h||'').replace(/<br>\s*$/,'');return (ICIRX.test(h)?h.replace(ICIRX,''):h.replace(PAGERX,'')).replace(/[\s,;]+$/,'')};
 function refsFor(qui){
  const seen=new Map();
- for(const d of DATA)if(qui&&d.qui===qui&&d.reference)seen.set(d.p.r,d.reference);
+ for(const d of DATA)if(qui&&d.qui===qui&&d.reference){const b=stripPage(d.reference);seen.delete(norm(toPlain(b)));seen.set(norm(toPlain(b)),d.reference)}   // un même livre n'est proposé qu'une fois, quelle que soit la page
  const r=[...seen.values()].slice(-4).reverse();
- $('f-refs').innerHTML=r.map((x,i)=>{const p=toPlain(x);return `<button type="button" data-i="${i}">↳ Reprendre : ${esc(p.length>110?p.slice(0,110)+'…':p)}</button>`}).join('');
+ $('f-refs').innerHTML=r.map((x,i)=>{const p=toPlain(stripPage(x));return `<button type="button" data-i="${i}" title="Reprend cette référence en gardant le numéro de page déjà tapé">↳ Reprendre : ${esc(p.length>110?p.slice(0,110)+'…':p)}</button>`}).join('');
  $('f-refs').dataset.list=JSON.stringify(r);
 }
 function subsFor(){
@@ -1814,7 +1819,13 @@ function bibHint(){const b=parseBible($('f-qui').value,$('f-rub').value);
  $('f-bib').textContent=b?'Rangé avec : '+b.name+(b.chap?', ch. '+b.chap+(b.vers?', v. '+b.vers:''):'')+(bs?` (section « ${bs} »)`:''):'';}
 $('f-qui').addEventListener('input',bibHint);$('f-rub').addEventListener('input',bibHint);$('f-srub').addEventListener('input',bibHint);$('f-sec').addEventListener('input',bibHint);
 $('f-rub').addEventListener('change',subsFor);$('f-srub').addEventListener('change',subsFor);$('f-sec').addEventListener('change',subsFor);
-$('f-refs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=JSON.parse($('f-refs').dataset.list||'[]');$('f-ref').innerHTML=toEditor(l[b.dataset.i]);$('f-texte').focus()});
+// « Reprendre » : on prend le livre de l'autre fiche, mais on garde la page telle qu'elle est écrite dans la référence actuelle
+$('f-refs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=JSON.parse($('f-refs').dataset.list||'[]');
+ const ed=$('f-ref'),cur=fromEditor(ed),pg=pageTail(cur),base=stripPage(toEditor(l[b.dataset.i]));
+ if(pg){let q=pg.replace(/^[\s,]+/,'');if(PAGERX.test(base)&&!/^ici\b/i.test(q))q='ici '+q;   // l'autre fiche donne les pages du chapitre
+  ed.innerHTML=base+', '+q+(/\.\s*$/.test(toPlain(cur))?'.':'');$('f-texte').focus();toast('Référence reprise, avec votre page ('+pg.replace(/^[\s,]+/,'')+')')}
+ else{ed.innerHTML=base+(pageTail(l[b.dataset.i])?', p.&nbsp;':'');ed.focus();const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+  if(pageTail(l[b.dataset.i]))toast('Référence reprise : tapez le numéro de page')}});
 for(const tb of document.querySelectorAll('.tb'))tb.addEventListener('mousedown',e=>{
  const b=e.target.closest('button');if(!b)return;e.preventDefault();
  const ed=$(tb.dataset.for);if(document.activeElement!==ed)ed.focus();
