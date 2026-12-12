@@ -378,7 +378,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
 
   <div class="lab labrow" id="lab-ref"><span>Référence &amp; renvois</span><button type="button" class="mini" id="f-refwiz" title="Rédiger la référence selon les normes universitaires (modèle de l’Institut catholique de Paris)">📚 Assistant de référence</button></div>
   <div class="tb" data-for="f-ref"><button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>G</b></button><button type="button" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné (Ctrl+U)"><u>S</u></button></div>
-  <div class="rich" id="f-ref" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-ref"></div>
+  <div class="rich" id="f-ref" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-ref" enterkeyhint="next"></div>
   <div class="refs" id="f-refs"></div>
 
   <div class="lab labrow" id="lab-texte"><span>Citation</span><span><button type="button" class="mini" id="f-ocr-cam" title="Photographier une page de livre : le texte est reconnu et ajouté ici">📷 Photographier une page</button><button type="button" class="mini" id="f-ocr" title="Choisir une photo ou une capture d’écran déjà enregistrée : le texte est reconnu et ajouté ici">🖼 Texte d’une image</button><input type="file" id="f-ocr-file" accept="image/*" hidden><input type="file" id="f-ocr-camfile" accept="image/*" capture="environment" hidden></span></div>
@@ -1330,6 +1330,14 @@ $('rf-isbn').addEventListener('click',async()=>{const isbn=findIsbn($('f-date').
  const set=(k,v)=>{const i=$('rf-'+k);if(i&&v)i.value=v};
  set('a',b.authors.join(' ; '));set('t',b.title+(b.subtitle?' : '+b.subtitle:''));set('v',b.place);set('e',b.publisher);set('y',b.year);
  $('rf-err').textContent=`Rempli d’après ${b.src} : vérifiez la ville et la collection, souvent absentes de ces catalogues.`;rfPrev()});
+
+/* ---------- téléphone : la touche Entrée du clavier passe au champ suivant depuis « Référence » ---------- */
+// (sur téléphone il n'y a pas de touche Tab ; sur ordinateur, Entrée garde son rôle de retour à la ligne)
+function nextField(el){const all=[...$('edit-form').querySelectorAll('input:not([type=hidden]):not([type=file]),select,textarea,[contenteditable=true]')].filter(x=>x.offsetParent!==null&&!x.disabled);
+ const i=all.indexOf(el);const n=all[i+1];if(n){n.focus();if(n.isContentEditable){const r=document.createRange();r.selectNodeContents(n);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}n.scrollIntoView({block:'center',behavior:'smooth'})}}
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+$('f-ref').addEventListener('keydown',e=>{if(TOUCH&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();nextField($('f-ref'))}});
+$('f-ref').addEventListener('beforeinput',e=>{if(TOUCH&&(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak')){e.preventDefault();nextField($('f-ref'))}});
 
 /* ---------- hors ligne : copie locale (IndexedDB) + fiches en attente d'envoi ---------- */
 let DUPCONF='',OFFLINE=false,QUEUE=[],LOADED=false,cacheT=null,flushing=false;
