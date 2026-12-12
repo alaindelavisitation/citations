@@ -168,6 +168,12 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 .empty,.load{padding:60px 0;text-align:center;color:var(--mute);font-size:17px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
+#dlg-ref .rf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:10px}
+#dlg-ref .rf-grid .w2{grid-column:1/-1}
+#dlg-ref .rf-grid label{margin:0 0 3px;font-size:13px}
+#dlg-ref .rf-prev{margin-top:14px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font:400 17px/1.45 'EB Garamond',Georgia,serif;min-height:2.6em}
+#dlg-ref .rf-help{font:400 12.5px/1.4 Inter,sans-serif;color:var(--mute);margin-top:6px}
+@media(max-width:600px){#dlg-ref .rf-grid{grid-template-columns:1fr}}
 .theme-tog{display:flex;gap:8px;align-items:flex-start;margin:8px 0 14px;font:400 13.5px/1.35 Inter,sans-serif;cursor:pointer}
 .theme-tog input{width:auto;min-height:auto;margin-top:2px}
 .note{margin:6px 0 2px;padding:6px 10px;border-left:3px solid #c9971c;background:light-dark(#fffaf0,#2a2416);font:400 14px/1.45 Inter,sans-serif;white-space:pre-line;color:var(--ink)}
@@ -370,7 +376,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
     <div class="hint" id="f-isbn-msg" aria-live="polite"></div></div>
   </div>
 
-  <div class="lab" id="lab-ref">Référence &amp; renvois</div>
+  <div class="lab labrow" id="lab-ref"><span>Référence &amp; renvois</span><button type="button" class="mini" id="f-refwiz" title="Rédiger la référence selon les normes universitaires (modèle de l’Institut catholique de Paris)">📚 Assistant de référence</button></div>
   <div class="tb" data-for="f-ref"><button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>G</b></button><button type="button" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné (Ctrl+U)"><u>S</u></button></div>
   <div class="rich" id="f-ref" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-ref"></div>
   <div class="refs" id="f-refs"></div>
@@ -429,6 +435,24 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   <input id="lk-q" type="search" placeholder="Rechercher…" autocomplete="off">
   <div class="lk-res" id="lk-res"></div>
  </div>
+</dialog>
+
+<dialog id="dlg-ref" style="width:min(720px,96vw)">
+ <form id="rf-form" method="dialog" style="padding:22px 24px">
+  <h2 style="margin:0">Assistant de référence</h2>
+  <p class="meta" style="font-size:13.5px;margin:6px 0 10px">Normes universitaires, sur le modèle du Theologicum (Institut catholique de Paris) : NOM Prénom, <i>Titre</i>, « Collection », Ville, Éditeur, Année, p.</p>
+  <label for="rf-type">Type de document</label>
+  <select id="rf-type">
+   <option value="livre">Livre</option><option value="collectif">Ouvrage collectif (sous la direction de)</option><option value="chapitre">Chapitre ou contribution dans un ouvrage collectif</option>
+   <option value="article">Article de revue</option><option value="dico">Article de dictionnaire ou d’encyclopédie</option><option value="patristique">Auteur ancien, Père de l’Église (SC, PG, PL…)</option>
+   <option value="magistere">Document du Magistère (encyclique, concile…)</option><option value="these">Thèse ou mémoire</option><option value="web">Page internet</option>
+  </select>
+  <div class="rf-grid" id="rf-fields"></div>
+  <div class="rf-prev" id="rf-prev" aria-live="polite"></div>
+  <div class="rf-help" id="rf-help"></div>
+  <p class="err" id="rf-err" role="alert"></p>
+  <div class="dlg-foot"><div><button type="button" id="rf-isbn" hidden>Remplir avec l’ISBN</button></div><div><button type="button" id="rf-cancel">Annuler</button><button type="button" id="rf-add">Ajouter à la suite</button><button type="submit" class="pri">Mettre comme référence</button></div></div>
+ </form>
 </dialog>
 
 <!-- ============ MOT DE PASSE ============ -->
@@ -1244,6 +1268,69 @@ document.addEventListener('keydown',e=>{if($('reader').hidden)return;if(e.key===
  $('reader').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?$('rd-next'):$('rd-prev')).click()})}
 $('read-btn').addEventListener('click',()=>readerOpen(res,0));
 
+/* ---------- assistant de référence (normes universitaires, modèle ICP) ---------- */
+const PART=/^(de|du|des|d’|d'|von|van|der|den|di|da|del|della|le|la|ten|ter)$/i;
+// « Raniero Cantalamessa » → « CANTALAMESSA Raniero » ; « Lubac, Henri de » → « LUBAC Henri de »
+// noms de religion et noms à particule (« Thérèse de Lisieux », « Jean-Paul II ») → tout en capitales
+function nomICP(n){n=String(n||'').trim().replace(/\s+/g,' ');if(!n)return '';
+ if(n.includes(',')){const [nom,pre]=n.split(/\s*,\s*/);return (nom.toLocaleUpperCase('fr')+' '+(pre||'')).trim()}
+ const t=n.split(' ');
+ if(t.length===1||/\b[IVX]+$/.test(n)||/^(saint|sainte|st|ste|bx|bse|sr|sœur|frère|fr\.|père|mère|pape|abba)\b/i.test(n)||t.slice(1,-1).some(w=>PART.test(w)))return n.toLocaleUpperCase('fr');
+ return (t[t.length-1].toLocaleUpperCase('fr')+' '+t.slice(0,-1).join(' ')).trim()}
+function auteursICP(v,dir){const L=String(v||'').split(/\s*;\s*|\s+et\s+/).map(nomICP).filter(Boolean);if(!L.length)return '';
+ const s=L.length>3?L[0]+' et al.':L.length>1?L.slice(0,-1).join(', ')+' et '+L[L.length-1]:L[0];return s+(dir?' (dir.)':'')}
+const pagesICP=(v,pre='p.')=>{v=String(v||'').trim().replace(/^(pp?\.|pages?|col\.)\s*/i,'');return v?pre+' '+v.replace(/\s*-\s*/,'-'):''};
+const collICP=(c,n)=>c?'« '+c.replace(/^[«"“]\s*|\s*[»"”]$/g,'')+' »'+(n?' '+n:''):'';
+const it=v=>v?'<i>'+esc(v)+'</i>':'';
+const RF={
+ livre:{f:[['a','Auteur(s)','Prénom Nom ; Prénom Nom','w2'],['t','Titre','Titre : sous-titre','w2'],['tr','Traduction (facultatif)','trad. de l’allemand par …'],['ed','Édition (facultatif)','2e éd.'],['c','Collection (facultatif)','Cogitatio fidei'],['cn','N° dans la collection','123'],['v','Ville','Paris'],['e','Éditeur','Cerf'],['y','Année','2002'],['p','Page(s) citée(s)','45 ou 45-47']],
+  b:x=>[esc(auteursICP(x.a)),it(x.t),esc(x.tr),esc(x.ed),esc(collICP(x.c,x.cn)),esc(x.v),esc(x.e),esc(x.y),esc(pagesICP(x.p))]},
+ collectif:{f:[['a','Directeur(s) de l’ouvrage','Prénom Nom ; Prénom Nom','w2'],['t','Titre','','w2'],['c','Collection (facultatif)',''],['cn','N° dans la collection',''],['v','Ville','Paris'],['e','Éditeur',''],['y','Année',''],['p','Page(s) citée(s)','']],
+  b:x=>[esc(auteursICP(x.a,true)),it(x.t),esc(collICP(x.c,x.cn)),esc(x.v),esc(x.e),esc(x.y),esc(pagesICP(x.p))]},
+ chapitre:{f:[['a','Auteur(s) du chapitre','Prénom Nom','w2'],['tc','Titre du chapitre','','w2'],['d','Directeur(s) de l’ouvrage','Prénom Nom ; Prénom Nom','w2'],['t','Titre de l’ouvrage','','w2'],['c','Collection (facultatif)',''],['cn','N° dans la collection',''],['v','Ville',''],['e','Éditeur',''],['y','Année',''],['pp','Pages du chapitre','123-145'],['p','Page citée','130']],
+  b:x=>[esc(auteursICP(x.a)),x.tc?'« '+esc(x.tc)+' »':'',x.d||x.t?'dans '+[esc(auteursICP(x.d,!!x.d)),it(x.t)].filter(Boolean).join(', '):'',esc(collICP(x.c,x.cn)),esc(x.v),esc(x.e),esc(x.y),esc(pagesICP(x.pp)),x.p?'ici '+esc(pagesICP(x.p)):'']},
+ article:{f:[['a','Auteur(s)','Prénom Nom','w2'],['ta','Titre de l’article','','w2'],['r','Revue','Nouvelle revue théologique','w2'],['vol','Tome / volume','145'],['n','Numéro','3'],['y','Année',''],['pp','Pages de l’article','321-340'],['p','Page citée','']],
+  b:x=>[esc(auteursICP(x.a)),x.ta?'« '+esc(x.ta)+' »':'',it(x.r),x.vol?esc(/^\d+$/.test(x.vol)?'t. '+x.vol:x.vol):'',x.n?esc(/^\d+$/.test(x.n)?'n° '+x.n:x.n):'',esc(x.y),esc(pagesICP(x.pp)),x.p?'ici '+esc(pagesICP(x.p)):'']},
+ dico:{f:[['a','Auteur(s) de l’article','Prénom Nom','w2'],['ta','Titre de l’article','Abandon','w2'],['t','Dictionnaire','Dictionnaire de spiritualité','w2'],['vol','Tome','1'],['v','Ville','Paris'],['e','Éditeur','Beauchesne'],['y','Année',''],['col','Colonnes ou pages','2-25'],['cp','Type','col. ou p.']],
+  b:x=>[esc(auteursICP(x.a)),x.ta?'« '+esc(x.ta)+' »':'',x.t?'dans '+it(x.t):'',x.vol?esc(/^\d+$/.test(x.vol)?'t. '+x.vol:x.vol):'',esc(x.v),esc(x.e),esc(x.y),esc(pagesICP(x.col,/^p/i.test(x.cp||'')?'p.':'col.'))]},
+ patristique:{f:[['a','Auteur ancien','Grégoire de Nysse','w2'],['t','Œuvre','Vie de Moïse','w2'],['pa','Passage (livre, chapitre, paragraphe)','II, 230'],['tr','Traduction (facultatif)','trad. J. Daniélou'],['c','Collection et n°','SC 1 bis — ou PG 44, PL 32, BA 14'],['v','Ville','Paris'],['e','Éditeur','Cerf'],['y','Année','1955'],['p','Page ou colonne','107']],
+  b:x=>{const pgpl=/^(PG|PL|PLS|CCSL|CSEL)\b/i.test(x.c||'');return [esc(String(x.a||'').toLocaleUpperCase('fr')),it(x.t),esc(x.pa),esc(x.tr),esc(x.c),pgpl?'':esc(x.v),pgpl?'':esc(x.e),pgpl?'':esc(x.y),esc(pagesICP(x.p,/^PG|^PL/i.test(x.c||'')?'col.':'p.'))]},
+  h:'Usage : SC = Sources chrétiennes, PG / PL = Patrologies grecque et latine de Migne (on cite alors le tome et la colonne, sans ville ni éditeur), BA = Bibliothèque augustinienne.'},
+ magistere:{f:[['a','Auteur','Jean-Paul II, Concile Vatican II…','w2'],['ty','Type de document','Lettre encyclique, Constitution dogmatique…','w2'],['t','Titre (premiers mots latins)','Redemptoris Mater','w2'],['dt','Date','25 mars 1987'],['n','Numéro(s) cité(s)','12'],['src','Source (facultatif)','AAS 79 (1987), p. 361-433 — ou DC 1937','w2']],
+  b:x=>[esc(String(x.a||'').toLocaleUpperCase('fr')),[esc(x.ty),it(x.t)].filter(Boolean).join(' '),esc(x.dt),x.n?esc((/^n/i.test(x.n)?'':'n° ')+x.n):'',esc(x.src)],
+  h:'Dans le corps d’un travail, l’ICP recommande de citer les textes conciliaires entre parenthèses, ex. (Lumen gentium 1).'},
+ these:{f:[['a','Auteur','Prénom Nom','w2'],['t','Titre de la thèse','','w2'],['di','Discipline','théologie'],['ty','Type','Thèse ou Mémoire'],['v','Ville','Paris'],['u','Université','Institut catholique de Paris'],['y','Année',''],['p','Page citée','']],
+  b:x=>[esc(auteursICP(x.a)),it(x.t),esc(((x.ty||'Thèse')+(x.di?' de '+x.di:''))),esc(x.v),esc(x.u),esc(x.y),esc(pagesICP(x.p))]},
+ web:{f:[['a','Auteur (si connu)','Prénom Nom','w2'],['ta','Titre de la page','','w2'],['si','Site','Vatican.va'],['dt','Date de publication','12 mai 2024'],['u','Adresse (URL)','https://…','w2'],['co','Consulté le','12/12/2026']],
+  b:x=>[esc(auteursICP(x.a)),x.ta?'« '+esc(x.ta)+' »':'',it(x.si),esc(x.dt),x.u?esc(x.u)+(x.co?' (consulté le '+esc(x.co)+')':''):'']}};
+function rfFields(){const t=$('rf-type').value,R=RF[t],old={};
+ $('rf-fields').querySelectorAll('input').forEach(i=>{if(['a','t','v','e','y'].includes(i.dataset.k))old[i.dataset.k]=i.value});   // on garde auteur, titre, ville, éditeur, année
+ $('rf-fields').innerHTML=R.f.map(([k,l,ph,w])=>`<div class="${w||''}"><label for="rf-${k}">${esc(l)}</label><input id="rf-${k}" data-k="${k}" autocomplete="off" placeholder="${esc(ph||'')}" value="${esc(old[k]||'')}"></div>`).join('');
+ $('rf-help').textContent=(R.h?R.h+' ':'')+'Noms : « Prénom Nom » donne NOM Prénom ; pour un nom à particule écrivez « Lubac, Henri de » ; un nom de religion (« Thérèse de Lisieux ») reste tel quel, en capitales. Plusieurs auteurs : séparez-les par « ; ».';$('rf-isbn').hidden=!['livre','collectif'].includes(t);rfPrev()}
+function rfVals(){const x={};$('rf-fields').querySelectorAll('input').forEach(i=>x[i.dataset.k]=i.value.trim());return x}
+function rfHTML(){const parts=RF[$('rf-type').value].b(rfVals()).filter(Boolean);return parts.length?parts.join(', ')+'.':''}
+function rfPrev(){$('rf-prev').innerHTML=rfHTML()||'<span class="meta">L’aperçu de la référence s’affiche ici.</span>'}
+function openRefWiz(){$('rf-err').textContent='';
+ if(!$('rf-fields').innerHTML)rfFields();
+ const q=$('f-qui').value.trim(),a=$('rf-a');if(a&&!a.value&&q&&!$('f-qui').dataset.bib&&!/^\d|^[1-3]?\s?[A-Z][a-z]{0,3}\s?\d/.test(q))a.value=q;
+ const d=$('f-date').value;if($('rf-y')&&!$('rf-y').value){const y=(d.match(/\b(1[5-9]|20)\d{2}\b/)||[''])[0];if(y&&!findIsbn(d))$('rf-y').value=y}
+ rfPrev();$('dlg-ref').showModal()}
+$('f-refwiz').addEventListener('click',openRefWiz);
+$('rf-type').addEventListener('change',rfFields);
+$('rf-fields').addEventListener('input',rfPrev);
+$('rf-cancel').addEventListener('click',()=>$('dlg-ref').close());
+function rfPut(add){const h=rfHTML();if(!h){$('rf-err').textContent='Remplissez au moins un champ.';return}
+ const cur=fromEditor($('f-ref'));$('f-ref').innerHTML=add&&cur?toEditor(cur)+'<br>'+h:h;$('dlg-ref').close();toast(add&&cur?'Référence ajoutée à la suite':'Référence mise en place')}
+$('rf-form').addEventListener('submit',e=>{e.preventDefault();rfPut(false)});
+$('rf-add').addEventListener('click',()=>rfPut(true));
+$('rf-isbn').addEventListener('click',async()=>{const isbn=findIsbn($('f-date').value);
+ if(!isbn){$('rf-err').textContent='Tapez d’abord l’ISBN dans le champ « Date / ISBN » de la fiche.';return}
+ $('rf-err').textContent='Recherche…';const b=await lookupIsbn(isbn);
+ if(!b){$('rf-err').textContent='Livre introuvable (ou pas de connexion).';return}
+ const set=(k,v)=>{const i=$('rf-'+k);if(i&&v)i.value=v};
+ set('a',b.authors.join(' ; '));set('t',b.title+(b.subtitle?' : '+b.subtitle:''));set('v',b.place);set('e',b.publisher);set('y',b.year);
+ $('rf-err').textContent=`Rempli d’après ${b.src} : vérifiez la ville et la collection, souvent absentes de ces catalogues.`;rfPrev()});
+
 /* ---------- hors ligne : copie locale (IndexedDB) + fiches en attente d'envoi ---------- */
 let DUPCONF='',OFFLINE=false,QUEUE=[],LOADED=false,cacheT=null,flushing=false;
 let IDB=null;
@@ -1786,9 +1873,8 @@ async function lookupIsbn(isbn){
    if(v&&v.title)return {src:'Open Library',authors:(v.authors||[]).map(a=>a.name),title:v.title,subtitle:v.subtitle||'',publisher:(v.publishers&&v.publishers[0]&&v.publishers[0].name)||'',place:(v.publish_places&&v.publish_places[0]&&v.publish_places[0].name)||'',year:((v.publish_date||'').match(/\d{4}/)||[''])[0]}}}catch(e){}
  return null;
 }
-function refFromBook(b){
- const au=b.authors.length>3?b.authors[0]+' et al.':b.authors.join(', ').replace(/, ([^,]*)$/,' et $1');
- return [au&&esc(au),'<i>'+esc(b.title+(b.subtitle?' : '+b.subtitle:''))+'</i>',b.place&&esc(b.place),b.publisher&&esc(b.publisher),b.year&&esc(b.year)].filter(Boolean).join(', ');
+function refFromBook(b){   // normes universitaires (modèle ICP) : NOM Prénom, Titre, Ville, Éditeur, Année.
+ return [esc(auteursICP(b.authors.join(' ; '))),'<i>'+esc(b.title+(b.subtitle?' : '+b.subtitle:''))+'</i>',b.place&&esc(b.place),b.publisher&&esc(b.publisher),b.year&&esc(b.year)].filter(Boolean).join(', ')+'.';
 }
 async function completeIsbn(){
  const msg=$('f-isbn-msg'),isbn=findIsbn($('f-date').value);
