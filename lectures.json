@@ -1,45 +1,4 @@
 {
-"2026-12-11": {
-"informations": {
-"date": "2026-12-11",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": "avent",
-"semaine": "2ème Semaine de l'Avent",
-"jour": "vendredi",
-"jour_liturgique_nom": "de la férie",
-"fete": "S. Damase Ier, pape",
-"degre": "",
-"ligne1": "vendredi, 2ème Semaine de l'Avent",
-"ligne2": "S. Damase Ier, pape",
-"ligne3": "Mémoire facultative",
-"couleur2": "blanc",
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Is 48, 17-19",
-"titre": "« Si tu avais prêté attention à mes commandements ! »"
-},
-{
-"type": "psaume",
-"ref": "1, 1-2, 3, 4.6",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Mt 11, 16-19",
-"titre": "Ils n’écoutent ni Jean ni le Fils de l’homme."
-}
-]
-}
-]
-},
 "2026-12-12": {
 "informations": {
 "date": "2026-12-12",
@@ -801,6 +760,47 @@
 "type": "evangile",
 "ref": "Lc 2, 22.39-40",
 "titre": "« L’enfant grandissait et se fortifiait, rempli de sagesse »"
+}
+]
+}
+]
+},
+"2026-12-28": {
+"informations": {
+"date": "2026-12-28",
+"zone": "romain",
+"couleur": "rouge",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "Les Saints Innocents, martyrs",
+"fete": "Fête",
+"degre": "Fête",
+"ligne1": "Les Saints Innocents, martyrs",
+"ligne2": "Fête",
+"ligne3": "(semaine I dans le Psautier)",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 1, 5 – 2, 2",
+"titre": "« Le sang de Jésus nous purifie de tout péché »"
+},
+{
+"type": "psaume",
+"ref": "Ps 123 (124), 2-3, 4-5, 6a.7cd-8",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 2, 13-18",
+"titre": "« Hérode envoya tuer tous les enfants de Bethléem »"
 }
 ]
 }
