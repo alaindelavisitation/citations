@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Désinscription</title>
+<style>body{margin:0;background:#f6f3ec;font:17px/1.5 Georgia,serif;color:#1d1b16}main{max-width:520px;margin:12vh auto;padding:28px;background:#fffdf8;border:1px solid #e4dccb;border-radius:10px}button{font:16px Arial,sans-serif;padding:10px 18px;border-radius:8px;border:1px solid #1d3a6b;background:#1d3a6b;color:#fff;cursor:pointer}p.m{color:#666;font-size:15px}</style>
+<script src="config.js"></script></head>
+<body><main id="m"><h1 style="font-size:22px;margin-top:0">Ne plus recevoir ces citations</h1>
+<p>Confirmez-vous que vous ne souhaitez plus recevoir ces envois de citations ?</p>
+<button id="go">Me désinscrire</button><p class="m" id="msg"></p></main>
+<script>
+const j=new URLSearchParams(location.search).get('j');
+if(!j){document.getElementById('m').innerHTML='<p>Lien de désinscription incomplet.</p>'}
+document.getElementById('go').onclick=async()=>{const b=document.getElementById('go');b.disabled=true;
+ try{const C=window.CITATIONS_CONFIG||{};const url=String(C.SUPABASE_URL).replace(/\/+$/,'').replace(/\/rest\/v1$/,'');
+  const r=await fetch(url+'/rest/v1/rpc/desinscrire',{method:'POST',headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+C.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_jeton:j})});
+  if(!r.ok)throw new Error(r.status);const nom=await r.json();
+  document.getElementById('m').innerHTML='<h1 style="font-size:22px;margin-top:0">C’est fait</h1><p>Vous ne recevrez plus '+(nom?'les envois « '+String(nom).replace(/[<>&]/g,'')+' »':'ces envois')+'.</p>';
+ }catch(e){b.disabled=false;document.getElementById('msg').textContent='La désinscription n’a pas abouti. Réessayez dans un instant.'}};
+</script></body></html>

@@ -168,6 +168,21 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 .empty,.load{padding:60px 0;text-align:center;color:var(--mute);font-size:17px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
+#dlg-env .ev-row{display:flex;gap:10px;align-items:center;border-top:1px solid var(--rule);padding:10px 0;font:400 14.5px/1.35 Inter,sans-serif}
+#dlg-env .ev-row b{font-weight:600}#dlg-env .ev-row .meta{font-size:13px}
+#dlg-env .ev-row>div{flex:1}
+#dlg-env fieldset{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;margin:12px 0 0}
+#dlg-env legend{font:600 13px/1 Inter,sans-serif;padding:0 6px}
+#dlg-env .two{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+#dlg-env .days{display:flex;flex-wrap:wrap;gap:6px}
+#dlg-env .days label,#dlg-env .rad label{display:inline-flex;gap:5px;align-items:center;margin:0;font-weight:400;font-size:14px}
+#dlg-env .rad{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px}
+#dlg-env input[type=checkbox],#dlg-env input[type=radio]{width:auto;min-height:auto}
+#dlg-env .cats{max-height:230px;overflow:auto;border:1px solid var(--rule);border-radius:8px;padding:6px 8px;font:400 14px/1.6 Inter,sans-serif}
+#dlg-env .cats label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400}
+#dlg-env .hint{font:400 12.5px/1.4 Inter,sans-serif;color:var(--mute);margin-top:4px}
+#dlg-env .prev{border:1px solid var(--rule);border-radius:8px;margin-top:10px;max-height:60vh;overflow:auto}
+@media(max-width:600px){#dlg-env .two{grid-template-columns:1fr}}
 #dlg-ref .rf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:10px}
 #dlg-ref .rf-grid .w2{grid-column:1/-1}
 #dlg-ref .rf-grid label{margin:0 0 3px;font-size:13px}
@@ -308,6 +323,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   <div class="menu-list" id="menu-list" hidden>
    <div class="who-am-i" id="whoami"></div>
    <button id="m-man" hidden style="display:none">Gérer le classement</button>
+   <button id="m-envois">Envois de citations par e-mail…</button>
    <button id="m-export">Exporter en Excel</button>
    <button id="m-reload">Recharger les fiches</button>
    <button id="m-pass">Changer mon mot de passe</button>
@@ -453,6 +469,14 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   <p class="err" id="rf-err" role="alert"></p>
   <div class="dlg-foot"><div><button type="button" id="rf-isbn" hidden>Remplir avec l’ISBN</button></div><div><button type="button" id="rf-cancel">Annuler</button><button type="button" id="rf-add">Ajouter à la suite</button><button type="submit" class="pri">Mettre comme référence</button></div></div>
  </form>
+</dialog>
+
+<dialog id="dlg-env" style="width:min(780px,97vw)">
+ <div style="padding:20px 22px">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0" id="env-title">Envois de citations par e-mail</h2><button type="button" id="env-close">Fermer</button></div>
+  <div id="env-body"></div>
+  <p class="err" id="env-err" role="alert"></p>
+ </div>
 </dialog>
 
 <!-- ============ MOT DE PASSE ============ -->
@@ -1339,6 +1363,124 @@ const TOUCH=matchMedia('(pointer:coarse)').matches;
 $('f-ref').addEventListener('keydown',e=>{if(TOUCH&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();nextField($('f-ref'))}});
 $('f-ref').addEventListener('beforeinput',e=>{if(TOUCH&&(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak')){e.preventDefault();nextField($('f-ref'))}});
 
+/* ---------- envois programmés de citations par e-mail ---------- */
+let ENVOIS=[],EDESTS=[],ECUR=null;
+const JOURS=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'];
+const LITURGIE={non:'Non',dimanche:'Oui — lectures du dimanche suivant',jour:'Oui — lectures du jour de l’envoi'};
+function envSummary(e){const fr=e.freq==='mois'?`chaque mois le ${e.jour_mois}`:(e.jours||[]).length===7?'chaque jour':(e.jours||[]).map(j=>JOURS[j-1]).join(', ');
+ const src=e.source==='liste'?'liste « '+(LISTES.find(l=>l.id===e.liste_id)?.nom||'?')+' »':e.source==='auteurs'?(e.auteurs||[]).join(', '):(e.cats||[]).map(p=>p.join(' › ')).join(' ; ');
+ return `${fr}, vers ${e.heure} h · ${e.nb} citation${e.nb>1?'s':''} ${e.ordre==='hasard'?'au hasard':'dans l’ordre'} · ${src||'aucune source'}${e.liturgie!=='non'?' · selon la liturgie':''}`}
+async function envLoad(){const [a,b]=await Promise.all([sb.from('envois').select('*').order('id'),sb.from('envoi_destinataires').select('*').order('id')]);
+ if(a.error||b.error)throw (a.error||b.error);ENVOIS=a.data;EDESTS=b.data}
+async function openEnvois(){$('menu-list').hidden=true;$('env-err').textContent='';$('env-body').innerHTML='<p class="meta">Chargement…</p>';$('dlg-env').showModal();
+ try{await envLoad();envList()}catch(e){$('env-body').innerHTML='';$('env-err').textContent=isNet(e)?'Pas de connexion internet.':e.message}}
+function envList(){$('env-title').textContent='Envois de citations par e-mail';
+ $('env-body').innerHTML=`<p class="meta" style="font-size:13.5px;margin:6px 0 10px">Des citations envoyées automatiquement par e-mail, depuis votre Gmail, à des personnes de votre choix. Chacun reçoit son propre message, jamais deux fois la même citation, avec un lien pour se désinscrire.</p>`+
+  (ENVOIS.length?ENVOIS.map(e=>{const D=EDESTS.filter(d=>d.envoi_id===e.id),act=D.filter(d=>d.actif).length;
+   return `<div class="ev-row"><div><b>${esc(e.nom)}</b> ${e.actif?'':'<span class="why">en pause</span>'}<br><span class="meta">${esc(envSummary(e))}<br>${act} destinataire${act>1?'s':''}${D.length>act?` (+${D.length-act} désinscrit${D.length-act>1?'s':''})`:''}${e.dernier_envoi?' · dernier envoi le '+esc(new Date(e.dernier_envoi+'T12:00').toLocaleDateString('fr-FR')):''}</span></div><button type="button" data-ev="${e.id}">Modifier</button></div>`}).join(''):'<p class="meta">Aucun envoi pour l’instant.</p>')+
+  `<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="pri" id="env-new">+ Nouvel envoi</button><button type="button" id="env-hist">Historique des envois</button></div>`}
+function catChecks(sel){const has=P=>sel.some(q=>eqP(q,P));
+ const walk=(nodes,depth)=>nodes.map(n=>`<label style="padding-left:${depth*18}px"><input type="checkbox" data-cat='${esc(JSON.stringify(n.path))}' ${has(n.path)?'checked':''}> ${esc(n.name)} <span class="meta">(${n.n})</span></label>`+(depth<1?walk(n.kids,depth+1):'')).join('');
+ return walk(TREE,0)}
+function envForm(e){ECUR=e;const D=e.id?EDESTS.filter(d=>d.envoi_id===e.id):[];
+ const auteurs=[...new Set(DATA.map(d=>d.qui).filter(q=>q&&!parseBible(q,'')))].sort((a,b)=>a.localeCompare(b,'fr'));
+ $('env-title').textContent=e.id?'Modifier l’envoi':'Nouvel envoi';
+ $('env-body').innerHTML=`<form id="env-form">
+ <div class="two" style="margin-top:10px"><div><label for="ev-nom">Nom de l’envoi</label><input id="ev-nom" required value="${esc(e.nom||'')}" placeholder="Pensée du lundi pour les frères"></div>
+  <div style="display:flex;align-items:flex-end;gap:8px"><label style="display:flex;gap:6px;align-items:center;margin:0 0 10px;font-weight:400"><input type="checkbox" id="ev-actif" ${e.actif!==false?'checked':''}> Actif (décochez pour mettre en pause)</label></div></div>
+ <fieldset><legend>Destinataires</legend>
+  <textarea id="ev-dest" rows="4" placeholder="Une personne par ligne : adresse, ou Nom &lt;adresse&gt;&#10;Frère Jean &lt;jean@exemple.fr&gt;&#10;marie@exemple.fr">${esc(D.filter(d=>d.actif).map(d=>d.nom?`${d.nom} <${d.email}>`:d.email).join('\n'))}</textarea>
+  ${D.some(d=>!d.actif)?`<div class="hint">Désinscrits (ne recevront plus rien) : ${esc(D.filter(d=>!d.actif).map(d=>d.email).join(', '))}</div>`:''}
+ </fieldset>
+ <fieldset><legend>Quelles citations</legend>
+  <div class="rad"><label><input type="radio" name="ev-src" value="cats" ${(e.source||'cats')==='cats'?'checked':''}> Catégories</label><label><input type="radio" name="ev-src" value="auteurs" ${e.source==='auteurs'?'checked':''}> Auteurs</label><label><input type="radio" name="ev-src" value="liste" ${e.source==='liste'?'checked':''}> Une de mes listes</label></div>
+  <div id="ev-s-cats" class="cats">${catChecks(e.cats||[])}</div>
+  <div id="ev-s-auteurs"><input id="ev-aut-q" type="search" placeholder="Filtrer les auteurs…" style="margin-bottom:6px"><div class="cats" id="ev-aut">${auteurs.map(a=>`<label><input type="checkbox" value="${esc(a)}" ${(e.auteurs||[]).includes(a)?'checked':''}> ${esc(a)}</label>`).join('')}</div></div>
+  <div id="ev-s-liste"><select id="ev-liste">${LISTES.map(l=>`<option value="${l.id}" ${e.liste_id===l.id?'selected':''}>${esc(l.nom)}</option>`).join('')||'<option value="">(aucune liste : créez-en une dans « Mes listes »)</option>'}</select></div>
+  <div class="two" style="margin-top:10px"><div><label for="ev-ordre">Ordre</label><select id="ev-ordre"><option value="hasard" ${e.ordre!=='classement'?'selected':''}>Au hasard</option><option value="classement" ${e.ordre==='classement'?'selected':''}>Dans l’ordre (du classement, ou de la liste)</option></select></div>
+   <div><label for="ev-lit">Selon la liturgie</label><select id="ev-lit">${Object.entries(LITURGIE).map(([k,v])=>`<option value="${k}" ${(e.liturgie||'non')===k?'selected':''}>${v}</option>`).join('')}</select></div>
+   <div><label for="ev-nb">Citations par envoi</label><select id="ev-nb">${[1,2,3].map(n=>`<option ${(e.nb||1)===n?'selected':''}>${n}</option>`).join('')}</select></div>
+   <div><label for="ev-max">Longueur</label><select id="ev-max">${[[0,'Toutes, même longues'],[1500,'Pas plus d’une page (≈ 1 500 signes)'],[700,'Courtes seulement (≈ 8 lignes)']].map(([v,t])=>`<option value="${v}" ${(e.max_len||0)===v?'selected':''}>${t}</option>`).join('')}</select></div></div>
+  <div class="hint">« Selon la liturgie » : chaque envoi commence par une citation liée aux lectures de la messe (cherchée dans tout le fichier), puis complète avec la source choisie.</div>
+ </fieldset>
+ <fieldset><legend>Quand</legend>
+  <div class="rad"><label><input type="radio" name="ev-freq" value="jours" ${e.freq!=='mois'?'checked':''}> Certains jours de la semaine</label><label><input type="radio" name="ev-freq" value="mois" ${e.freq==='mois'?'checked':''}> Une fois par mois</label></div>
+  <div class="days" id="ev-jours">${JOURS.map((j,i)=>`<label><input type="checkbox" value="${i+1}" ${(e.jours||[1]).includes(i+1)?'checked':''}> ${j}</label>`).join('')}</div>
+  <div id="ev-mois">le <input id="ev-jm" type="number" min="1" max="31" value="${e.jour_mois||1}" style="width:80px;display:inline-block"> du mois</div>
+  <div class="two" style="margin-top:10px"><div><label for="ev-h">Vers (heure de Paris)</label><select id="ev-h">${Array.from({length:18},(_,i)=>i+5).map(h=>`<option value="${h}" ${(e.heure??7)===h?'selected':''}>${h} h</option>`).join('')}</select></div>
+   <div></div><div><label for="ev-deb">À partir du</label><input id="ev-deb" type="date" value="${e.debut||ymd(new Date())}"></div><div><label for="ev-fin">Jusqu’au (facultatif)</label><input id="ev-fin" type="date" value="${e.fin||''}"></div></div>
+  <div class="hint">L’heure est approximative (à une heure près) : l’automate de GitHub passe une fois par heure.</div>
+ </fieldset>
+ <fieldset><legend>Le message</legend>
+  <label for="ev-obj">Objet</label><input id="ev-obj" value="${esc(e.objet||'Une pensée pour aujourd’hui')}">
+  <label for="ev-intro" style="margin-top:8px">Mot d’introduction (facultatif)</label><textarea id="ev-intro" rows="2">${esc(e.intro||'')}</textarea>
+  <label for="ev-sign" style="margin-top:8px">Signature (facultatif)</label><textarea id="ev-sign" rows="2">${esc(e.signature||'')}</textarea>
+ </fieldset>
+ <div class="dlg-foot" style="margin-top:14px"><div>${e.id?'<button type="button" class="danger" id="ev-del">Supprimer l’envoi</button>':''}</div>
+  <div><button type="button" id="ev-back">Retour</button><button type="button" id="ev-prev">Aperçu</button>${e.id?'<button type="button" id="ev-essai" title="Un exemple réel est envoyé à votre adresse Gmail au prochain passage de l’automate (dans l’heure)">M’envoyer un essai</button>':''}<button type="submit" class="pri">Enregistrer</button></div></div>
+ <div id="ev-preview"></div>
+ </form>`;
+ const srcShow=()=>{const v=document.querySelector('input[name=ev-src]:checked').value;for(const k of ['cats','auteurs','liste'])$('ev-s-'+k).hidden=v!==k};
+ const frqShow=()=>{const v=document.querySelector('input[name=ev-freq]:checked').value;$('ev-jours').hidden=v!=='jours';$('ev-mois').hidden=v!=='mois'};
+ srcShow();frqShow();
+ $('env-form').addEventListener('change',e2=>{if(e2.target.name==='ev-src')srcShow();if(e2.target.name==='ev-freq')frqShow()});
+ $('ev-aut-q').addEventListener('input',()=>{const q=norm($('ev-aut-q').value);$('ev-aut').querySelectorAll('label').forEach(l=>l.hidden=!!q&&!norm(l.textContent).includes(q))});
+ $('ev-back').addEventListener('click',envList);
+ $('ev-prev').addEventListener('click',()=>{$('env-err').textContent='';envPreview(envRead())});
+ $('ev-essai')?.addEventListener('click',async()=>{const r=await sb.from('envois').update({essai:true}).eq('id',e.id);$('env-err').textContent=r.error?r.error.message:'';if(!r.error)toast('Essai demandé : il arrivera sur votre Gmail dans l’heure')});
+ $('ev-del')?.addEventListener('click',async ev=>{const b=ev.target;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer la suppression';return}
+  const r=await sb.from('envois').delete().eq('id',e.id);if(r.error){$('env-err').textContent=r.error.message;return}await envLoad();envList();toast('Envoi supprimé')});
+ $('env-form').addEventListener('submit',envSave)}
+function parseDests(t){const out=[],bad=[];for(const line of String(t).split(/\n|;|,(?![^<]*>)/)){const l=line.trim();if(!l)continue;
+  const m=l.match(/^(.*?)\s*<\s*([^<>\s]+@[^<>\s]+)\s*>$/)||l.match(/^()([^\s<>]+@[^\s<>]+\.[a-z]{2,})$/i);
+  if(m)out.push({nom:m[1].replace(/^["']|["']$/g,'').trim(),email:m[2].toLowerCase()});else bad.push(l)}return {out,bad}}
+function envRead(){const q=s=>document.querySelector(s);
+ return {nom:$('ev-nom').value.trim(),actif:$('ev-actif').checked,source:q('input[name=ev-src]:checked').value,
+  cats:[...$('ev-s-cats').querySelectorAll('input:checked')].map(i=>JSON.parse(i.dataset.cat)),
+  auteurs:[...$('ev-aut').querySelectorAll('input:checked')].map(i=>i.value),liste_id:+$('ev-liste').value||null,
+  ordre:$('ev-ordre').value,liturgie:$('ev-lit').value,nb:+$('ev-nb').value,max_len:+$('ev-max').value,
+  freq:q('input[name=ev-freq]:checked').value,jours:[...$('ev-jours').querySelectorAll('input:checked')].map(i=>+i.value),jour_mois:Math.min(31,Math.max(1,+$('ev-jm').value||1)),
+  heure:+$('ev-h').value,debut:$('ev-deb').value||ymd(new Date()),fin:$('ev-fin').value||null,
+  objet:$('ev-obj').value.trim()||'Une pensée pour aujourd’hui',intro:$('ev-intro').value.trim(),signature:$('ev-sign').value.trim()}}
+async function envSave(ev){ev.preventDefault();const e=envRead(),{out,bad}=parseDests($('ev-dest').value);$('env-err').textContent='';
+ if(bad.length){$('env-err').textContent='Adresse(s) non reconnue(s) : '+bad.join(' ; ');return}
+ if(e.source==='cats'&&!e.cats.length||e.source==='auteurs'&&!e.auteurs.length||e.source==='liste'&&!e.liste_id){$('env-err').textContent='Choisissez au moins une source de citations.';return}
+ if(e.freq==='jours'&&!e.jours.length){$('env-err').textContent='Cochez au moins un jour.';return}
+ let id=ECUR.id;
+ const r=id?await sb.from('envois').update(e).eq('id',id).select().single():await sb.from('envois').insert(e).select().single();
+ if(r.error){$('env-err').textContent=isNet(r.error)?'Pas de connexion internet.':r.error.message;return}id=r.data.id;
+ const old=EDESTS.filter(d=>d.envoi_id===id),keep=new Set(out.map(d=>d.email));
+ const add=out.filter(d=>!old.some(o=>o.email===d.email)).map(d=>({...d,envoi_id:id,actif:true}));
+ const upd=out.filter(d=>old.some(o=>o.email===d.email&&(o.nom!==d.nom||!o.actif&&false)));
+ const del=old.filter(o=>o.actif&&!keep.has(o.email)).map(o=>o.id);
+ const ops=[];if(add.length)ops.push(sb.from('envoi_destinataires').insert(add));if(del.length)ops.push(sb.from('envoi_destinataires').delete().in('id',del));
+ for(const d of upd)ops.push(sb.from('envoi_destinataires').update({nom:d.nom}).eq('envoi_id',id).eq('email',d.email));
+ const rs=await Promise.all(ops);const er=rs.find(x=>x.error);if(er){$('env-err').textContent=er.error.message;return}
+ const reins=out.filter(d=>old.some(o=>o.email===d.email&&!o.actif));
+ await envLoad();envList();toast('Envoi enregistré'+(reins.length?` (${reins.length} personne(s) désinscrite(s) n’ont pas été réinscrites)`:''))}
+function envPreview(e){const P=e.source==='liste'?(()=>{const m=ITEMS.get(e.liste_id)||new Map();return DATA.filter(d=>m.has(d.id)).sort((a,b)=>m.get(a.id)-m.get(b.id))})():
+  e.source==='auteurs'?DATA.filter(d=>e.auteurs.includes(d.qui)):DATA.filter(d=>e.cats.some(p=>under(p,pathOf(d))));
+ const L=P.filter(d=>!e.max_len||d.p.t.length<=e.max_len);
+ const pick=e.ordre==='classement'?L.slice(0,e.nb):[...L].sort(()=>Math.random()-.5).slice(0,e.nb);
+ const cit=d=>`<div style="margin:22px 0;padding:0 0 0 18px;border-left:3px solid #b08a2e"><div style="font:19px/1.55 Georgia,serif;color:#1d1b16;text-align:justify;white-space:pre-line">${fmt(d.texte)}</div><div style="margin-top:12px;font:15px/1.4 Georgia,serif;color:#444"><b>${esc(d.qui||'')}</b>${d.reference?' — '+fmt(d.reference):''}</div></div>`;
+ $('ev-preview').innerHTML=`<p class="meta" style="margin:14px 0 4px">${L.length} citation${L.length>1?'s':''} dans la source${e.liturgie!=='non'?' (plus, en tête, une citation liée aux lectures)':''}. Exemple d’e-mail :</p>
+  <div class="prev"><div style="background:#f6f3ec;padding:6px"><div style="max-width:620px;margin:0 auto;padding:22px;background:#fffdf8"><div style="font:13px Arial,sans-serif;color:#666;margin-bottom:8px">Objet : <b>${esc(e.objet)}</b></div>
+  ${e.intro?`<div style="font:16px/1.5 Georgia,serif;color:#333;white-space:pre-line">${esc(e.intro)}</div>`:''}${pick.map(cit).join('')||'<p>(aucune citation dans la source)</p>'}${e.signature?`<div style="font:16px/1.5 Georgia,serif;color:#333;margin-top:18px;white-space:pre-line">${esc(e.signature)}</div>`:''}
+  <div style="margin-top:28px;padding-top:10px;border-top:1px solid #e4dccb;font:12px/1.5 Arial,sans-serif;color:#888">Vous recevez ces citations parce qu’on vous a inscrit à « ${esc(e.nom)} ». <u>Ne plus recevoir ces envois</u>.</div></div></div></div>`;
+ $('ev-preview').scrollIntoView({behavior:'smooth',block:'start'})}
+async function envHist(){$('env-title').textContent='Historique des envois';$('env-body').innerHTML='<p class="meta">Chargement…</p>';
+ const {data,error}=await sb.from('envois_log').select('*').order('le',{ascending:false}).limit(200);
+ if(error){$('env-body').innerHTML='';$('env-err').textContent=error.message;return}
+ const nom=id=>ENVOIS.find(e=>e.id===id)?.nom||'(envoi supprimé)';
+ $('env-body').innerHTML=`<div style="margin:8px 0"><button type="button" id="ev-back2">Retour</button></div>`+(data.length?data.map(l=>{const d=DATA.find(x=>x.id===l.citation_id);
+  return `<div class="ev-row"><div><b>${esc(l.email)}</b> <span class="meta">— ${esc(nom(l.envoi_id))} — ${esc(new Date(l.le).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}</span><br>${d?esc((d.qui||'')+' : '+d.p.t.slice(0,110))+(d.p.t.length>110?'…':''):'<span class="meta">(citation supprimée)</span>'}</div></div>`}).join(''):'<p class="meta">Rien n’a encore été envoyé.</p>')+
+  (EDESTS.some(d=>!d.actif)?`<h3 style="font-size:15px;margin-top:18px">Désinscriptions</h3>`+EDESTS.filter(d=>!d.actif).map(d=>`<div class="ev-row"><div>${esc(d.email)} <span class="meta">— ${esc(nom(d.envoi_id))}${d.desinscrit_le?' — le '+esc(new Date(d.desinscrit_le).toLocaleDateString('fr-FR')):''}</span></div></div>`).join(''):'');
+ $('ev-back2').addEventListener('click',envList)}
+$('m-envois').addEventListener('click',openEnvois);
+$('env-close').addEventListener('click',()=>$('dlg-env').close());
+$('env-body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='env-new')envForm({});else if(b.id==='env-hist')envHist();else if(b.dataset.ev)envForm(ENVOIS.find(x=>x.id===+b.dataset.ev))});
+
 /* ---------- hors ligne : copie locale (IndexedDB) + fiches en attente d'envoi ---------- */
 let DUPCONF='',OFFLINE=false,QUEUE=[],LOADED=false,cacheT=null,flushing=false;
 let IDB=null;
@@ -1452,7 +1594,7 @@ async function start(session,cache){
  if(error||!role){await sb.auth.signOut();showLogin('Ce compte n\'est pas autorisé à consulter le fichier. Demandez à l\'administrateur de vous ajouter.');return}
  ROLE=role;
  $('whoami').textContent=EMAIL+' · '+(ROLE==='editeur'?'peut modifier':'consultation seule');
- $('add').hidden=ROLE!=='editeur';
+ $('add').hidden=ROLE!=='editeur';$('m-envois').hidden=ROLE!=='editeur';
  $('login').hidden=true;$('app').hidden=false;
  $('q').value=st.q;$('field').value=st.field;$('theme-on').checked=!!st.theme;$('sort').value=st.sort;
  $('add-rub-wrap').hidden=ROLE!=='editeur';$('sel-btn').hidden=ROLE!=='editeur';
