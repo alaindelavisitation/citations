@@ -141,6 +141,10 @@ def refs_of(c):
         p = parse_ref(qui[m0.start():]) if m0 else None
         if p:
             out.append((p[0], p[1], True))
+    for r in re.split(r'\s*;\s*', c.get('autres_passages') or ''):   # autres passages bibliques de la fiche
+        p = parse_ref(r) if r.strip() else None
+        if p:
+            out.append((p[0], p[1], True))
     for m in REFRX.finditer(plain(c.get('texte')) + ' ' + plain(c.get('reference'))):
         idx = BOOK_KEY.get(bkey(m.group(1)))
         if idx is None:
@@ -217,7 +221,7 @@ def source_de(e, cites, items, cat_rang):
                 if ch[:len(p)] == p and len(p) > best:
                     best, ok = len(p), v
             return ok
-        L = [c for c in cites if dedans(chemin(c))]
+        L = [c for c in cites if dedans(chemin(c)) or any(dedans(list(p) + [''] * (4 - len(p))) for p in (c.get('autres_places') or []) if p)]
 
     def cle(c):
         ch = chemin(c)

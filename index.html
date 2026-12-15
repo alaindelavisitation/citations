@@ -168,6 +168,11 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 .empty,.load{padding:60px 0;text-align:center;color:var(--mute);font-size:17px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
+.secmark{font:500 11.5px/1 Inter,sans-serif;color:var(--acc);background:var(--accbg);border-radius:4px;padding:3px 6px;margin-left:8px;white-space:nowrap}
+.also{font:400 12px/1.3 Inter,sans-serif;color:var(--mute);margin-left:8px}
+.pchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--rule);border-radius:99px;padding:2px 4px 2px 10px;font:400 13px/1.3 Inter,sans-serif;margin:2px 4px 2px 0}
+.pchip button{all:unset;cursor:pointer;color:var(--mute);padding:0 4px;font-size:13px}
+.pchip button:hover{color:var(--acc)}
 #dlg-env .ev-row{display:flex;gap:10px;align-items:center;border-top:1px solid var(--rule);padding:10px 0;font:400 14.5px/1.35 Inter,sans-serif}
 #dlg-env .ev-row b{font-weight:600}#dlg-env .ev-row .meta{font-size:13px}
 #dlg-env .ev-row>div{flex:1}
@@ -394,6 +399,15 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
     <div class="hint" id="f-isbn-msg" aria-live="polite"></div></div>
   </div>
 
+  <div class="grid2">
+   <div><label for="f-autres">Autres passages bibliques <small>ex. Mt 1,5 ; Lc 3,32</small></label>
+    <input id="f-autres" autocomplete="off" placeholder="La fiche apparaîtra aussi à ces versets">
+    <div class="kwsug" id="f-autres-chips"></div></div>
+   <div><label for="f-place-in">Aussi rangée dans <small>autres catégories</small></label>
+    <input id="f-place-in" list="dl-paths" autocomplete="off" placeholder="Choisir une catégorie…"><datalist id="dl-paths"></datalist>
+    <div class="kwsug" id="f-places"></div></div>
+  </div>
+
   <div class="lab labrow" id="lab-ref"><span>Référence &amp; renvois</span><button type="button" class="mini" id="f-refwiz" title="Rédiger la référence selon les normes universitaires (modèle de l’Institut catholique de Paris)">📚 Assistant de référence</button></div>
   <div class="tb" data-for="f-ref"><button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>G</b></button><button type="button" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné (Ctrl+U)"><u>S</u></button></div>
   <div class="rich" id="f-ref" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-ref" enterkeyhint="next"></div>
@@ -618,7 +632,7 @@ async function fetchCats(){const {data,error}=await sb.from('categories').select
 /* ---------- données ---------- */
 function prep(d){
  d.p={t:toPlain(d.texte),r:toPlain(d.reference),o:toPlain(d.langue_originale)};
- d.n={t:norm(d.p.t),q:norm(d.qui),r:norm(d.p.r),k:norm(d.mots_cles),o:norm(d.p.o)};
+ d.n={t:norm(d.p.t),q:norm((d.qui||'')+(d.autres_passages?' ; '+d.autres_passages:'')),r:norm(d.p.r),k:norm(d.mots_cles),o:norm(d.p.o)};
  d.kw=[...new Set(d.n.k.split(/[\s,;/]+/).filter(w=>w.length>2&&!STOP.has(w)))];
  d.rubrique=d.rubrique||'';d.sous_rubrique=d.sous_rubrique||'';d.section=d.section||'';d.sous_section=d.sous_section||'';
  d.bib=parseBible(d.qui,d.rubrique);
@@ -721,7 +735,7 @@ async function fetchPerso(){
  if(started&&LOADED){sidebar();run(true)}
 }
 const listeOf=v=>v&&v.startsWith('l:')?LISTES.find(l=>l.id===+v.slice(2)):null;
-function viewName(v){if(v==='lect')return 'Lectures du jour';if(v==='fav')return '★ Favoris';if(v==='trash')return 'Corbeille';if(v==='todo')return 'Fiches à compléter';if(v==='dups')return 'Doublons probables';const l=listeOf(v);return l?'Liste « '+l.nom+' »':v.startsWith('l:')?'Liste':''}
+function viewName(v){if(v==='xref')return 'Passages cités à rattacher';if(v==='lect')return 'Lectures du jour';if(v==='fav')return '★ Favoris';if(v==='trash')return 'Corbeille';if(v==='todo')return 'Fiches à compléter';if(v==='dups')return 'Doublons probables';const l=listeOf(v);return l?'Liste « '+l.nom+' »':v.startsWith('l:')?'Liste':''}
 // fiches à compléter
 function todoWhy(d){const w=[];if(!d.texte)w.push('texte');if(!d.qui)w.push('auteur');if(!d.reference&&!d.bib)w.push('référence');if(!d.rubrique)w.push('catégorie');return w}
 // doublons : mots communs (suites de 4 mots)
@@ -751,7 +765,7 @@ function viewsHTML(){
  const cnt=id=>{const m=ITEMS.get(id);if(!m)return 0;let n=0;for(const k of m.keys())if(DATA.some(d=>d.id===k))n++;return n};
  let h=`<h2>Mes listes</h2><ul class="idx">`+row('fav','<span class="star-on">★</span> Favoris',FAV.size)+LISTES.map(l=>row('l:'+l.id,esc(l.nom),cnt(l.id))).join('')+`</ul><div style="margin:4px 0 12px"><button class="mini" type="button" id="new-liste">+ Nouvelle liste</button></div>`;
  if(ed){const todo=DATA.filter(d=>todoWhy(d).length).length;
-  h+=`<h2>Outils</h2><ul class="idx">`+row('todo','Fiches à compléter',todo)+row('dups','Doublons probables',DUPN)+
+  h+=`<h2>Outils</h2><ul class="idx">`+row('todo','Fiches à compléter',todo)+row('xref','Passages cités à rattacher',DATA.filter(d=>citedRefs(d).length).length)+row('dups','Doublons probables',DUPN)+
    `<li class="row l0"><span class="tog none"></span><button class="rb" type="button" id="open-auth"><span>Harmoniser les auteurs…</span><span class="n"></span></button></li>`+
    row('trash','Corbeille',TRASH.length)+`</ul><div style="height:12px"></div>`}
  $('views').innerHTML=h;
@@ -766,6 +780,7 @@ function vbarHTML(){
  if(l)h+=`<button type="button" data-vx="ren">Renommer</button><button type="button" class="danger" data-vx="del">Supprimer la liste</button>`;
  if(v==='trash')h+=`<span class="meta" style="flex:1 1 100%;font-size:13px">Les fiches restent 30 jours dans la corbeille, puis sont effacées.</span>`;
  if(v==='dups')h+=`<span class="meta" style="flex:1 1 100%;font-size:13px">Fiches dont au moins 60 % des phrases se retrouvent dans une autre. « Modifier » permet d’en supprimer une ; « Pas un doublon » retire la paire de cette liste.</span>`;
+ if(v==='xref')h+=`<span class="meta" style="flex:1 1 100%;font-size:13px">Fiches dont le texte cite un passage biblique auquel elles ne sont pas encore rattachées. « Rattacher » les fait apparaître aussi à ces versets (classement, lectures du jour, envois).</span>`;
  if(v==='todo')h+=`<span class="meta" style="flex:1 1 100%;font-size:13px">Fiches sans auteur, sans référence (hors Écriture sainte), sans catégorie ou sans texte.</span>`;
  h+=`<button type="button" data-clear="view">Fermer ×</button>`;
  b.innerHTML=h;b.hidden=false;
@@ -831,7 +846,7 @@ async function openHist(d){$('hist-err').textContent='';$('hist-list').innerHTML
    <div class="meta" style="margin-top:4px">${esc(a.qui||'')}${a.reference?' — '+fmt(a.reference):''}</div><div class="vt">${fmt(a.texte||'')}</div></div>`}).join('');
  $('hist-list').onclick=async e=>{const b=e.target.closest('[data-hr]');if(!b)return;const a=H[+b.dataset.hr].ancien;
   if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Confirmer : remplacer la version actuelle';return}
-  const row={};for(const k of ['qui','reference','texte','mots_cles','date_isbn','langue_originale'])row[k]=a[k]??null;
+  const row={};for(const k of ['qui','reference','texte','mots_cles','date_isbn','langue_originale','autres_passages'])row[k]=a[k]??null;row.autres_places=a.autres_places||[];
   const {data:nd,error:er}=await sb.from('citations').update(row).eq('id',d.id).select().single();
   if(er){$('hist-err').textContent=er.message;return}
   prep(nd);const i=DATA.findIndex(x=>x.id===d.id);if(i>=0)DATA[i]=nd;SHI=null;
@@ -1114,14 +1129,15 @@ function parallels(p){if(!p)return [];const out=[];
 // références bibliques d'une fiche : son « Qui ? » + celles citées dans le texte ou la référence
 const REFRX=/(?:^|[\s(\[;\/])((?:[1-3]\s?)?[A-ZÉ][a-zé]{0,11})\.?\s?(\d{1,3})\s?[,.:]\s?(\d{1,3})(?:\s?[-–]\s?(\d{1,3}))?/g;
 function refsOf(d){
- if(d._refs&&d._refsT===d.p.t)return d._refs;
+ const key=d.p.t+'|'+(d.autres_passages||'');if(d._refs&&d._refsT===key)return d._refs;
  const out=[];
  if(d.bib&&d.bib.chap){const r=parseRef(String(d.qui).replace(/^.*?(?=(?:[1-3]\s?)?[A-Za-zÀ-ÿ]+\.?\s*\d)/,''));if(r&&r.idx===d.bib.idx)out.push({...r,own:true});
   else out.push({idx:d.bib.idx,spans:[[d.bib.chap*1000+(d.bib.vers||0),d.bib.chap*1000+(d.bib.vers||999)]],own:true})}
  const txt=d.p.t+' '+d.p.r;REFRX.lastIndex=0;let m;
  while((m=REFRX.exec(txt))){const idx=BOOK_KEY.get(bkey(m[1]));if(idx==null)continue;const c=+m[2],v1=+m[3],v2=m[4]?+m[4]:v1;if(v2<v1)continue;
   out.push({idx,spans:[[c*1000+v1,c*1000+v2]],own:false})}
- d._refs=out;d._refsT=d.p.t;return out}
+ for(const x of passOf(d))out.push({...x.p,own:true});
+ d._refs=out;d._refsT=key;return out}
 // Épisodes (péricopes) propres à un seul évangile, en plus de ceux de la synopse
 const PERI_EXTRA=`Lc 1,1-4|Lc 1,5-25|Lc 1,26-38|Lc 1,39-56|Lc 1,57-80|Lc 2,1-20|Lc 2,21-40|Lc 2,41-52|Lc 7,11-17|Lc 7,36-50|Lc 8,1-3|Lc 9,51-56|Lc 10,17-20|Lc 10,29-37|Lc 10,38-42|Lc 11,1-13|Lc 11,27-28|Lc 12,13-21|Lc 12,35-48|Lc 12,49-53|Lc 13,1-9|Lc 13,10-17|Lc 13,22-30|Lc 13,31-35|Lc 14,1-6|Lc 14,7-14|Lc 14,25-35|Lc 15,1-10|Lc 15,11-32|Lc 16,1-13|Lc 16,14-18|Lc 16,19-31|Lc 17,5-10|Lc 17,11-19|Lc 17,20-37|Lc 18,1-8|Lc 18,9-14|Lc 19,1-10|Lc 19,41-44|Lc 23,6-12|Lc 23,39-43|Lc 24,13-35|Mt 1,18-25|Mt 2,1-12|Mt 2,13-23|Mt 5,17-20|Mt 5,21-26|Mt 5,27-32|Mt 5,33-37|Mt 6,1-4|Mt 6,5-8|Mt 6,16-18|Mt 9,27-34|Mt 11,28-30|Mt 13,24-30|Mt 13,36-43|Mt 13,44-46|Mt 13,47-52|Mt 17,24-27|Mt 18,10-14|Mt 18,15-20|Mt 18,21-35|Mt 20,1-16|Mt 21,28-32|Mt 25,1-13|Mt 25,31-46|Mt 27,3-10|Mt 27,62-66|Mt 28,11-15|Mc 4,26-29|Mc 7,31-37|Mc 8,22-26|Jn 1,1-18|Jn 1,35-42|Jn 1,43-51|Jn 2,1-12|Jn 3,1-21|Jn 3,22-36|Jn 4,1-42|Jn 5,1-18|Jn 5,19-47|Jn 6,22-59|Jn 6,60-71|Jn 7,1-52|Jn 7,53-8,11|Jn 8,12-59|Jn 9,1-41|Jn 10,1-21|Jn 10,22-42|Jn 11,1-44|Jn 12,20-36|Jn 12,37-50|Jn 13,1-20|Jn 13,31-35|Jn 14,1-31|Jn 15,1-17|Jn 15,18-16,4|Jn 16,5-33|Jn 17,1-26|Jn 19,25-27|Jn 20,11-18|Jn 20,24-29|Jn 20,30-31|Jn 21,1-14|Jn 21,15-19|Jn 21,20-25`.split('|').map(r=>({r,p:parseRef(r)})).filter(x=>x.p);
 const PERI=[...SYNOPSE.flat(),...PERI_EXTRA];
@@ -1498,6 +1514,70 @@ $('env-close').addEventListener('click',()=>$('dlg-env').close());
 $('env-body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='env-new')envForm({});else if(b.id==='env-hist')envHist();else if(b.dataset.ev)envForm(ENVOIS.find(x=>x.id===+b.dataset.ev))});
 
+/* ---------- une fiche à plusieurs endroits : autres passages bibliques et autres catégories ---------- */
+const splitPass=s=>String(s||'').split(/\s*;\s*/).map(x=>x.trim()).filter(Boolean);
+function passOf(d){return splitPass(d.autres_passages).map(r=>({r,p:parseRef(r)})).filter(x=>x.p)}
+const placesOf=d=>Array.isArray(d.autres_places)?d.autres_places.filter(P=>Array.isArray(P)&&P[0]):[];
+let BPC=new Map();
+function bookPath(idx){   // où sont rangées les fiches de ce livre dans le classement
+ if(BPC.has(idx))return BPC.get(idx);const cnt=new Map();
+ for(const d of DATA)if(d.bib&&d.bib.idx===idx){const P=pathOf(d),k=pk(P),o=cnt.get(k);cnt.set(k,o?[o[0]+1,P]:[1,P])}
+ let best=null;for(const v of cnt.values())if(!best||v[0]>best[0])best=v;
+ const r=best?best[1]:null;BPC.set(idx,r);return r}
+const refStr=(idx,c,v1,v2)=>`${BOOKS[idx][0]} ${c},${v1}${v2&&v2!==v1?'-'+v2:''}`;
+// fiches affichées aussi dans la catégorie ouverte (copies « virtuelles » : c'est la même fiche)
+function secProxies(base){
+ if(!st.path.length)return [];BPC=new Map();const out=[];
+ for(const d of base){if(under(st.path,pathOf(d)))continue;
+  const mk=(P,extra)=>{const o=Object.create(d);Object.assign(o,{rubrique:P[0]||'',sous_rubrique:P[1]||'',section:P[2]||'',sous_section:P[3]||''},extra);out.push(o)};
+  const home=pathOf(d).filter(Boolean).slice(-1)[0]||'';
+  const pl=placesOf(d).find(P=>under(st.path,P));
+  if(pl){mk(pl,{_sec:'rangée dans '+home});continue}
+  for(const x of passOf(d)){const BP=bookPath(x.p.idx);if(BP&&under(st.path,BP)){const a=x.p.spans[0][0];
+   const bib={idx:x.p.idx,chap:Math.floor(a/1000),vers:a%1000};
+   // place dans l'ordre des versets : juste après la fiche du même livre qui précède ce verset
+   let ord=null;for(const z of DATA)if(z.bib&&under(BP,pathOf(z))&&bibCmp(z,{bib})<=0&&(ord==null||bibCmp(z,{bib:ord.bib})>0||!ord))ord=z;
+   mk(BP,{_sec:'aussi en '+x.r+' · rangée dans '+home+(d.bib?' ('+d.qui+')':''),bib,ordre:ord?ordOf(ord)+1e-6:-1});break}}}
+ return out}
+function alsoHTML(d){if(d._sec)return `<span class="secmark" title="Fiche rangée ailleurs, affichée aussi ici">↪ ${esc(d._sec)}</span>`;
+ const a=[...passOf(d).map(x=>x.r),...placesOf(d).map(P=>P[P.length-1])];return a.length?`<span class="also" title="Cette fiche apparaît aussi à ces endroits">aussi : ${esc(a.join(' ; '))}</span>`:''}
+// passages cités dans le texte (ou la référence) mais pas encore rattachés à la fiche
+function citedRefs(d){const own=[];if(d.bib&&d.bib.chap){const r=parseRef(String(d.qui).replace(/^.*?(?=(?:[1-3]\s?)?[A-Za-zÀ-ÿ]+\.?\s*\d)/,''));if(r)own.push(r)}
+ for(const x of passOf(d))own.push(x.p);
+ const out=[],txt=d.p.t+' '+d.p.r;REFRX.lastIndex=0;let m;
+ while((m=REFRX.exec(txt))){const idx=BOOK_KEY.get(bkey(m[1]));if(idx==null)continue;const c=+m[2],v1=+m[3],v2=m[4]?+m[4]:v1;if(v2<v1)continue;
+  const sp=[[c*1000+v1,c*1000+v2]];if(own.some(o=>o.idx===idx&&ovl(o.spans,sp)))continue;const r=refStr(idx,c,v1,v2);if(!out.includes(r))out.push(r)}
+ return out}
+let FPLACES=[];
+function placesDraw(){$('f-places').innerHTML=FPLACES.map((P,i)=>`<span class="pchip">${esc(P.join(' › '))}<button type="button" data-pswap="${i}" title="En faire la place principale (l’actuelle devient secondaire)">⇄</button><button type="button" data-prm="${i}" title="Retirer">×</button></span>`).join('')}
+function autresDraw(){
+ const cur=splitPass($('f-autres').value),txt=toPlain(fromEditor($('f-texte')))+' '+toPlain(fromEditor($('f-ref')));
+ const fake={p:{t:txt,r:''},qui:$('f-qui').value,autres_passages:$('f-autres').value,bib:parseBible($('f-qui').value,$('f-rub').value)};
+ const sug=citedRefs(fake);
+ $('f-autres-chips').innerHTML=cur.filter(r=>parseRef(r)).map(r=>`<span class="pchip">${esc(r)}<button type="button" data-aswap="${esc(r)}" title="En faire la place principale (l’actuelle devient secondaire)">⇄</button></span>`).join('')+
+  sug.map(r=>`<button type="button" data-aadd="${esc(r)}" title="Le texte cite ce passage : la fiche apparaîtra aussi à ces versets">+ ${esc(r)}</button>`).join('')}
+function setPathFields(P){$('f-rub').value=P[0]||'';$('f-srub').value=P[1]||'';$('f-sec').value=P[2]||'';$('f-ss').value=P[3]||'';subsFor()}
+const formPath=()=>[$('f-rub').value.trim(),$('f-srub').value.trim(),$('f-sec').value.trim(),$('f-ss').value.trim()].filter((v,i,a)=>v&&a.slice(0,i).every(Boolean));
+$('f-places').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.prm!==undefined){FPLACES.splice(+b.dataset.prm,1);placesDraw()}
+ else if(b.dataset.pswap!==undefined){const i=+b.dataset.pswap,P=FPLACES[i],old=formPath();FPLACES.splice(i,1);if(old.length)FPLACES.push(old);setPathFields(P);placesDraw();toast('Place principale : '+P.join(' › '))}});
+$('f-place-in').addEventListener('change',()=>{const v=$('f-place-in').value.trim();const n=[...NODES.values()].find(n=>n.path.join(' › ')===v);
+ if(n&&!FPLACES.some(P=>eqP(P,n.path))&&!eqP(n.path,formPath()))FPLACES.push(n.path);$('f-place-in').value='';placesDraw()});
+$('f-autres-chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.aadd){$('f-autres').value=[...splitPass($('f-autres').value),b.dataset.aadd].join(' ; ');autresDraw()}
+ else if(b.dataset.aswap){const r=b.dataset.aswap,p=parseRef(r),oldQ=$('f-qui').value.trim(),oldBib=parseBible(oldQ,$('f-rub').value);
+  const rest=splitPass($('f-autres').value).filter(x=>x!==r);if(oldBib&&oldQ)rest.unshift(oldQ);
+  $('f-qui').value=r;$('f-autres').value=rest.join(' ; ');
+  const BP=bookPath(p.idx);if(BP)setPathFields(BP);else{setPathFields(formPath().slice(0,2))}
+  autresDraw();bibHint();toast('Place principale : '+r+(BP?' ('+BP.join(' › ')+')':''))}});
+$('f-autres').addEventListener('change',autresDraw);
+{let t;$('f-texte').addEventListener('input',()=>{clearTimeout(t);t=setTimeout(autresDraw,700)})}
+// Outils › Passages cités à rattacher : bouton « Rattacher » sur la fiche
+async function attachRef(d,r){const v=[...splitPass(d.autres_passages),r].join(' ; ');
+ const {data,error}=await sb.from('citations').update({autres_passages:v}).eq('id',d.id).select().single();
+ if(error){toast('Impossible : '+(isNet(error)?'pas de connexion':error.message));return}
+ prep(data);const i=DATA.findIndex(x=>x.id===d.id);if(i>=0)DATA[i]=data;viewsHTML();run(true);toast(`Rattachée aussi à ${r}`)}
+
 /* ---------- hors ligne : copie locale (IndexedDB) + fiches en attente d'envoi ---------- */
 let DUPCONF='',OFFLINE=false,QUEUE=[],LOADED=false,cacheT=null,flushing=false;
 let IDB=null;
@@ -1762,7 +1842,9 @@ function run(keep){
  if(st.view==='trash')base=TRASH;else if(st.view==='fav')base=DATA.filter(d=>FAV.has(d.id));
  else if(L){const m=ITEMS.get(L.id)||new Map();base=DATA.filter(d=>m.has(d.id))}
  else if(st.view==='lect')base=LECT?DATA.filter(d=>LECT.match.has(d.id)):[];
- else if(st.view==='todo')base=DATA.filter(d=>todoWhy(d).length);else if(st.view==='dups')base=DATA.filter(d=>DUPG.has(d.id));
+ else if(st.view==='todo')base=DATA.filter(d=>todoWhy(d).length);
+ else if(st.view==='xref')base=DATA.filter(d=>citedRefs(d).length);else if(st.view==='dups')base=DATA.filter(d=>DUPG.has(d.id));
+ if(st.path.length&&!['trash','lect'].includes(st.view||''))base=base.concat(secProxies(base));
  res=base.filter(d=>{
   if(st.path.length&&!under(st.path,pathOf(d)))return false;
   if(st.author&&(d.qui||'(sans auteur)')!==st.author)return false;
@@ -1862,7 +1944,8 @@ function card(d,terms){
  const place=pathOf(d).filter(Boolean).join(' › ');
  return `<article class="fiche${selMode&&SEL.has(d.id)?' on':''}" data-id="${d.id}">
  ${selMode?`<label class="pick" title="Sélectionner cette fiche"><input type="checkbox" data-pick="${d.id}" ${SEL.has(d.id)?'checked':''} aria-label="Sélectionner cette fiche"></label>`:''}
- <div class="who">${FAV.has(d.id)?'<span class="star-on" title="Favori">★</span>':''}<button class="a" data-a="${esc(d.qui||'(sans auteur)')}" title="Toutes les fiches de « ${esc(d.qui||'')} »">${hl(d.qui||'Sans auteur',terms)}</button><span class="ref" title="${esc(d.p.r)}">${d.reference?fmt(d.reference,terms):''}</span>${SF()?'':`<span class="no">${st.recents&&creeT(d)?esc(new Date(creeT(d)).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}))+' · ':''}${esc(place)}</span>`}${d._tmp||d._pend?'<span class="pend">en attente d’envoi</span>':''}${st.view==='todo'?`<span class="why">manque : ${todoWhy(d).join(', ')}</span>`:''}</div>
+ <div class="who">${FAV.has(d.id)?'<span class="star-on" title="Favori">★</span>':''}<button class="a" data-a="${esc(d.qui||'(sans auteur)')}" title="Toutes les fiches de « ${esc(d.qui||'')} »">${hl(d.qui||'Sans auteur',terms)}</button><span class="ref" title="${esc(d.p.r)}">${d.reference?fmt(d.reference,terms):''}</span>${SF()?'':`<span class="no">${st.recents&&creeT(d)?esc(new Date(creeT(d)).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}))+' · ':''}${esc(place)}</span>`}${d._tmp||d._pend?'<span class="pend">en attente d’envoi</span>':''}${st.view==='todo'?`<span class="why">manque : ${todoWhy(d).join(', ')}</span>`:''}${st.view==='xref'?`<span class="why">cite : ${esc(citedRefs(d).join(' ; '))}</span>`:''}${alsoHTML(d)}</div>
+ ${st.view==='xref'&&ed?`<div class="acts-v">${citedRefs(d).map(r=>`<button data-attach="${esc(r)}">Rattacher aussi à ${esc(r)}</button>`).join('')}</div>`:''}
  ${st.view==='trash'?`<div class="trashinfo">Mise à la corbeille le ${esc(new Date(d.supprime_le).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))} — effacement définitif après 30 jours</div>`:''}
  <div class="txt${long&&!ex?' cut':''}"${ex?' hidden':''}>${d.texte?fmt(d.texte,terms):'(pas de texte)'}</div>
  ${ex?`<div class="txt ext${ex.len>ex.budget*1.2?' cut':''}" title="Extrait centré sur les passages en gras — « Lire le texte entier » pour tout voir">${ex.html}</div>`:''}
@@ -1959,7 +2042,9 @@ function openEdit(d,prefill){
  $('f-del').hidden=!d;$('f-del').dataset.sure='';$('f-del').textContent='Supprimer';$('f-hist').hidden=!d||!!d._tmp||OFFLINE;DUPCONF='';
  $('f-err').textContent='';$('f-isbn-msg').textContent='';$('f-ocr-msg').textContent='';$('kw-sug').innerHTML='';IDF=null;setTimeout(kwSuggest,50);
  $('f-meta').textContent=d&&d.modifie_le?'Dernière modification le '+new Date(d.modifie_le).toLocaleString('fr-FR')+(d.modifie_par?' par '+d.modifie_par:''):'';
- refsFor($('f-qui').value);subsFor();bibHint();
+ $('f-autres').value=src.autres_passages||'';FPLACES=placesOf(src).map(P=>[...P]);placesDraw();
+ $('dl-paths').innerHTML=[...NODES.values()].map(n=>`<option value="${esc(n.path.join(' › '))}">`).join('');
+ refsFor($('f-qui').value);subsFor();bibHint();setTimeout(autresDraw,60);
  $('dlg').showModal();
  (d||prefill?.qui?$('f-texte'):$('f-rub')).focus();
 }
@@ -2014,6 +2099,7 @@ $('edit-form').addEventListener('submit',async e=>{
  const row={};
  for(const [k,id] of Object.entries(INPUTS)){if((k==='section'&&!SEC_OK)||(k==='sous_section'&&!SS_OK))continue;const v=$(id).value.trim();row[k]=v||null}
  for(const [k,id] of Object.entries(RICH))row[k]=fromEditor($(id));
+ row.autres_passages=splitPass($('f-autres').value).join(' ; ')||null;row.autres_places=FPLACES;
  if(!row.texte){$('f-err').textContent='Le texte de la citation est obligatoire.';return}
  if(row.section&&!row.sous_rubrique){$('f-err').textContent='Indiquez une sous-rubrique avant la section.';return}
  if(row.sous_section&&!row.section){$('f-err').textContent='Indiquez une section avant la sous-section.';return}
@@ -2714,6 +2800,7 @@ $('list').addEventListener('click',e=>{
   for(const i of ids)all?SEL.delete(i):SEL.add(i);updSel();run(true);return}
  const b=e.target.closest('button[data-x]');if(!b)return;
  const id=+b.closest('.fiche').dataset.id,d=DATA.find(x=>x.id===id)||TRASH.find(x=>x.id===id);if(!d)return;const L=listeOf(st.view);
+ if(b.dataset.attach){attachRef(d,b.dataset.attach);return}
  if(b.dataset.x==='fav')favToggle(d);
  else if(b.dataset.x==='note')noteEdit(d,b.closest('.fiche'));
  else if(b.dataset.x==='read'){const i=res.indexOf(d);readerOpen(i>=0?res:[d],Math.max(0,i))}
