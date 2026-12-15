@@ -1652,8 +1652,10 @@ let CW=0;
 function estimCPL(){const L=$('list');if(!L)return;
  if(!CW||CW<6.5){const c=document.createElement('canvas').getContext('2d');c.font="400 18px 'EB Garamond',Georgia,serif";const t='Remercier signifie s’accepter débiteur, se reconnaître dépendant ; c’est laisser Dieu être Dieu. ';CW=c.measureText(t).width/t.length}
  const w=L.clientWidth*(innerWidth<=860?1:0.75);CPL=Math.max(28,Math.min(w,110*CW*1.1)/CW*0.96)}
+// Citation longue : extrait de ~8 lignes autour des mots cherchés (toujours visibles) et des passages en gras
 function boldExtract(d,terms){
- if(!d.texte||!/<b>/i.test(d.texte))return null;
+ const T0=terms&&terms.length;
+ if(!d.texte||!/<b>/i.test(d.texte)&&!T0)return null;
  const body=parse(d.texte),nodes=[],tw=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let T='',n;
  while(n=tw.nextNode()){nodes.push([n,T.length]);T+=n.nodeValue}
  const pos=o=>{for(let k=nodes.length-1;k>=0;k--)if(nodes[k][1]<=o)return [nodes[k][0],Math.min(o-nodes[k][1],nodes[k][0].nodeValue.length)];return [nodes[0][0],0]};
@@ -1661,10 +1663,18 @@ function boldExtract(d,terms){
  // plages en gras (fusionnées si seulement séparées par de la ponctuation/espaces)
  let B=[...body.querySelectorAll('b')].filter(b=>!b.parentElement.closest('b')&&b.textContent.trim()).map(b=>{const a=off(b);return [a,a+b.textContent.length]}).filter(r=>r[0]>=0).sort((x,y)=>x[0]-y[0]);
  B=B.reduce((m,r)=>{const l=m[m.length-1];if(l&&!/[\p{L}\p{N}]/u.test(T.slice(l[1],r[0])))l[1]=Math.max(l[1],r[1]);else m.push(r);return m},[]);
- const bl=B.reduce((a,r)=>a+r[1]-r[0],0);
- if(bl<25||bl>T.length*0.8)return null;
+ let bl=B.reduce((a,r)=>a+r[1]-r[0],0);
+ if(bl<25||bl>T.length*0.8){B=[];bl=0}   // gras absent, trop court ou presque partout : on l'ignore
+ // mots cherchés présents dans le texte (3 premières occurrences de chacun)
+ const H=[];if(T0){const nT=norm(T);if(nT.length===T.length)for(const t of terms){if(typeof t!=='string'||t.length<2)continue;let i=-1,k=0;while(k<3&&(i=nT.indexOf(t,i+1))>=0){H.push([i,i+t.length]);k++}}}
+ if(!B.length&&!H.length)return null;
  const budget=Math.round(CPL*7.1);
  if(T.length<=budget*1.1)return null;   // tient presque en entier : texte normal
+ if(!B.length&&H.every(r=>r[1]<budget*0.8))return null;   // les mots cherchés sont déjà au début : texte normal
+ const merge=L=>L.sort((x,y)=>x[0]-y[0]).reduce((m,r)=>{const l=m[m.length-1];if(l&&r[0]<=l[1]+12)l[1]=Math.max(l[1],r[1]);else m.push([...r]);return m},[]);
+ // points d'ancrage : les mots cherchés d'abord, puis le gras tant qu'il tient dans la place
+ let A=merge(H.map(r=>[...r]));{let used=A.reduce((x,r)=>x+r[1]-r[0],0);for(const r of B){if(used+r[1]-r[0]>budget*0.85&&A.length)break;A.push([...r]);used+=r[1]-r[0]}A=merge(A)}
+ B=A;bl=A.reduce((a,r)=>a+r[1]-r[0],0);
  let W;
  if(bl>=budget*0.85)W=B.map(r=>[...r]);   // beaucoup de gras : le gras seul
  else{
@@ -1831,6 +1841,9 @@ for(const tb of document.querySelectorAll('.tb'))tb.addEventListener('mousedown'
  const ed=$(tb.dataset.for);if(document.activeElement!==ed)ed.focus();
  document.execCommand('styleWithCSS',false,false);document.execCommand(b.dataset.cmd,false,null);
 });
+// correction automatique et majuscules en début de phrase du clavier du téléphone, en français
+for(const id of Object.values(RICH)){const el=$(id);el.spellcheck=true;el.setAttribute('spellcheck','true');el.setAttribute('autocorrect','on');el.setAttribute('autocapitalize','sentences');el.setAttribute('lang','fr');el.setAttribute('inputmode','text')}
+for(const id of ['f-qui','f-kw']){const el=$(id);if(el){el.setAttribute('autocorrect','on');el.setAttribute('autocapitalize',id==='f-qui'?'words':'off');el.setAttribute('spellcheck','true')}}
 for(const id of Object.values(RICH))$(id).addEventListener('paste',e=>{
  e.preventDefault();const cd=e.clipboardData;const h=cd.getData('text/html');
  if(h){document.execCommand('insertHTML',false,tidy(fmt(h)).replace(/\n/g,'<br>'))}
