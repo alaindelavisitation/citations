@@ -1415,7 +1415,7 @@ function envForm(e){ECUR=e;const D=e.id?EDESTS.filter(d=>d.envoi_id===e.id):[];
    <div><label for="ev-lit">Selon la liturgie</label><select id="ev-lit">${Object.entries(LITURGIE).map(([k,v])=>`<option value="${k}" ${(e.liturgie||'non')===k?'selected':''}>${v}</option>`).join('')}</select></div>
    <div><label for="ev-nb">Citations par envoi</label><select id="ev-nb">${[1,2,3].map(n=>`<option ${(e.nb||1)===n?'selected':''}>${n}</option>`).join('')}</select></div>
    <div><label for="ev-max">Longueur</label><select id="ev-max">${[[0,'Toutes, même longues'],[1500,'Pas plus d’une page (≈ 1 500 signes)'],[700,'Courtes seulement (≈ 8 lignes)']].map(([v,t])=>`<option value="${v}" ${(e.max_len||0)===v?'selected':''}>${t}</option>`).join('')}</select></div></div>
-  <div class="hint">« Selon la liturgie » : chaque envoi commence par une citation liée aux lectures de la messe (cherchée dans tout le fichier), puis complète avec la source choisie.</div>
+  <div class="hint">« Selon la liturgie » : chaque envoi commence par une citation liée aux lectures de la messe, cherchée dans tout le fichier — de préférence une que la personne n’a jamais reçue, sinon celle qu’elle a reçue il y a le plus longtemps — puis complète avec la source choisie.</div>
  </fieldset>
  <fieldset><legend>Quand</legend>
   <div class="rad"><label><input type="radio" name="ev-freq" value="jours" ${e.freq!=='mois'?'checked':''}> Certains jours de la semaine</label><label><input type="radio" name="ev-freq" value="mois" ${e.freq==='mois'?'checked':''}> Une fois par mois</label></div>

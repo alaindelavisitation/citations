@@ -227,16 +227,21 @@ def source_de(e, cites, items, cat_rang):
 
 
 def choisir(e, email, cites, items, cat_rang, envoyees, lectures):
-    deja = envoyees.get(email.lower(), set())
+    deja = envoyees.get(email.lower(), {})          # citation -> date du dernier envoi à cette personne
     maxl = int(e.get('max_len') or 0)
-    ok = lambda c: c['id'] not in deja and (not maxl or len(plain(c.get('texte'))) <= maxl) and plain(c.get('texte')).strip()
+    lisible = lambda c: (not maxl or len(plain(c.get('texte'))) <= maxl) and plain(c.get('texte')).strip()
+    ok = lambda c: c['id'] not in deja and lisible(c)
     choix = []
     if lectures:
-        lv = [(niveau_liturgie(c, lectures), c) for c in cites if ok(c)]
+        lv = [(niveau_liturgie(c, lectures), c) for c in cites if lisible(c)]
         lv = [x for x in lv if x[0]]
-        if lv:
+        neuves = [x for x in lv if x[1]['id'] not in deja]
+        if neuves:      # de préférence une citation liée aux lectures jamais envoyée à cette personne
+            b = min(x[0] for x in neuves)
+            choix.append(random.choice([c for l, c in neuves if l == b]))
+        elif lv:        # sinon une « ancienne » quand même : la plus pertinente, envoyée il y a le plus longtemps
             b = min(x[0] for x in lv)
-            choix.append(random.choice([c for l, c in lv if l == b]))
+            choix.append(min((c for l, c in lv if l == b), key=lambda c: deja.get(c['id'], '')))
     src = [c for c in source_de(e, cites, items, cat_rang) if ok(c) and c not in choix]
     reste = max(0, int(e.get('nb') or 1) - len(choix))
     if e.get('ordre') == 'classement':
@@ -330,7 +335,8 @@ def main():
             cat_rang[tuple(ch)] = k.get('ordre') or 0
     envoyees = {}
     for l in D['log']:
-        envoyees.setdefault(l['email'].lower(), set()).add(l['citation_id'])
+        dd = envoyees.setdefault(l['email'].lower(), {})
+        dd[l['citation_id']] = max(dd.get(l['citation_id'], ''), l.get('le') or '')
     dests = D['destinataires']
     lect_cache = {}
 
@@ -381,7 +387,7 @@ def main():
                 n_env += 1
                 for c in cits:
                     log.append({'envoi_id': e['id'], 'email': d['email'].lower(), 'citation_id': c['id']})
-                    envoyees.setdefault(d['email'].lower(), set()).add(c['id'])
+                    envoyees.setdefault(d['email'].lower(), {})[c['id']] = now.isoformat()
             maj.append({'id': e['id'], 'dernier_envoi': now.date().isoformat()})
     rpc(url, key, 'envois_noter', {'p_cle': cle, 'p_log': log, 'p_envois': maj, 'p_prevenus': prevenus})
     print(f'{len(a_faire)} envoi(s) traité(s), {n_env} e-mail(s) envoyé(s), {len(essais)} essai(s).')
