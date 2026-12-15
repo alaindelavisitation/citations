@@ -180,6 +180,8 @@ mark{background:var(--mark);color:inherit;border-radius:2px}
 #dlg-env input[type=checkbox],#dlg-env input[type=radio]{width:auto;min-height:auto}
 #dlg-env .cats{max-height:230px;overflow:auto;border:1px solid var(--rule);border-radius:8px;padding:6px 8px;font:400 14px/1.6 Inter,sans-serif}
 #dlg-env .cats label{display:flex;gap:6px;align-items:center;margin:0;font-weight:400}
+#dlg-env .ctr{display:flex;align-items:center;gap:2px}
+#dlg-env .ctt{all:unset;cursor:pointer;width:18px;text-align:center;color:var(--mute);font-size:12px;flex:none}
 #dlg-env .hint{font:400 12.5px/1.4 Inter,sans-serif;color:var(--mute);margin-top:4px}
 #dlg-env .prev{border:1px solid var(--rule);border-radius:8px;margin-top:10px;max-height:60vh;overflow:auto}
 @media(max-width:600px){#dlg-env .two{grid-template-columns:1fr}}
@@ -1368,7 +1370,7 @@ let ENVOIS=[],EDESTS=[],ECUR=null;
 const JOURS=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'];
 const LITURGIE={non:'Non',dimanche:'Oui — lectures du dimanche suivant',jour:'Oui — lectures du jour de l’envoi'};
 function envSummary(e){const fr=e.freq==='mois'?`chaque mois le ${e.jour_mois}`:(e.jours||[]).length===7?'chaque jour':(e.jours||[]).map(j=>JOURS[j-1]).join(', ');
- const src=e.source==='liste'?'liste « '+(LISTES.find(l=>l.id===e.liste_id)?.nom||'?')+' »':e.source==='auteurs'?(e.auteurs||[]).join(', '):(e.cats||[]).map(p=>p.join(' › ')).join(' ; ');
+ const src=e.source==='liste'?'liste « '+(LISTES.find(l=>l.id===e.liste_id)?.nom||'?')+' »':e.source==='auteurs'?(e.auteurs||[]).join(', '):(e.cats||[]).map(p=>p.join(' › ')).join(' ; ')+((e.exclus||[]).length?' (sauf '+(e.exclus).map(p=>p[p.length-1]).join(', ')+')':'');
  return `${fr}, vers ${e.heure} h · ${e.nb} citation${e.nb>1?'s':''} ${e.ordre==='hasard'?'au hasard':'dans l’ordre'} · ${src||'aucune source'}${e.liturgie!=='non'?' · selon la liturgie':''}`}
 async function envLoad(){const [a,b]=await Promise.all([sb.from('envois').select('*').order('id'),sb.from('envoi_destinataires').select('*').order('id')]);
  if(a.error||b.error)throw (a.error||b.error);ENVOIS=a.data;EDESTS=b.data}
@@ -1379,9 +1381,21 @@ function envList(){$('env-title').textContent='Envois de citations par e-mail';
   (ENVOIS.length?ENVOIS.map(e=>{const D=EDESTS.filter(d=>d.envoi_id===e.id),act=D.filter(d=>d.actif).length;
    return `<div class="ev-row"><div><b>${esc(e.nom)}</b> ${e.actif?'':'<span class="why">en pause</span>'}<br><span class="meta">${esc(envSummary(e))}<br>${act} destinataire${act>1?'s':''}${D.length>act?` (+${D.length-act} désinscrit${D.length-act>1?'s':''})`:''}${e.dernier_envoi?' · dernier envoi le '+esc(new Date(e.dernier_envoi+'T12:00').toLocaleDateString('fr-FR')):''}</span></div><button type="button" data-ev="${e.id}">Modifier</button></div>`}).join(''):'<p class="meta">Aucun envoi pour l’instant.</p>')+
   `<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="pri" id="env-new">+ Nouvel envoi</button><button type="button" id="env-hist">Historique des envois</button></div>`}
-function catChecks(sel){const has=P=>sel.some(q=>eqP(q,P));
- const walk=(nodes,depth)=>nodes.map(n=>`<label style="padding-left:${depth*18}px"><input type="checkbox" data-cat='${esc(JSON.stringify(n.path))}' ${has(n.path)?'checked':''}> ${esc(n.name)} <span class="meta">(${n.n})</span></label>`+(depth<1?walk(n.kids,depth+1):'')).join('');
+// Arbre des catégories à cocher : cocher une catégorie coche tout ce qu'elle contient ; on peut ensuite décocher des sous-catégories.
+// Enregistré sous forme de catégories incluses (cats) et de sous-catégories exclues (exclus) : la plus précise l'emporte.
+function catIn(path,inc,exc){let best=-1,ok=false;for(const q of inc)if(under(q,path)&&q.length>best){best=q.length;ok=true}for(const q of exc)if(under(q,path)&&q.length>best){best=q.length;ok=false}return ok}
+function catChecks(inc,exc){
+ const all=n=>[n,...n.kids.flatMap(all)];
+ const walk=(nodes,depth)=>nodes.map(n=>{const on=catIn(n.path,inc,exc),k=n.kids.length;
+  const mixed=k&&all(n).some(x=>catIn(x.path,inc,exc)!==on);
+  return `<div class="ct"><div class="ctr" style="padding-left:${depth*16}px">${k?`<button type="button" class="ctt" aria-expanded="${mixed}" title="Afficher les sous-catégories">${mixed?'▾':'▸'}</button>`:'<span class="ctt"></span>'}<label><input type="checkbox" data-cat='${esc(JSON.stringify(n.path))}' ${on?'checked':''}> ${esc(n.name)} <span class="meta">(${n.n})</span></label></div>${k?`<div class="ctk"${mixed?'':' hidden'}>${walk(n.kids,depth+1)}</div>`:''}</div>`}).join('');
  return walk(TREE,0)}
+function catMixed(box){   // case « à moitié » quand les sous-catégories ne suivent pas
+ box.querySelectorAll('.ct').forEach(ct=>{const me=ct.querySelector(':scope>.ctr input'),sub=[...ct.querySelectorAll(':scope>.ctk input')];me.indeterminate=sub.some(x=>x.checked!==me.checked)})}
+function catRead(box){const inc=[],exc=[];
+ const walk=(ct,parentOn)=>{const me=ct.querySelector(':scope>.ctr input'),on=me.checked,P=JSON.parse(me.dataset.cat);
+  if(on&&!parentOn)inc.push(P);if(!on&&parentOn)exc.push(P);ct.querySelectorAll(':scope>.ctk>.ct').forEach(c=>walk(c,on))};
+ box.querySelectorAll(':scope>.ct').forEach(c=>walk(c,false));return {inc,exc}}
 function envForm(e){ECUR=e;const D=e.id?EDESTS.filter(d=>d.envoi_id===e.id):[];
  const auteurs=[...new Set(DATA.map(d=>d.qui).filter(q=>q&&!parseBible(q,'')))].sort((a,b)=>a.localeCompare(b,'fr'));
  $('env-title').textContent=e.id?'Modifier l’envoi':'Nouvel envoi';
@@ -1394,7 +1408,7 @@ function envForm(e){ECUR=e;const D=e.id?EDESTS.filter(d=>d.envoi_id===e.id):[];
  </fieldset>
  <fieldset><legend>Quelles citations</legend>
   <div class="rad"><label><input type="radio" name="ev-src" value="cats" ${(e.source||'cats')==='cats'?'checked':''}> Catégories</label><label><input type="radio" name="ev-src" value="auteurs" ${e.source==='auteurs'?'checked':''}> Auteurs</label><label><input type="radio" name="ev-src" value="liste" ${e.source==='liste'?'checked':''}> Une de mes listes</label></div>
-  <div id="ev-s-cats" class="cats">${catChecks(e.cats||[])}</div>
+  <div id="ev-s-cats" class="cats">${catChecks(e.cats||[],e.exclus||[])}</div>
   <div id="ev-s-auteurs"><input id="ev-aut-q" type="search" placeholder="Filtrer les auteurs…" style="margin-bottom:6px"><div class="cats" id="ev-aut">${auteurs.map(a=>`<label><input type="checkbox" value="${esc(a)}" ${(e.auteurs||[]).includes(a)?'checked':''}> ${esc(a)}</label>`).join('')}</div></div>
   <div id="ev-s-liste"><select id="ev-liste">${LISTES.map(l=>`<option value="${l.id}" ${e.liste_id===l.id?'selected':''}>${esc(l.nom)}</option>`).join('')||'<option value="">(aucune liste : créez-en une dans « Mes listes »)</option>'}</select></div>
   <div class="two" style="margin-top:10px"><div><label for="ev-ordre">Ordre</label><select id="ev-ordre"><option value="hasard" ${e.ordre!=='classement'?'selected':''}>Au hasard</option><option value="classement" ${e.ordre==='classement'?'selected':''}>Dans l’ordre (du classement, ou de la liste)</option></select></div>
@@ -1422,7 +1436,10 @@ function envForm(e){ECUR=e;const D=e.id?EDESTS.filter(d=>d.envoi_id===e.id):[];
  </form>`;
  const srcShow=()=>{const v=document.querySelector('input[name=ev-src]:checked').value;for(const k of ['cats','auteurs','liste'])$('ev-s-'+k).hidden=v!==k};
  const frqShow=()=>{const v=document.querySelector('input[name=ev-freq]:checked').value;$('ev-jours').hidden=v!=='jours';$('ev-mois').hidden=v!=='mois'};
- srcShow();frqShow();
+ srcShow();frqShow();catMixed($('ev-s-cats'));
+ $('ev-s-cats').addEventListener('change',ev=>{const i=ev.target.closest('input[data-cat]');if(!i)return;
+  i.closest('.ct').querySelectorAll(':scope>.ctk input').forEach(x=>x.checked=i.checked);catMixed($('ev-s-cats'))});
+ $('ev-s-cats').addEventListener('click',ev=>{const b=ev.target.closest('.ctt');if(!b||b.tagName!=='BUTTON')return;const k=b.closest('.ct').querySelector(':scope>.ctk');k.hidden=!k.hidden;b.textContent=k.hidden?'▸':'▾';b.setAttribute('aria-expanded',String(!k.hidden))});
  $('env-form').addEventListener('change',e2=>{if(e2.target.name==='ev-src')srcShow();if(e2.target.name==='ev-freq')frqShow()});
  $('ev-aut-q').addEventListener('input',()=>{const q=norm($('ev-aut-q').value);$('ev-aut').querySelectorAll('label').forEach(l=>l.hidden=!!q&&!norm(l.textContent).includes(q))});
  $('ev-back').addEventListener('click',envList);
@@ -1436,7 +1453,7 @@ function parseDests(t){const out=[],bad=[];for(const line of String(t).split(/\n
   if(m)out.push({nom:m[1].replace(/^["']|["']$/g,'').trim(),email:m[2].toLowerCase()});else bad.push(l)}return {out,bad}}
 function envRead(){const q=s=>document.querySelector(s);
  return {nom:$('ev-nom').value.trim(),actif:$('ev-actif').checked,source:q('input[name=ev-src]:checked').value,
-  cats:[...$('ev-s-cats').querySelectorAll('input:checked')].map(i=>JSON.parse(i.dataset.cat)),
+  cats:catRead($('ev-s-cats')).inc,exclus:catRead($('ev-s-cats')).exc,
   auteurs:[...$('ev-aut').querySelectorAll('input:checked')].map(i=>i.value),liste_id:+$('ev-liste').value||null,
   ordre:$('ev-ordre').value,liturgie:$('ev-lit').value,nb:+$('ev-nb').value,max_len:+$('ev-max').value,
   freq:q('input[name=ev-freq]:checked').value,jours:[...$('ev-jours').querySelectorAll('input:checked')].map(i=>+i.value),jour_mois:Math.min(31,Math.max(1,+$('ev-jm').value||1)),
@@ -1459,7 +1476,7 @@ async function envSave(ev){ev.preventDefault();const e=envRead(),{out,bad}=parse
  const reins=out.filter(d=>old.some(o=>o.email===d.email&&!o.actif));
  await envLoad();envList();toast('Envoi enregistré'+(reins.length?` (${reins.length} personne(s) désinscrite(s) n’ont pas été réinscrites)`:''))}
 function envPreview(e){const P=e.source==='liste'?(()=>{const m=ITEMS.get(e.liste_id)||new Map();return DATA.filter(d=>m.has(d.id)).sort((a,b)=>m.get(a.id)-m.get(b.id))})():
-  e.source==='auteurs'?DATA.filter(d=>e.auteurs.includes(d.qui)):DATA.filter(d=>e.cats.some(p=>under(p,pathOf(d))));
+  e.source==='auteurs'?DATA.filter(d=>e.auteurs.includes(d.qui)):DATA.filter(d=>catIn(pathOf(d),e.cats,e.exclus||[]));
  const L=P.filter(d=>!e.max_len||d.p.t.length<=e.max_len);
  const pick=e.ordre==='classement'?L.slice(0,e.nb):[...L].sort(()=>Math.random()-.5).slice(0,e.nb);
  const cit=d=>`<div style="margin:22px 0;padding:0 0 0 18px;border-left:3px solid #b08a2e"><div style="font:19px/1.55 Georgia,serif;color:#1d1b16;text-align:justify;white-space:pre-line">${fmt(d.texte)}</div><div style="margin-top:12px;font:15px/1.4 Georgia,serif;color:#444"><b>${esc(d.qui||'')}</b>${d.reference?' — '+fmt(d.reference):''}</div></div>`;

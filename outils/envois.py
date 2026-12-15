@@ -208,8 +208,16 @@ def source_de(e, cites, items, cat_rang):
         A = {norm(a) for a in (e.get('auteurs') or [])}
         L = [c for c in cites if norm(c.get('qui')) in A]
     else:
-        P = [p for p in (e.get('cats') or []) if p]
-        L = [c for c in cites if any(chemin(c)[:len(p)] == p for p in P)]
+        inc = [p for p in (e.get('cats') or []) if p]
+        exc = [p for p in (e.get('exclus') or []) if p]
+
+        def dedans(ch):   # la catégorie cochée ou décochée la plus précise l'emporte
+            best, ok = -1, False
+            for p, v in [(p, True) for p in inc] + [(p, False) for p in exc]:
+                if ch[:len(p)] == p and len(p) > best:
+                    best, ok = len(p), v
+            return ok
+        L = [c for c in cites if dedans(chemin(c))]
 
     def cle(c):
         ch = chemin(c)
