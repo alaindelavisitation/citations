@@ -1,50 +1,4 @@
 {
-"2026-12-13": {
-"informations": {
-"date": "2026-12-13",
-"zone": "romain",
-"couleur": "rose",
-"annee": "B",
-"temps_liturgique": "avent",
-"semaine": "3ème Semaine de l'Avent",
-"jour": "dimanche",
-"jour_liturgique_nom": "3ème Dimanche de l'Avent, de Gaudete (semaine III du Psautier)",
-"fete": "",
-"degre": "",
-"ligne1": "3ème Dimanche de l'Avent, de Gaudete (semaine III du Psautier)",
-"ligne2": "",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Is 61, 1-2a.10-11",
-"titre": "« Je tressaille de joie dans le Seigneur »"
-},
-{
-"type": "cantique",
-"ref": "Lc 1, 46b-48, 49-50, 53-54",
-"titre": null
-},
-{
-"type": "lecture_2",
-"ref": "1 Th 5, 16-24",
-"titre": "« Que votre esprit, votre âme et votre corps soient gardés pour la venue du Seigneur »"
-},
-{
-"type": "evangile",
-"ref": "Jn 1, 6-8.19-28",
-"titre": "« Au milieu de vous se tient celui que vous ne connaissez pas »"
-}
-]
-}
-]
-},
 "2026-12-14": {
 "informations": {
 "date": "2026-12-14",
@@ -378,6 +332,47 @@
 "type": "evangile",
 "ref": "Lc 1, 39-45",
 "titre": "« D’où m’est-il donné que la mère de mon Seigneur vienne jusqu’à moi ? »"
+}
+]
+}
+]
+},
+"2026-12-22": {
+"informations": {
+"date": "2026-12-22",
+"zone": "romain",
+"couleur": "violet",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "22 décembre",
+"fete": "",
+"degre": "Férie de l'Avent",
+"ligne1": "22 décembre",
+"ligne2": "",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 S 1, 24-28",
+"titre": "Anne rend grâce pour la naissance de son fils Samuel"
+},
+{
+"type": "cantique",
+"ref": "1 S 2, 1, 4-5ab, 6-7, 8abcd",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Lc 1, 46-56",
+"titre": "« Le Puissant fit pour moi des merveilles »"
 }
 ]
 }
@@ -760,6 +755,47 @@
 "type": "evangile",
 "ref": "Lc 2, 22-35",
 "titre": "« Lumière qui se révèle aux nations »"
+}
+]
+}
+]
+},
+"2026-12-30": {
+"informations": {
+"date": "2026-12-30",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "6ème jour dans l'octave de Noël",
+"fete": "",
+"degre": "",
+"ligne1": "6ème jour dans l'octave de Noël",
+"ligne2": "",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 2, 12-17",
+"titre": "« Celui qui fait la volonté de Dieu demeure pour toujours »"
+},
+{
+"type": "psaume",
+"ref": "Ps 95 (96), 7-8a, 8b-9, 10",
+"titre": ""
+},
+{
+"type": "evangile",
+"ref": "Lc 2, 36-40",
+"titre": "« Elle parlait de l’enfant à tous ceux qui attendaient la délivrance de Jérusalem »"
 }
 ]
 }
