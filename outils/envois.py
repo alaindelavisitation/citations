@@ -4,6 +4,7 @@ Lancé chaque heure par GitHub (.github/workflows/envois.yml).
 Pour chaque envoi actif dont c'est le jour et l'heure (heure de Paris) :
   - choisit pour chaque destinataire une ou plusieurs citations jamais envoyées à cette personne
     (au hasard ou dans l'ordre), dans la source choisie : catégories, une liste ou des auteurs ;
+    si plusieurs catégories sont cochées, une citation par catégorie (les moins récemment servies d'abord) ;
   - si « selon la liturgie » est demandé, prend d'abord une citation liée aux lectures de la messe
     (du jour ou du dimanche suivant, d'après l'AELF), cherchée dans tout le fichier ;
   - envoie un e-mail à chacun (jamais de copie groupée), avec un lien de désinscription ;
@@ -253,7 +254,37 @@ def choisir(e, email, cites, items, cat_rang, envoyees, lectures):
             choix.append(min((c for l, c in lv if l == b), key=lambda c: deja.get(c['id'], '')))
     src = [c for c in source_de(e, cites, items, cat_rang) if ok(c) and c not in choix]
     reste = max(0, int(e.get('nb') or 1) - len(choix))
-    if e.get('ordre') == 'classement':
+    inc = [p for p in (e.get('cats') or []) if p] if (e.get('source') or 'cats') == 'cats' else []
+    if len(inc) > 1:
+        # plusieurs catégories : une citation par catégorie (ex. une en Bible, une du Carmel, une en vie spirituelle)
+        def groupe(c):
+            for ch in [chemin(c)] + [list(q) + [''] * (4 - len(q)) for q in (c.get('autres_places') or []) if q]:
+                m = [i for i, p in enumerate(inc) if ch[:len(p)] == p]
+                if m:
+                    return max(m, key=lambda i: len(inc[i]))   # la catégorie cochée la plus précise
+            return None
+        G = {}
+        for c in src:
+            G.setdefault(groupe(c), []).append(c)
+        servis = {groupe(c) for c in choix}
+        # dernier envoi à cette personne dans chaque catégorie : les catégories servies il y a le plus longtemps d'abord
+        dernier = {}
+        for c in cites:
+            if c['id'] in deja:
+                g = groupe(c)
+                dernier[g] = max(dernier.get(g, ''), deja[c['id']])
+        while reste and any(G.values()):
+            gs = [g for g in G if G[g]]
+            libres = [g for g in gs if g not in servis] or gs
+            random.shuffle(libres)
+            g = min(libres, key=lambda g: dernier.get(g, ''))
+            c = G[g].pop(0) if e.get('ordre') == 'classement' else G[g].pop(random.randrange(len(G[g])))
+            choix.append(c); servis.add(g); reste -= 1
+            if len(servis) >= len(gs):
+                servis = set()   # chaque catégorie a eu sa citation : on recommence un tour
+        lit = choix[:1] if lectures and choix and choix[0] not in src else []
+        choix = lit + sorted(choix[len(lit):], key=lambda c: 99 if groupe(c) is None else groupe(c))
+    elif e.get('ordre') == 'classement':
         choix += src[:reste]
     else:
         choix += random.sample(src, min(reste, len(src)))

@@ -1518,12 +1518,17 @@ async function envSave(ev){ev.preventDefault();const e=envRead(),{out,bad}=parse
 function envPreview(e){const P=e.source==='liste'?(()=>{const m=ITEMS.get(e.liste_id)||new Map();return DATA.filter(d=>m.has(d.id)).sort((a,b)=>m.get(a.id)-m.get(b.id))})():
   e.source==='auteurs'?DATA.filter(d=>e.auteurs.includes(d.qui)):DATA.filter(d=>catIn(pathOf(d),e.cats,e.exclus||[]));
  const L=P.filter(d=>!e.max_len||d.p.t.length<=e.max_len);
- const pick=e.ordre==='classement'?L.slice(0,e.nb):[...L].sort(()=>Math.random()-.5).slice(0,e.nb);
- const cit=d=>`<div style="margin:22px 0;padding:0 0 0 18px;border-left:3px solid #b08a2e"><div style="font:19px/1.55 Georgia,serif;color:#1d1b16;text-align:justify;white-space:pre-line">${fmt(d.texte)}</div><div style="margin-top:12px;font:15px/1.4 Georgia,serif;color:#444"><b>${esc(d.qui||'')}</b>${d.reference?' — '+fmt(d.reference):''}</div></div>`;
+ let pick;
+ if(e.source!=='liste'&&e.source!=='auteurs'&&(e.cats||[]).length>1){   // une citation par catégorie cochée
+  const grp=d=>{let g=-1;e.cats.forEach((q,i)=>{if(under(q,pathOf(d))&&(g<0||q.length>e.cats[g].length))g=i});return g};
+  const G=e.cats.map((_,i)=>L.filter(d=>grp(d)===i));if(e.ordre!=='classement')G.forEach(a=>a.sort(()=>Math.random()-.5));
+  pick=[];for(let k=0;pick.length<e.nb&&G.some(a=>a.length);k++){const a=G[k%G.length];if(a.length)pick.push(a.shift())}}
+ else pick=e.ordre==='classement'?L.slice(0,e.nb):[...L].sort(()=>Math.random()-.5).slice(0,e.nb);
+ const cit=d=>`<div style="margin:22px 0;padding:0 0 0 18px;border-left:3px solid #b08a2e"><div style="font:16px/1.5 Georgia,serif;color:#1d1b16;text-align:justify;white-space:pre-line">${fmt(d.texte)}</div><div style="margin-top:10px;font:14px/1.4 Georgia,serif;color:#444"><b>${esc(d.qui||'')}</b>${d.reference?' — '+fmt(d.reference):''}</div></div>`;
  $('ev-preview').innerHTML=`<p class="meta" style="margin:14px 0 4px">${L.length} citation${L.length>1?'s':''} dans la source${e.liturgie!=='non'?' (plus, en tête, une citation liée aux lectures)':''}. Exemple d’e-mail :</p>
   <div class="prev"><div style="background:#f6f3ec;padding:6px"><div style="max-width:620px;margin:0 auto;padding:22px;background:#fffdf8"><div style="font:13px Arial,sans-serif;color:#666;margin-bottom:8px">Objet : <b>${esc(e.objet)}</b></div>
   ${e.intro?`<div style="font:16px/1.5 Georgia,serif;color:#333;white-space:pre-line">${esc(e.intro)}</div>`:''}${pick.map(cit).join('')||'<p>(aucune citation dans la source)</p>'}${e.signature?`<div style="font:16px/1.5 Georgia,serif;color:#333;margin-top:18px;white-space:pre-line">${esc(e.signature)}</div>`:''}
-  <div style="margin-top:28px;padding-top:10px;border-top:1px solid #e4dccb;font:12px/1.5 Arial,sans-serif;color:#888">Vous recevez ces citations parce qu’on vous a inscrit à « ${esc(e.nom)} ». <u>Ne plus recevoir ces envois</u>.</div></div></div></div>`;
+  <div style="margin-top:28px;padding-top:10px;border-top:1px solid #e4dccb;font:12px/1.5 Arial,sans-serif;color:#888">Vous recevez ces citations parce qu’on vous a inscrit à « ${esc(e.nom)} ». Message automatique : merci de ne pas y répondre. <u>Ne plus recevoir ces envois</u>.</div></div></div></div>`;
  $('ev-preview').scrollIntoView({behavior:'smooth',block:'start'})}
 async function envHist(){$('env-title').textContent='Historique des envois';$('env-body').innerHTML='<p class="meta">Chargement…</p>';
  const {data,error}=await sb.from('envois_log').select('*').order('le',{ascending:false}).limit(200);
