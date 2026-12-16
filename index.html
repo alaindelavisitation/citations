@@ -976,7 +976,7 @@ function takeShared(){let p=null;try{p=JSON.parse(sessionStorage.getItem('partag
 /* ---------- lectures de la messe (AELF) ---------- */
 let LECT=null;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const TYPES={lecture_1:'Première lecture',lecture_2:'Deuxième lecture',lecture_3:'Troisième lecture',lecture_4:'Quatrième lecture',lecture_5:'Cinquième lecture',lecture_6:'Sixième lecture',lecture_7:'Septième lecture',psaume:'Psaume',cantique:'Cantique',epitre:'Épître',evangile:'Évangile',sequence:'Séquence'};
+const TYPES={lecture_1:'Première lecture',lecture_2:'Deuxième lecture',lecture_3:'Troisième lecture',lecture_4:'Quatrième lecture',lecture_5:'Cinquième lecture',lecture_6:'Sixième lecture',lecture_7:'Septième lecture',lecture:'Lecture',psaume:'Psaume',cantique:'Cantique',epitre:'Épître',evangile:'Évangile',sequence:'Séquence'};
 // « Is 61, 1-2a.10-11 », « Ps 71 (72), 1-2, 7-8 », « Mt 26, 14 – 27, 66 » → {idx, spans:[[début,fin]]} (position = chapitre*1000+verset)
 function parseRef(ref){
  const m=String(ref||'').trim().match(/^((?:[1-3]\s?)?[A-Za-zÀ-ÿ]+)\.?\s*(.*)$/);if(!m)return null;
@@ -1168,6 +1168,26 @@ function lectMatch(R){
    if(!best)continue;
    const o=m.get(d.id);if(!o||LPRI[best]<LPRI[o.lvl])m.set(d.id,{g,lvl:best})}});
  return m}
+/* ---------- propre des Carmes déchaux (France) : remplace les lectures AELF ces jours-là ---------- */
+// [type, référence, remarque]. Solennités : célébrées même un dimanche ; fêtes : cèdent au dimanche.
+const CARMEL={
+ '07-16':{nom:'Notre-Dame du Mont-Carmel — Solennité',sol:1,L:[['lecture_1','1 R 18, 42b-45a'],['psaume','Ps 14 (15)','au choix'],['psaume','Ps 112 (113)','ou'],['lecture_2','Ga 4, 4-7'],['evangile','Jn 19, 25-27']]},
+ '07-20':{nom:'Saint Élie, prophète — Fête',L:[['lecture_1','1 R 19, 4-9.11-14'],['psaume','Ps 15 (16), 1-2.5-6.8-9.10-11b'],['lecture_2','1 P 1, 8-12'],['evangile','Lc 9, 28b-36']]},
+ '08-09':{nom:'Sainte Thérèse-Bénédicte de la Croix (Édith Stein) — Fête',choix:1,L:[['lecture','1 P 2, 20b-25'],['psaume','Ps 22 (23), 1-6'],['evangile','Jn 4, 19-24']]},
+ '09-17':{nom:'Saint Albert de Jérusalem — Fête',L:[['lecture','Ep 6, 10-18b'],['psaume','Ps 118 (119), 97.101-102.103.105.111.125.129-130']]},
+ '10-01':{nom:'Sainte Thérèse de l’Enfant-Jésus — Solennité',sol:1,L:[['lecture_1','Is 66, 10-14c'],['psaume','Ps 130 (131)','au choix'],['psaume','Ps 102 (103), 1-2.8-9.17-18','ou'],['lecture_2','1 Jn 4, 7-16'],['evangile','Mt 11, 25-30','au choix'],['evangile','Mt 18, 1-4','ou']]},
+ '10-15':{nom:'Sainte Thérèse de Jésus — Solennité',sol:1,L:[['lecture_1','Sg 7, 7-14'],['psaume','Ps 83 (84), 2-3b.4-5.11.12-13'],['lecture_2','Rm 8, 14-17.26-27'],['evangile','Jn 7, 14-18.37-39a','au choix'],['evangile','Jn 4, 5-15','ou']]},
+ '11-14':{nom:'Tous les saints de l’Ordre du Carmel — Fête',L:[['lecture','Rm 8, 28-35.37-39'],['psaume','Ps 23 (24), 3-4.5-6'],['evangile','Mt 5, 1-12a']]},
+ '12-14':{nom:'Saint Jean de la Croix — Solennité',sol:1,L:[['lecture_1','Is 43, 1-3a.4-5'],['psaume','Ps 138 (139)'],['lecture_2','Rm 8, 14-18.28-30'],['evangile','Jn 17, 11.17-26']]}};
+function carmelFor(date){
+ const dow=new Date(date+'T12:00:00').getDay(),md=date.slice(5);
+ // saint Jean de la Croix tombant un dimanche de l'Avent : reporté au lundi 15
+ if(md==='12-15'&&dow===1)return Object.assign({},CARMEL['12-14'],{nom:'Saint Jean de la Croix (reporté du dimanche) — Solennité'});
+ if(md==='12-14'&&dow===0)return null;
+ const c=CARMEL[md];if(!c)return null;
+ if(dow===0&&!c.sol)return null;   // une fête cède au dimanche
+ return c}
+const carmelR=(c,messe)=>c.L.map(([type,ref,note])=>({messe,type,ref,note:note||'',titre:'',p:parseRef(ref)}));
 async function aelf(date){
  const k='aelf-'+date;
  try{const r=await fetch(`https://api.aelf.org/v1/messes/${date}/france`);if(!r.ok)throw new Error('AELF '+r.status);const j=await r.json();kvSet(k,j);return j}
@@ -1176,10 +1196,13 @@ async function aelf(date){
   const c=await kvGet(k);if(c)return c;throw e}}
 async function loadLect(date){
  LECT={date,loading:true,R:[],match:new Map()};run();
+ const C=carmelFor(date);
+ if(C&&!C.choix){const R=carmelR(C,'');LECT={date,info:{ligne1:C.nom},carmel:1,R,match:lectMatch(R)};if(st.view==='lect')run();return}
  try{const j=await aelf(date);const info=j.informations||{};const R=[];
   for(const ms of j.messes||[]){for(const l of ms.lectures||[]){if(!l.ref)continue;R.push({messe:(j.messes.length>1?ms.nom:''),type:l.type,ref:l.ref,titre:l.titre||'',p:parseRef(l.ref)})}}
+  if(C){for(const r of R)r.messe='Lectures de la fête (AELF)';R.push(...carmelR(C,'Ou bien : lectures propres du Carmel'));info.ligne1=C.nom}
   LECT={date,info,R,match:lectMatch(R)}}
- catch(e){LECT={date,err:'Les lectures de ce jour ne sont pas disponibles (pas de connexion, ou site de l’AELF injoignable). Réessayez plus tard.',R:[],match:new Map()}}
+ catch(e){if(C){const R=carmelR(C,'Lectures propres du Carmel');LECT={date,info:{ligne1:C.nom},carmel:1,R,match:lectMatch(R)};if(st.view==='lect')run();return}LECT={date,err:'Les lectures de ce jour ne sont pas disponibles (pas de connexion, ou site de l’AELF injoignable). Réessayez plus tard.',R:[],match:new Map()}}
  if(st.view==='lect')run()}
 function lectDayName(){const i=LECT&&LECT.info||{};const d=new Date(LECT.date+'T12:00:00');
  const t=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -2001,7 +2024,7 @@ function renderLect(terms){
  let html='',lastMesse=null;
  LECT.R.forEach((r,g)=>{
   if(r.messe&&r.messe!==lastMesse){html+=`<h3 class="grp">${esc(r.messe)}</h3>`;lastMesse=r.messe}
-  html+=`<h3 class="lect-h"><span class="ty">${esc(TYPES[r.type]||r.type)}</span><span class="rf">${esc(r.ref)}</span>${r.titre?` <span class="ti">— « ${esc(r.titre.replace(/<[^>]+>/g,''))} »</span>`:''}</h3>`;
+  html+=`<h3 class="lect-h"><span class="ty">${esc(TYPES[r.type]||r.type)}</span><span class="rf">${esc(r.ref)}</span>${r.note?` <span class="ti">(${esc(r.note)})</span>`:''}${r.titre?` <span class="ti">— « ${esc(r.titre.replace(/<[^>]+>/g,''))} »</span>`:''}</h3>`;
   const L=by.get(g)||[];
   if(!L.length){html+=`<p class="lect-none">${r.p?'Aucune citation de votre fichier sur ce passage.':'Référence non reconnue.'}</p>`;return}
   const lab={1:'Sur ces versets',2:'Sur les passages parallèles ('+esc(r.par.map(q=>q.r).join(' ; '))+')',3:esc(r.ep.label),5:'Le passage est cité dans…'};
