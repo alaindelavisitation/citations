@@ -13,9 +13,14 @@ Traite aussi les demandes d'« essai » faites depuis le logiciel.
 Aucun contenu de citation ni aucune adresse n'est écrit dans le journal de GitHub.
 
 Secrets GitHub utilisés : SAUVEGARDE_CLE, GMAIL_ADRESSE, GMAIL_MOT_DE_PASSE_APPLI.
+  GMAIL_ADRESSE peut être un compte Gmail créé exprès pour les envois (adresse « no reply »).
+Facultatifs :
+  EXPEDITEUR_NOM     nom affiché comme expéditeur (variable GitHub ; par défaut « Citations du Carmel ») ;
+  EDITEUR_ADRESSE    où envoyer les essais et les avis à l'éditeur (secret ; par défaut GMAIL_ADRESSE).
 """
 import calendar, datetime, html, json, os, random, re, smtplib, ssl, sys, unicodedata, urllib.request
 from email.message import EmailMessage
+from email.utils import formataddr
 from zoneinfo import ZoneInfo
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -281,15 +286,20 @@ def fabriquer(e, cits, jeton, essai=False):
 <div style="margin-top:34px;padding-top:12px;border-top:1px solid #e4dccb;font:12px/1.5 Arial,sans-serif;color:#888">
 {'<b>Ceci est un essai : ce message n’est envoyé qu’à vous.</b><br>' if essai else ''}
 Vous recevez ces citations parce qu’on vous a inscrit à « {html.escape(e.get('nom') or '')} ».
+Message automatique : merci de ne pas y répondre.
 <a href="{lien}" style="color:#888">Ne plus recevoir ces envois</a>.</div></div></body></html>'''
     texte = ((e.get('intro') or '') + '\n\n' if e.get('intro') else '') + '\n\n'.join(txt) + \
-        ('\n\n' + e.get('signature') if e.get('signature') else '') + f'\n\n—\nNe plus recevoir ces envois : {lien}'
+        ('\n\n' + e.get('signature') if e.get('signature') else '') + f'\n\n—\nMessage automatique : merci de ne pas y répondre.\nNe plus recevoir ces envois : {lien}'
     return corps, texte, lien
+
+
+NOM_EXP = (os.environ.get('EXPEDITEUR_NOM') or '').strip() or 'Citations du Carmel'
 
 
 def envoyer(smtp, exp, dest, objet, corps, texte, lien):
     msg = EmailMessage()
-    msg['From'], msg['To'], msg['Subject'] = exp, dest, objet
+    msg['From'], msg['To'], msg['Subject'] = formataddr((NOM_EXP, exp)), dest, objet
+    msg['Auto-Submitted'] = 'auto-generated'
     msg['List-Unsubscribe'] = f'<{lien}>'
     msg.set_content(texte)
     msg.add_alternative(corps, subtype='html')
@@ -319,6 +329,7 @@ def main():
     mdp = os.environ.get('GMAIL_MOT_DE_PASSE_APPLI', '').replace(' ', '').strip()
     if not (cle and exp and mdp):
         sys.exit('Secrets manquants (SAUVEGARDE_CLE, GMAIL_ADRESSE, GMAIL_MOT_DE_PASSE_APPLI).')
+    edit = (os.environ.get('EDITEUR_ADRESSE') or exp).strip()
     url, key = config()
     D = rpc(url, key, 'envois_donnees', {'p_cle': cle})
     now = datetime.datetime.now(PARIS)
@@ -363,9 +374,9 @@ def main():
             cits, _ = choisir(e, '', cites, items, cat_rang, {}, lectures_pour(e))
             if cits:
                 corps, texte, lien = fabriquer(e, cits, None, essai=True)
-                envoyer(smtp, exp, exp, '[Essai] ' + (e.get('objet') or ''), corps, texte, lien)
+                envoyer(smtp, exp, edit, '[Essai] ' + (e.get('objet') or ''), corps, texte, lien)
             else:
-                envoyer(smtp, exp, exp, '[Essai] ' + (e.get('objet') or ''), '<p>La source de cet envoi ne contient aucune citation.</p>',
+                envoyer(smtp, exp, edit, '[Essai] ' + (e.get('objet') or ''), '<p>La source de cet envoi ne contient aucune citation.</p>',
                         'La source de cet envoi ne contient aucune citation.', SITE)
             maj.append({'id': e['id'], 'essai_fait': True})
         for e in a_faire:
@@ -379,7 +390,7 @@ def main():
                                "cette personne a déjà reçu toutes les citations de la source choisie.\n\n"
                                "Ajoutez des citations à la source, élargissez-la (autres catégories, autres auteurs, "
                                f"autre liste), ou retirez cette personne de l’envoi.\n\n{SITE}")
-                        envoyer(smtp, exp, exp, f"Envoi « {e.get('nom')} » : plus de citation pour {d.get('nom') or d['email']}",
+                        envoyer(smtp, exp, edit, f"Envoi « {e.get('nom')} » : plus de citation pour {d.get('nom') or d['email']}",
                                 '<p>' + html.escape(msg).replace('\n', '<br>') + '</p>', msg, SITE)
                         prevenus.append({'id': d['id'], 'prevenu': True})
                     continue

@@ -16,6 +16,7 @@ Variables (secrets GitHub) :
 """
 import datetime, html.parser, io, json, os, re, smtplib, ssl, sys, urllib.request, zipfile
 from email.message import EmailMessage
+from email.utils import formataddr
 
 from openpyxl import Workbook
 from openpyxl.cell.rich_text import CellRichText, TextBlock
@@ -174,7 +175,7 @@ def main():
     dest = (os.environ.get('SAUVEGARDE_DESTINATAIRE') or exp).strip()
     msg = EmailMessage()
     msg['Subject'] = f'Sauvegarde – {titre} – {jour} ({n} fiches)'
-    msg['From'] = exp; msg['To'] = dest
+    msg['From'] = formataddr(((os.environ.get('EXPEDITEUR_NOM') or '').strip() or 'Citations du Carmel', exp)); msg['To'] = dest
     msg.set_content(f"""Bonjour,
 
 Voici la sauvegarde hebdomadaire de votre {titre.lower()} au {jour}.

@@ -25,4 +25,5 @@ jobs:
           GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
           GMAIL_MOT_DE_PASSE_APPLI: ${{ secrets.GMAIL_MOT_DE_PASSE_APPLI }}
           SAUVEGARDE_DESTINATAIRE: ${{ secrets.SAUVEGARDE_DESTINATAIRE }}
+          EXPEDITEUR_NOM: ${{ vars.EXPEDITEUR_NOM }}
         run: python outils/sauvegarde.py

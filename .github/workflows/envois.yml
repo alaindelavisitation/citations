@@ -16,3 +16,5 @@ jobs:
           SAUVEGARDE_CLE: ${{ secrets.SAUVEGARDE_CLE }}
           GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
           GMAIL_MOT_DE_PASSE_APPLI: ${{ secrets.GMAIL_MOT_DE_PASSE_APPLI }}
+          EDITEUR_ADRESSE: ${{ secrets.EDITEUR_ADRESSE }}
+          EXPEDITEUR_NOM: ${{ vars.EXPEDITEUR_NOM }}
