@@ -274,8 +274,8 @@ def fabriquer(e, cits, jeton, essai=False):
     for c in cits:
         ref = html_citation(c.get('reference'))
         blocs.append(f'''<div style="margin:22px 0;padding:0 0 0 18px;border-left:3px solid #b08a2e">
-<div style="font:19px/1.55 Georgia,'Times New Roman',serif;color:#1d1b16;text-align:justify">{html_citation(c.get('texte'))}</div>
-<div style="margin-top:12px;font:15px/1.4 Georgia,serif;color:#444"><b>{html.escape(c.get('qui') or '')}</b>{(' — ' + ref) if ref else ''}</div></div>''')
+<div style="font:16px/1.5 Georgia,'Times New Roman',serif;color:#1d1b16;text-align:justify">{html_citation(c.get('texte'))}</div>
+<div style="margin-top:10px;font:14px/1.4 Georgia,serif;color:#444"><b>{html.escape(c.get('qui') or '')}</b>{(' — ' + ref) if ref else ''}</div></div>''')
         txt.append(plain(c.get('texte')).strip() + '\n— ' + (c.get('qui') or '') + ((', ' + plain(c.get('reference'))) if c.get('reference') else ''))
     lien = f'{SITE}desinscription.html?j={jeton}' if jeton else SITE + 'desinscription.html'
     corps = f'''<!doctype html><html lang="fr"><body style="margin:0;background:#f6f3ec">
