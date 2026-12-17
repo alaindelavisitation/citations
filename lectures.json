@@ -1,45 +1,4 @@
 {
-"2026-12-14": {
-"informations": {
-"date": "2026-12-14",
-"zone": "romain",
-"couleur": "blanc",
-"annee": null,
-"temps_liturgique": "avent",
-"semaine": "3ème Semaine de l'Avent",
-"jour": "lundi",
-"jour_liturgique_nom": "de la férie",
-"fete": "S. Jean de la Croix, prêtre,docteur de l'Église",
-"degre": "",
-"ligne1": "lundi, 3ème Semaine de l'Avent",
-"ligne2": "S. Jean de la Croix, prêtre,docteur de l'Église",
-"ligne3": "Mémoire",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Nb 24, 2-7.15-17a",
-"titre": "« Un astre se lève, issu de Jacob »"
-},
-{
-"type": "psaume",
-"ref": "Ps 24 (25), 4-5ab, 6-7bc, 8-9",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Mt 21, 23-27",
-"titre": "« Le baptême de Jean, d’où venait-il ? »"
-}
-]
-}
-]
-},
 "2026-12-15": {
 "informations": {
 "date": "2026-12-15",
@@ -796,6 +755,47 @@
 "type": "evangile",
 "ref": "Lc 2, 36-40",
 "titre": "« Elle parlait de l’enfant à tous ceux qui attendaient la délivrance de Jérusalem »"
+}
+]
+}
+]
+},
+"2026-12-31": {
+"informations": {
+"date": "2026-12-31",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "7ème jour dans l'octave de Noël",
+"fete": "S. Sylvestre Ier, pape",
+"degre": "",
+"ligne1": "7ème jour dans l'octave de Noël",
+"ligne2": "S. Sylvestre Ier, pape",
+"ligne3": "Mémoire facultative",
+"couleur2": "blanc",
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 2, 18-21",
+"titre": "« C’est de celui qui est saint que vous tenez l’onction,  et vous avez tous la connaissance »"
+},
+{
+"type": "psaume",
+"ref": "95 (96), 1-2a, 11-12a, 12b-13ab",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Jn 1, 1-18",
+"titre": "Le Verbe s'est fait chair"
 }
 ]
 }
