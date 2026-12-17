@@ -418,8 +418,8 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   <div class="tb" data-for="f-texte"><button type="button" data-cmd="bold" title="Gras (Ctrl+B)"><b>G</b></button><button type="button" data-cmd="italic" title="Italique (Ctrl+I)"><i>I</i></button><button type="button" data-cmd="underline" title="Souligné (Ctrl+U)"><u>S</u></button></div>
   <div class="rich" id="f-texte" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="lab-texte" data-ph="Tapez ou collez la citation (la mise en forme de Word est conservée)"></div>
 
-  <label for="f-kw">Mots clefs / marqueurs <small>séparés par des espaces</small></label>
-  <input id="f-kw" autocomplete="off">
+  <label for="f-kw">Mots clefs / marqueurs <small>séparés par des espaces ; une expression s’écrit avec des tirets : petite-voie, volonté-divine</small></label>
+  <input id="f-kw" autocomplete="off" placeholder="ex. : oraison petite-voie amour-de-Dieu">
   <div class="kwsug" id="kw-sug"></div>
 
   <div class="lab" id="lab-orig">Dans la langue originale <small>facultatif</small></div>
@@ -632,8 +632,8 @@ async function fetchCats(){const {data,error}=await sb.from('categories').select
 /* ---------- données ---------- */
 function prep(d){
  d.p={t:toPlain(d.texte),r:toPlain(d.reference),o:toPlain(d.langue_originale)};
- d.n={t:norm(d.p.t),q:norm((d.qui||'')+(d.autres_passages?' ; '+d.autres_passages:'')),r:norm(d.p.r),k:norm(d.mots_cles),o:norm(d.p.o)};
- d.kw=[...new Set(d.n.k.split(/[\s,;/]+/).filter(w=>w.length>2&&!STOP.has(w)))];
+ d.n={t:norm(d.p.t),q:norm((d.qui||'')+(d.autres_passages?' ; '+d.autres_passages:'')),r:norm(d.p.r),k:(x=>x.includes('-')?x+' | '+x.replace(/-/g,' '):x)(norm(d.mots_cles)),o:norm(d.p.o)};
+ d.kw=[...new Set(norm(d.mots_cles).split(/[\s,;/]+/).filter(w=>w.length>2&&!STOP.has(w)))];
  d.rubrique=d.rubrique||'';d.sous_rubrique=d.sous_rubrique||'';d.section=d.section||'';d.sous_section=d.sous_section||'';
  d.bib=parseBible(d.qui,d.rubrique);
  return d;
