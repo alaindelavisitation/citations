@@ -1859,10 +1859,24 @@ function parseQ(q){
   if(neg)not.push(t);else if(orNext&&must.length)must[must.length-1].push(t);else must.push([t]);
   orNext=false}
  return {must,not,hl:must.flat()}}
-const curTerms=()=>parseQ(st.q).hl;let THEMEHIT=[];
+/* ---------- orthographes des noms propres bibliques (AELF, Houmach, Chouraqui, Segond…) ---------- */
+// chaque groupe : la forme de l'AELF d'abord, puis les autres orthographes. Chercher l'une trouve aussi les autres.
+const NOMS_SRC="Ève,Eve,Hava,'Hava,Havah|Caïn,Kaïn,Qaïn,Kayin,Qayin|Abel,Hével,Hevel,'Hevel|Seth,Chet,Shet|Hénoch,Enoch,Hanokh,'Hanokh,Hanoch,Henok|Mathusalem,Metouchéla'h,Methouchelah,Methuselah,Mathusala|Lamek,Lamech,Lémekh,Lemekh|Noé,Noa'h,Noah,Noach|Cham,'Ham,Ham|Japhet,Yéfeth,Yefet,Japheth|Nemrod,Nimrod|Térah,Téra'h,Tharé,Thare,Terah|Abraham,Avraham,Abram,Avram|Sara,Sarah,Saraï|Agar,Hagar|Ismaël,Ichmaël,Yichmaël,Yishmaël|Melchisédek,Melchisédech,Malki-Tsédek,Malkitsédek,Melkisédeq,Melchizedek|Isaac,Its'hac,Yits'hak,Yits'haq,Yitzhak,Isaak|Rébecca,Rebecca,Rivka,Rivqa,Rébéqa,Rebekah|Laban,Lavan|Ésaü,Ésav,Essav,Esau|Jacob,Yaakov,Ya'akov,Ya'aqov,Yaacov|Israël,Yisraël,Yisra'el|Léa,Léah|Rachel,Ra'hel,Rahel|Ruben,Réouven,Reuven,Reuben|Siméon,Chimon,Chim'on,Shimon|Juda,Yehouda,Yehuda,Judah|Issachar,Issacar,Issakhar,Yissakhar|Zabulon,Zevouloun,Zevulun,Zebulun|Nephtali,Nephthali,Naftali|Aser,Acher,Asher|Joseph,Yossef,Yosef|Benjamin,Binyamin|Dina,Dinah|Thamar,Tamar|Pharès,Pérès,Pérets,Perez|Éphraïm,Efraïm,Efrayim|Manassé,Menaché,Menashé,Manasseh|Pharaon,Paro,Par'o|Moïse,Moché,Moshé,Moses|Aaron,Aharon|Myriam,Miryam,Miriam|Jéthro,Yitro,Ithro|Séphora,Tsippora,Tsipora,Zipporah|Josué,Yehochoua,Yehoshoua,Yehoshua,Joshua|Caleb,Kalev,Kaleb|Balaam,Bil'am,Bilam|Balac,Balaq,Balak|Coré,Kora'h,Korah,Qorah|Phinées,Pinhas,Pin'has,Pinehas,Phinehas|Nadab,Nadav|Abihu,Avihou,Abihou|Éléazar,Elazar,El'azar|Sinaï,Sinai|Horeb,'Horev,Horev|Canaan,Kenaan,Kena'an|Égypte,Mitsraïm,Mitsrayim|Jourdain,Yarden|Jéricho,Yeriho,Yeri'ho|Hébron,'Hevron,Hevron|Béthel,Beth-El,Beit-El|Bersabée,Beer-Chéva,Beer-Sheva,Beersheba|Sodome,Sedom|Gomorrhe,'Amora,Amora|Ninive,Ninveh,Nineveh|Babel,Bavel|Jérusalem,Yerouchalayim,Yerushalayim,Yerouchalaïm|Sion,Tsion,Tsiyon,Zion|Bethléem,Beth-Léhem,Beit-Lé'hem,Beit-Lehem,Bethlehem|Gédéon,Guidéon,Gideon|Débora,Déborah,Devora,Dvora|Samson,Chimchon,Shimshon|Dalila,Delila,Delilah|Ruth,Routh|Noémi,Naomi|Booz,Boaz|Obed,Oved|Jessé,Ichaï,Yichaï,Yishaï,Isaï|Samuel,Chemouel,Chmouel,Shmouel,Shemouel|Élie,Éliyahou,Eliyahou,Eliyahu,Élias,Elijah|Élisée,Élicha,Élisha,Elisha|Saül,Chaoul,Shaoul,Saoul|Jonathan,Yonathan,Yehonathan,Yonatan|Salomon,Chelomo,Shlomo,Shelomo,Solomon|Bethsabée,Bath-Chéva,Bat-Chéva,Bat-Sheva,Bathsheba|Absalom,Avchalom,Avshalom,Abshalom|Nathan,Natan|Urie,Ouria,Ouriya,Uriah|Joab,Yoav|Roboam,Re'havam,Rehavam,Rehoboam|Jéroboam,Yarovam,Jeroboam|Achab,A'hav,Ahav,Ahab|Jézabel,Izével,Izevel,Jezebel|Ézéchias,'Hizqiyahou,Hizkiyahou,Hezekiah|Josias,Yochiyahou,Yoshiyahou,Josiah|Nabuchodonosor,Nevoukhadnetsar,Nebuchadnezzar|Cyrus,Korech,Koresh|Isaïe,Ésaïe,Yechayahou,Yeshayahou,Isaiah|Jérémie,Yirmeyahou,Yirmiyahou,Jeremiah|Ézékiel,Ezéchiel,Ye'hezqel,Yehezqel,Yehezkel,Ezekiel|Osée,Hochéa,Hoshéa,Hoshea,Hosea|Joël,Yoël|Abdias,Ovadia,Ovadiah,Obadiah|Jonas,Yona,Yonah,Jonah|Michée,Mikha,Mikhah,Micah|Nahoum,Nahum|Habacuc,'Havaqouq,Havakouk,Habakkuk|Sophonie,Tsefania,Tsephania,Zephaniah|Aggée,'Haggaï,Haggaï,Haggai|Zacharie,Zekharia,Zekharya,Zechariah|Malachie,Malakhi,Malachi|Job,Iyov,Iyyov|Esther,Hadassa|Mardochée,Mordekhaï,Mordechaï,Mordecai|Assuérus,A'hachvéroch,Ahachvérosh,Ahasuerus|Néhémie,Ne'hemia,Nehemia,Nehemiah|Esdras,Ezra|Judith,Yehoudit|Goliath,Golyat|Philistins,Pelichtim,Plichtim|Gabriel,Gavriel|Raphaël,Refaël|Jésus,Yéchoua,Yeshoua,Yeshua";
+const nomKey=s=>norm(s).replace(/['\-\s]/g,'');
+const NOMS=new Map();
+for(const g of NOMS_SRC.split('|')){const V=g.split(',').map(v=>v.trim()).filter(Boolean);
+ const G={aelf:V[0],vars:V.map(v=>({v,n:norm(v),rx:new RegExp('(?<![a-z0-9])'+[...nomKey(v)].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join("['\\- ]?")+'(?![a-z0-9])')}))};
+ for(const v of V)if(!NOMS.has(nomKey(v)))NOMS.set(nomKey(v),G)}
+// autres orthographes d'un terme cherché (le terme lui-même exclu)
+function nomsFor(t){if(typeof t!=='string'||/\s/.test(t))return [];const k=nomKey(t),G=NOMS.get(k)||NOMS.get(k+'s');
+ return G?G.vars.filter(x=>nomKey(x.v)!==k&&nomKey(x.v)!==k+'s'):[]}
+const curTerms=()=>{const h=parseQ(st.q).hl;return st.vo===''?h:[...h,...h.flatMap(t=>nomsFor(t).map(x=>x.n))]};let THEMEHIT=[],NOMHIT=[];
 function run(keep){
  $('recent').setAttribute('aria-pressed',String(!!st.recents));$('lect-btn').setAttribute('aria-pressed',String(st.view==='lect'));
- const Q=parseQ(st.q),terms=Q.hl;THEMEHIT=[];
+ const Q=parseQ(st.q);let terms=Q.hl;THEMEHIT=[];NOMHIT=[];
+ if(st.vo!==''){const ex=t=>nomsFor(t);
+  Q.must=Q.must.map(alts=>{const add=alts.flatMap(ex);if(add.length){NOMHIT.push(...add.map(x=>x.v));terms=terms.concat(add.map(x=>x.n))}return add.length?[...alts,...add.map(x=>x.rx)]:alts});
+  Q.not=Q.not.concat(Q.not.flatMap(ex).map(x=>x.rx))}
  if(st.theme)Q.must=Q.must.map(alts=>{const add=[];for(const t of alts)for(const th of themesFor(t)){add.push(th.rx);THEMEHIT.push(th)}return add.length?[...alts,...add]:alts});
  const V=SHOW_VIEW(),L=listeOf(V);if(st.recents)recentSet();
 
@@ -1997,6 +2011,7 @@ function render(terms){estimCPL();
  if(st.kw)ch.push(`<button class="chip" data-clear="kw">Mot-clé : ${esc(st.kw)} ×</button>`);
  if(st.recents)ch.push(`<button class="chip" data-clear="recents">Les 40 dernières ajoutées, la plus récente en haut ×</button>`);
  if(st.q)ch.push(`<button class="chip" data-clear="q">« ${esc(st.q)} » ×</button>`);
+ if(NOMHIT.length)ch.push(`<button class="chip" data-clear="vo" title="Autres orthographes des noms propres incluses dans la recherche. Cliquer pour chercher seulement l’orthographe tapée.">Aussi : ${esc([...new Set(NOMHIT)].join(', '))} ×</button>`);
  if(st.theme&&THEMEHIT.length)ch.push(`<button class="chip" data-clear="theme" title="${esc([...new Set(THEMEHIT.flatMap(t=>t.stems))].slice(0,30).join(', '))}">Thème${THEMEHIT.length>1?'s':''} : ${esc([...new Set(THEMEHIT.map(t=>t.name))].join(', '))} ×</button>`);
  if(ROLE==='editeur'){
   if(st.author&&st.author!=='(sans auteur)')ch.push(`<button class="chip ren" data-ren="qui">✎ Renommer « ${esc(st.author)} » partout</button>`);
@@ -2790,7 +2805,7 @@ $('copy-all').addEventListener('click',async()=>{
 });
 
 /* ---------- événements ---------- */
-let deb;$('q').addEventListener('input',e=>{clearTimeout(deb);deb=setTimeout(()=>{st.q=e.target.value.trim();run()},180)});
+let deb;$('q').addEventListener('input',e=>{clearTimeout(deb);deb=setTimeout(()=>{st.q=e.target.value.trim();st.vo='1';run()},180)});
 $('field').addEventListener('change',e=>{st.field=e.target.value;run()});
 $('sort').addEventListener('change',e=>{st.sort=e.target.value;run()});
 function setSide(open){const sd=$('side'),b=$('mob');sd.classList.toggle('open',open);b.setAttribute('aria-expanded',open);b.textContent=open?'Masquer les filtres':'Filtres';
