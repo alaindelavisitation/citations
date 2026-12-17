@@ -129,7 +129,7 @@ body.dragmode,body.dragmode *{cursor:grabbing!important;user-select:none}
 .bar .tools button,.bar .tools select{min-height:34px;padding:4px 10px;font-size:14px}
 .count{font-size:15px;color:var(--mute)}.count b{color:var(--ink)}
 .active{display:flex;flex-wrap:wrap;gap:6px}.active:empty{display:none}
-.chip{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);background:none;min-height:auto}
+.chip{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);background:none;min-height:auto;white-space:normal;max-width:100%;text-align:left;overflow-wrap:anywhere}
 .chip.ren{border-style:dashed}
 .grp{font:500 20px/1.2 'EB Garamond',Georgia,serif;margin:22px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
 .grp:first-child{margin-top:0}
@@ -1563,7 +1563,7 @@ function secProxies(base){
   const pl=placesOf(d).find(P=>under(st.path,P));
   if(pl){mk(pl,{_sec:'rangée dans '+home});continue}
   for(const x of passOf(d)){const BP=bookPath(x.p.idx);if(BP&&under(st.path,BP)){const a=x.p.spans[0][0];
-   const bib={idx:x.p.idx,chap:Math.floor(a/1000),vers:a%1000};
+   const bib={idx:x.p.idx,chap:Math.floor(a/1000),vers:a%1000,ab:BOOKS[x.p.idx][0],name:BOOKS[x.p.idx][1]};
    // place dans l'ordre des versets : juste après la fiche du même livre qui précède ce verset
    let ord=null;for(const z of DATA)if(z.bib&&under(BP,pathOf(z))&&bibCmp(z,{bib})<=0&&(ord==null||bibCmp(z,{bib:ord.bib})>0||!ord))ord=z;
    mk(BP,{_sec:'aussi en '+x.r+' · rangée dans '+home+(d.bib?' ('+d.qui+')':''),bib,ordre:ord?ordOf(ord)+1e-6:-1});break}}}
@@ -2005,7 +2005,7 @@ function render(terms){estimCPL();
  $('copy-all').hidden=!n;$('copy-all').textContent=n===DATA.length?'Copier tout':n===1?'Copier cette fiche':`Copier ces ${n.toLocaleString('fr-FR')} fiches`;
  $('count').innerHTML=`<b>${n.toLocaleString('fr-FR')}</b> fiche${n>1?'s':''} sur ${DATA.length.toLocaleString('fr-FR')}`;
  const ch=[];
- if(st.path.length)ch.push(`<button class="chip" data-clear="path">Classement : ${esc(st.path.join(' › '))} ×</button>`);
+ if(st.path.length)ch.push(`<button class="chip" data-clear="path" title="${esc(st.path.join(' › '))}">Classement : ${esc((st.path.length>2?['…',...st.path.slice(-2)]:st.path).join(' › '))} ×</button>`);
  if(st.livre){const b=BOOKS.find(x=>x[0]===st.livre);ch.push(`<button class="chip" data-clear="livre">Livre : ${esc(b?b[1]:st.livre)} ×</button>`)}
  if(st.author)ch.push(`<button class="chip" data-clear="author">Qui : ${esc(st.author)} ×</button>`);
  if(st.kw)ch.push(`<button class="chip" data-clear="kw">Mot-clé : ${esc(st.kw)} ×</button>`);
@@ -2847,7 +2847,7 @@ $('list').addEventListener('click',e=>{
  if(b.dataset.attach){attachRef(d,b.dataset.attach);return}
  if(b.dataset.x==='fav')favToggle(d);
  else if(b.dataset.x==='note')noteEdit(d,b.closest('.fiche'));
- else if(b.dataset.x==='read'){const i=res.indexOf(d);readerOpen(i>=0?res:[d],Math.max(0,i))}
+ else if(b.dataset.x==='read'){let i=res.indexOf(d);if(i<0)i=res.findIndex(x=>x.id===d.id);readerOpen(i>=0?res:[d],Math.max(0,i))}
  else if(b.dataset.x==='link')openLink(d);
  else if(b.dataset.x==='tolist')listPop(b,d);
  else if(b.dataset.x==='restore')restore(d);
