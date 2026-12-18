@@ -1,45 +1,4 @@
 {
-"2026-12-15": {
-"informations": {
-"date": "2026-12-15",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": "avent",
-"semaine": "3ème Semaine de l'Avent",
-"jour": "mardi",
-"jour_liturgique_nom": "de la férie",
-"fete": "de la férie",
-"degre": "",
-"ligne1": "mardi, 3ème Semaine de l'Avent",
-"ligne2": "de la férie",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "So 3, 1-2.9-13",
-"titre": "Le salut messianique est promis à tous les pauvres."
-},
-{
-"type": "psaume",
-"ref": "33 (34), 2-3, 6-7, 16-18, 19.23",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Mt 21, 28-32",
-"titre": "« Jean est venu : les publicains et les prostituées ont cru à sa parole »"
-}
-]
-}
-]
-},
 "2026-12-16": {
 "informations": {
 "date": "2026-12-16",
@@ -796,6 +755,52 @@
 "type": "evangile",
 "ref": "Jn 1, 1-18",
 "titre": "Le Verbe s'est fait chair"
+}
+]
+}
+]
+},
+"2027-01-01": {
+"informations": {
+"date": "2027-01-01",
+"zone": "romain",
+"couleur": "blanc",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "Sainte Marie, Mère de Dieu",
+"fete": "Solennité",
+"degre": "Solennité de la Vierge Marie",
+"ligne1": "Sainte Marie, Mère de Dieu",
+"ligne2": "Solennité",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Nb 6, 22-27",
+"titre": "« Ils invoqueront mon nom sur les fils d’Israël, et moi, je les bénirai »"
+},
+{
+"type": "psaume",
+"ref": "Ps 66 (67), 2-3, 5, 6.8",
+"titre": null
+},
+{
+"type": "lecture_2",
+"ref": "Ga 4, 4-7",
+"titre": "« Dieu a envoyé son Fils, né d’une femme »"
+},
+{
+"type": "evangile",
+"ref": "Lc 2, 16-21",
+"titre": "« Ils découvrirent Marie et Joseph, avec le nouveau-né. Quand fut arrivé le huitième jour, l’enfant reçut le nom de Jésus »"
 }
 ]
 }
