@@ -1,45 +1,4 @@
 {
-"2026-12-16": {
-"informations": {
-"date": "2026-12-16",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": "avent",
-"semaine": "3ème Semaine de l'Avent",
-"jour": "mercredi",
-"jour_liturgique_nom": "de la férie",
-"fete": "de la férie",
-"degre": "",
-"ligne1": "mercredi, 3ème Semaine de l'Avent",
-"ligne2": "de la férie",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Is 45, 6b-8.18.21b-25",
-"titre": "« Cieux, distillez d’en haut votre rosée »"
-},
-{
-"type": "psaume",
-"ref": "Ps 84 (85), 9ab.10, 11-12, 13-14",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Lc 7, 18b-23",
-"titre": "« Allez annoncer à Jean ce que vous avez vu et entendu »"
-}
-]
-}
-]
-},
 "2026-12-17": {
 "informations": {
 "date": "2026-12-17",
@@ -801,6 +760,47 @@
 "type": "evangile",
 "ref": "Lc 2, 16-21",
 "titre": "« Ils découvrirent Marie et Joseph, avec le nouveau-né. Quand fut arrivé le huitième jour, l’enfant reçut le nom de Jésus »"
+}
+]
+}
+]
+},
+"2027-01-02": {
+"informations": {
+"date": "2027-01-02",
+"zone": "romain",
+"couleur": "blanc",
+"annee": null,
+"temps_liturgique": null,
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "2 janvier",
+"fete": "S. Basile le Grand et S. Grégoire de Nazianze, évêques et docteurs de l'Eglise",
+"degre": "Férie du temps de Noël",
+"ligne1": "2 janvier",
+"ligne2": "S. Basile le Grand et S. Grégoire de Nazianze, évêques et docteurs de l'Eglise",
+"ligne3": "Mémoire",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 2, 22-28",
+"titre": "« Que demeure en vous ce que vous avez entendu depuis le commencement »"
+},
+{
+"type": "psaume",
+"ref": "97(98), 1, 2-3ab, 3cd-4",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Jn 1, 19-28",
+"titre": "« C’est lui qui vient derrière moi »"
 }
 ]
 }
