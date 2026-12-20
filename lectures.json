@@ -1,45 +1,4 @@
 {
-"2026-12-17": {
-"informations": {
-"date": "2026-12-17",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": null,
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "17 décembre",
-"fete": "de la férie",
-"degre": "Férie de l'Avent",
-"ligne1": "17 décembre",
-"ligne2": "de la férie",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Gn 49, 1-2.8-10",
-"titre": "« Le sceptre royal n’échappera pas à Juda »"
-},
-{
-"type": "psaume",
-"ref": "Ps 71 (72), 1-2, 3-4, 7-8, 17",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Mt 1, 1-17",
-"titre": "« Jésus, fils de David, fils d’Abraham »"
-}
-]
-}
-]
-},
 "2026-12-18": {
 "informations": {
 "date": "2026-12-18",
@@ -801,6 +760,52 @@
 "type": "evangile",
 "ref": "Jn 1, 19-28",
 "titre": "« C’est lui qui vient derrière moi »"
+}
+]
+}
+]
+},
+"2027-01-03": {
+"informations": {
+"date": "2027-01-03",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "L'Épiphanie du Seigneur",
+"fete": "Solennité",
+"degre": "Solennité du Seigneur",
+"ligne1": "L'Épiphanie du Seigneur",
+"ligne2": "Solennité",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 60, 1-6",
+"titre": "« La gloire du Seigneur s’est levée sur toi »"
+},
+{
+"type": "psaume",
+"ref": "71 (72), 1-2, 7-8, 10-11, 12-13",
+"titre": null
+},
+{
+"type": "lecture_2",
+"ref": "Ep 3, 2-3a.5-6",
+"titre": "« Il est maintenant révélé que les nations sont associées au même héritage,  au partage de la même promesse »"
+},
+{
+"type": "evangile",
+"ref": "Mt 2, 1-12",
+"titre": "Nous sommes venus d’Orient adorer le roi"
 }
 ]
 }
