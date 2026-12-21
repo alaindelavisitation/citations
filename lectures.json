@@ -1,45 +1,4 @@
 {
-"2026-12-18": {
-"informations": {
-"date": "2026-12-18",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": null,
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "18 décembre",
-"fete": "de la férie",
-"degre": "Férie de l'Avent",
-"ligne1": "18 décembre",
-"ligne2": "de la férie",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Jr 23, 5-8",
-"titre": "« Je susciterai pour David un Germe juste »"
-},
-{
-"type": "psaume",
-"ref": "Ps 71 (72), 1-2, 12-13, 18-19",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Mt 1, 18-24",
-"titre": "Jésus, engendré en Marie, épouse de Joseph, fils de David"
-}
-]
-}
-]
-},
 "2026-12-19": {
 "informations": {
 "date": "2026-12-19",
@@ -806,6 +765,47 @@
 "type": "evangile",
 "ref": "Mt 2, 1-12",
 "titre": "Nous sommes venus d’Orient adorer le roi"
+}
+]
+}
+]
+},
+"2027-01-04": {
+"informations": {
+"date": "2027-01-04",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": "lundi",
+"jour_liturgique_nom": "Lundi après l'Epiphanie",
+"fete": "(psautier semaine II)",
+"degre": "",
+"ligne1": "Lundi après l'Épiphanie",
+"ligne2": "(psautier semaine II)",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 3, 22 – 4, 6",
+"titre": "« Examinez les esprits pour voir s’ils sont de Dieu »"
+},
+{
+"type": "psaume",
+"ref": "2, 7bc-8, 10-11",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mt 4, 12-17.23-25",
+"titre": "« Le royaume des Cieux est tout proche »"
 }
 ]
 }
