@@ -1,45 +1,4 @@
 {
-"2026-12-19": {
-"informations": {
-"date": "2026-12-19",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": null,
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "19 décembre",
-"fete": "de la férie",
-"degre": "Férie de l'Avent",
-"ligne1": "(samedi) 19 décembre",
-"ligne2": "de la férie",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Jg 13, 2-7.24-25a",
-"titre": "Un ange annonce la naissance de Samson"
-},
-{
-"type": "psaume",
-"ref": "Ps 70 (71), 1-2, 3, 5a.6, 16.17",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Lc 1, 5-25",
-"titre": "L'ange Gabriel annonce la naissance de Jean le Baptiste"
-}
-]
-}
-]
-},
 "2026-12-20": {
 "informations": {
 "date": "2026-12-20",
@@ -806,6 +765,47 @@
 "type": "evangile",
 "ref": "Mt 4, 12-17.23-25",
 "titre": "« Le royaume des Cieux est tout proche »"
+}
+]
+}
+]
+},
+"2027-01-05": {
+"informations": {
+"date": "2027-01-05",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": "mardi",
+"jour_liturgique_nom": "Mardi après l'Epiphanie",
+"fete": "",
+"degre": "",
+"ligne1": "Mardi après l'Epiphanie",
+"ligne2": "",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 4, 7-10",
+"titre": "« Dieu est amour »"
+},
+{
+"type": "psaume",
+"ref": "71 (72), 1-2, 3-4, 7-8",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mc 6, 34-44",
+"titre": "Multipliant les pains, Jésus se manifeste comme le Prophète"
 }
 ]
 }
