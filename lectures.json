@@ -1,50 +1,4 @@
 {
-"2026-12-20": {
-"informations": {
-"date": "2026-12-20",
-"zone": "romain",
-"couleur": "violet",
-"annee": "B",
-"temps_liturgique": "avent",
-"semaine": "4ème Semaine de l'Avent",
-"jour": "dimanche",
-"jour_liturgique_nom": "4ème Dimanche de l'Avent (semaine IV du Psautier)",
-"fete": "",
-"degre": "",
-"ligne1": "4ème Dimanche de l'Avent (semaine IV du Psautier)",
-"ligne2": "",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "2 S 7, 1-5.8b-12.14a.16",
-"titre": "La royauté de David subsistera toujours devant le Seigneur"
-},
-{
-"type": "psaume",
-"ref": "88 (89), 2-3, 4-5, 27.29",
-"titre": null
-},
-{
-"type": "lecture_2",
-"ref": "Rm 16, 25-27",
-"titre": "Le mystère gardé depuis toujours dans le silence est maintenant manifesté"
-},
-{
-"type": "evangile",
-"ref": "Lc 1, 26-38",
-"titre": "« Voici que tu vas concevoir et enfanter un fils »"
-}
-]
-}
-]
-},
 "2026-12-21": {
 "informations": {
 "date": "2026-12-21",
@@ -806,6 +760,47 @@
 "type": "evangile",
 "ref": "Mc 6, 34-44",
 "titre": "Multipliant les pains, Jésus se manifeste comme le Prophète"
+}
+]
+}
+]
+},
+"2027-01-06": {
+"informations": {
+"date": "2027-01-06",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": "mercredi",
+"jour_liturgique_nom": "Mercredi après l'Épiphanie",
+"fete": "",
+"degre": "",
+"ligne1": "Mercredi après l'Épiphanie",
+"ligne2": "",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 4, 11-18",
+"titre": "« Si nous nous aimons les uns les autres, Dieu demeure en nous »"
+},
+{
+"type": "psaume",
+"ref": "71 (72), 1-2, 10-11, 12-13",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mc 6, 45-52",
+"titre": "« Ils le virent marcher sur la mer »"
 }
 ]
 }
