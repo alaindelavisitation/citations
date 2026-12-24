@@ -1,50 +1,4 @@
 {
-"2026-12-21": {
-"informations": {
-"date": "2026-12-21",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": null,
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "21 décembre",
-"fete": "S. Pierre Canisius, prêtre, docteur de l'Église",
-"degre": "Férie de l'Avent",
-"ligne1": "21 décembre",
-"ligne2": "S. Pierre Canisius, prêtre, docteur de l'Église",
-"ligne3": "Mémoire facultative",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Ct 2, 8-14",
-"titre": "« Voici mon bien-aimé qui vient. Il bondit sur les montagnes »"
-},
-{
-"type": "lecture_1",
-"ref": "So 3, 14-18a",
-"titre": "« Le roi d’Israël, le Seigneur, est en toi »"
-},
-{
-"type": "psaume",
-"ref": "Ps 32 (33), 2-3, 11-12, 20-21",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Lc 1, 39-45",
-"titre": "« D’où m’est-il donné que la mère de mon Seigneur vienne jusqu’à moi ? »"
-}
-]
-}
-]
-},
 "2026-12-22": {
 "informations": {
 "date": "2026-12-22",
@@ -801,6 +755,47 @@
 "type": "evangile",
 "ref": "Mc 6, 45-52",
 "titre": "« Ils le virent marcher sur la mer »"
+}
+]
+}
+]
+},
+"2027-01-07": {
+"informations": {
+"date": "2027-01-07",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": "jeudi",
+"jour_liturgique_nom": "Jeudi après l'Épiphanie",
+"fete": "S. Raymond de Penyafort, évêque",
+"degre": "",
+"ligne1": "Jeudi après l'Épiphanie",
+"ligne2": "S. Raymond de Penyafort, évêque",
+"ligne3": "Mémoire facultative",
+"couleur2": "blanc",
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 4, 19 – 5, 4",
+"titre": "« Celui qui aime Dieu, qu’il aime aussi son frère »"
+},
+{
+"type": "psaume",
+"ref": "71 (72), 1-2, 14.15bc, 17",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Lc 4, 14-22a",
+"titre": "« Aujourd’hui s’accomplit ce passage de l’Écriture »"
 }
 ]
 }
