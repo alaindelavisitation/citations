@@ -1,45 +1,4 @@
 {
-"2026-12-22": {
-"informations": {
-"date": "2026-12-22",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": null,
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "22 décembre",
-"fete": "",
-"degre": "Férie de l'Avent",
-"ligne1": "22 décembre",
-"ligne2": "",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "1 S 1, 24-28",
-"titre": "Anne rend grâce pour la naissance de son fils Samuel"
-},
-{
-"type": "cantique",
-"ref": "1 S 2, 1, 4-5ab, 6-7, 8abcd",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Lc 1, 46-56",
-"titre": "« Le Puissant fit pour moi des merveilles »"
-}
-]
-}
-]
-},
 "2026-12-23": {
 "informations": {
 "date": "2026-12-23",
@@ -796,6 +755,47 @@
 "type": "evangile",
 "ref": "Lc 4, 14-22a",
 "titre": "« Aujourd’hui s’accomplit ce passage de l’Écriture »"
+}
+]
+}
+]
+},
+"2027-01-08": {
+"informations": {
+"date": "2027-01-08",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": "vendredi",
+"jour_liturgique_nom": "Vendredi après l'Épiphanie",
+"fete": "",
+"degre": "",
+"ligne1": "Vendredi après l'Épiphanie",
+"ligne2": "",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 5, 5-13",
+"titre": "« L’Esprit, l’eau et le sang »"
+},
+{
+"type": "psaume",
+"ref": "147 (147B), 12-13, 14-15, 19-20",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Lc 5, 12-16",
+"titre": "« À l’instant même, la lèpre le quitta »"
 }
 ]
 }
