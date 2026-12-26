@@ -1,45 +1,4 @@
 {
-"2026-12-23": {
-"informations": {
-"date": "2026-12-23",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": null,
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "23 décembre",
-"fete": "S. Jean de Kenty, prêtre",
-"degre": "Férie de l'Avent",
-"ligne1": "23 décembre",
-"ligne2": "S. Jean de Kenty, prêtre",
-"ligne3": "Mémoire facultative",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Ml 3, 1-4.23-24",
-"titre": "« Je vais vous envoyer Élie le prophète, avant que vienne le jour du Seigneur »"
-},
-{
-"type": "psaume",
-"ref": "Ps 24 (25), 4-5ab, 8-9, 10.14",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Lc 1, 57-66",
-"titre": "Naissance de Jean Baptiste"
-}
-]
-}
-]
-},
 "2026-12-24": {
 "informations": {
 "date": "2026-12-24",
@@ -796,6 +755,47 @@
 "type": "evangile",
 "ref": "Lc 5, 12-16",
 "titre": "« À l’instant même, la lèpre le quitta »"
+}
+]
+}
+]
+},
+"2027-01-09": {
+"informations": {
+"date": "2027-01-09",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": "samedi",
+"jour_liturgique_nom": "Samedi après l'Épiphanie",
+"fete": "",
+"degre": "",
+"ligne1": "Samedi après l'Épiphanie",
+"ligne2": "",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "1 Jn 5, 14-21",
+"titre": "« Il nous écoute en toutes nos demandes »"
+},
+{
+"type": "psaume",
+"ref": "149, 1-2, 3-4, 5-6a.9b",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Jn 3, 22-30",
+"titre": "« L’ami de l’époux est tout joyeux d’entendre la voix de l’époux »"
 }
 ]
 }
