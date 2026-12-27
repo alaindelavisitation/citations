@@ -1,45 +1,4 @@
 {
-"2026-12-24": {
-"informations": {
-"date": "2026-12-24",
-"zone": "romain",
-"couleur": "violet",
-"annee": null,
-"temps_liturgique": null,
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "24 décembre",
-"fete": "de la férie",
-"degre": "Férie de l'Avent",
-"ligne1": "24 décembre",
-"ligne2": "de la férie",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du matin",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "2 S 7, 1-5.8b-12.14a.16",
-"titre": "La royauté de David subsistera pour toujours devant la face du Seigneur"
-},
-{
-"type": "psaume",
-"ref": "88 (89), 2-3, 4-5, 27.29",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Lc 1, 67-79",
-"titre": "Le soleil levant nous visitera"
-}
-]
-}
-]
-},
 "2026-12-25": {
 "informations": {
 "date": "2026-12-25",
@@ -796,6 +755,52 @@
 "type": "evangile",
 "ref": "Jn 3, 22-30",
 "titre": "« L’ami de l’époux est tout joyeux d’entendre la voix de l’époux »"
+}
+]
+}
+]
+},
+"2027-01-10": {
+"informations": {
+"date": "2027-01-10",
+"zone": "romain",
+"couleur": "blanc",
+"annee": "B",
+"temps_liturgique": "noel",
+"semaine": null,
+"jour": null,
+"jour_liturgique_nom": "Le Baptême du Seigneur",
+"fete": "Fête",
+"degre": "Fête du Seigneur",
+"ligne1": "Le Baptême du Seigneur",
+"ligne2": "Fête",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "Is 55, 1-11",
+"titre": "« Venez, voici de l’eau ! Écoutez, et vous vivrez »"
+},
+{
+"type": "cantique",
+"ref": "Is 12, 2, 4bcd, 5-6",
+"titre": null
+},
+{
+"type": "lecture_2",
+"ref": "1 Jn 5, 1-9",
+"titre": "« L’Esprit, l’eau et le sang »"
+},
+{
+"type": "evangile",
+"ref": "Mc 1, 7-11",
+"titre": "« Tu es mon Fils bien-aimé ; en toi, je trouve ma joie »"
 }
 ]
 }
