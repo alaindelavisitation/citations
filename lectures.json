@@ -1,130 +1,4 @@
 {
-"2026-12-25": {
-"informations": {
-"date": "2026-12-25",
-"zone": "romain",
-"couleur": "blanc",
-"annee": "B",
-"temps_liturgique": "noel",
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "Nativité du Seigneur",
-"fete": "Solennité du Seigneur",
-"degre": "Solennité du Seigneur",
-"ligne1": "Nativité du Seigneur",
-"ligne2": "Solennité du Seigneur",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe de la veille au soir",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Is 62, 1-5",
-"titre": "« Tu seras la joie de ton Dieu »"
-},
-{
-"type": "psaume",
-"ref": "88 (89), 4-5, 16-17, 27.29",
-"titre": null
-},
-{
-"type": "lecture_2",
-"ref": "Ac 13, 16-17.22-25",
-"titre": "Le témoignage de Paul au sujet du Christ, fils de David"
-},
-{
-"type": "evangile",
-"ref": "Mt 1, 1-25",
-"titre": "« Généalogie de Jésus, Christ, fils de David »"
-},
-{
-"type": "evangile",
-"ref": "Mt 1, 18-25",
-"titre": "« Généalogie de Jésus, Christ, fils de David »"
-}
-]
-},
-{
-"nom": "Messe de la nuit",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Is 9, 1-6",
-"titre": "« Un enfant nous est né »"
-},
-{
-"type": "psaume",
-"ref": "95 (96), 1-2a, 2b-3, 11-12a, 12b-13a, 13bc",
-"titre": null
-},
-{
-"type": "lecture_2",
-"ref": "Tt 2, 11-14",
-"titre": "« La grâce de Dieu s’est manifestée pour tous les hommes »"
-},
-{
-"type": "evangile",
-"ref": "Lc 2, 1-14",
-"titre": "« Aujourd’hui vous est né un Sauveur »"
-}
-]
-},
-{
-"nom": "Messe de l'aurore",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Is 62, 11-12",
-"titre": "« Voici ton Sauveur qui vient »"
-},
-{
-"type": "psaume",
-"ref": "96 (97), 1.6, 11-12",
-"titre": null
-},
-{
-"type": "lecture_2",
-"ref": "Tt 3, 4-7",
-"titre": "« Dieu nous a sauvés par sa miséricorde »"
-},
-{
-"type": "evangile",
-"ref": "Lc 2, 15-20",
-"titre": "« Les bergers découvrirent Marie et Joseph, avec le nouveau-né »"
-}
-]
-},
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Is 52, 7-10",
-"titre": "« Tous les lointains de la terre ont vu le salut de notre Dieu »"
-},
-{
-"type": "psaume",
-"ref": "97 (98), 1, 2-3ab, 3cd-4, 5-6",
-"titre": null
-},
-{
-"type": "lecture_2",
-"ref": "He 1, 1-6",
-"titre": "« Dieu nous a parlé par son Fils »"
-},
-{
-"type": "evangile",
-"ref": "Jn 1, 1-18",
-"titre": "« Le Verbe s’est fait chair, il a habité parmi nous »"
-}
-]
-}
-]
-},
 "2026-12-26": {
 "informations": {
 "date": "2026-12-26",
@@ -801,6 +675,47 @@
 "type": "evangile",
 "ref": "Mc 1, 7-11",
 "titre": "« Tu es mon Fils bien-aimé ; en toi, je trouve ma joie »"
+}
+]
+}
+]
+},
+"2027-01-11": {
+"informations": {
+"date": "2027-01-11",
+"zone": "romain",
+"couleur": "vert",
+"annee": "Impaire",
+"temps_liturgique": "ordinaire",
+"semaine": "1ère Semaine du Temps Ordinaire",
+"jour": "lundi",
+"jour_liturgique_nom": "de la férie",
+"fete": "de la férie",
+"degre": "",
+"ligne1": "lundi, 1ère Semaine du Temps Ordinaire",
+"ligne2": "de la férie",
+"ligne3": "(semaine I du Psautier)",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "He 1, 1-6",
+"titre": "« Dieu nous a parlé par son Fils »"
+},
+{
+"type": "psaume",
+"ref": "96 (97), 1-2, 6-7, 8bc- 9",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mc 1, 14-20",
+"titre": "« Convertissez- vous et croyez à l’Évangile »"
 }
 ]
 }
