@@ -311,6 +311,7 @@ dialog h2{font:500 28px/1.1 'EB Garamond',Georgia,serif;margin:0 0 4px}
   <div style="margin-top:18px"><button class="pri" id="l-go" type="submit" style="width:100%">Se connecter</button></div>
   <p class="err" id="l-err" role="alert"></p>
   <button class="linkbtn" type="button" id="l-forgot">Mot de passe oublié ?</button>
+  <p id="l-insc" style="margin:22px 0 0" hidden><a href="inscription.html" style="color:var(--acc)">Recevoir des citations par e-mail</a><br><span style="font-size:14px">Sans compte, ouvert à tous.</span></p>
  </form>
 </section>
 
@@ -1406,20 +1407,20 @@ $('f-ref').addEventListener('keydown',e=>{if(TOUCH&&e.key==='Enter'&&!e.shiftKey
 $('f-ref').addEventListener('beforeinput',e=>{if(TOUCH&&(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak')){e.preventDefault();nextField($('f-ref'))}});
 
 /* ---------- envois programmés de citations par e-mail ---------- */
-let ENVOIS=[],EDESTS=[],ECUR=null;
+let ENVOIS=[],EDESTS=[],ECUR=null,ENV_OUV=false;   // ENV_OUV : la base connaît la case « ouvert aux inscriptions »
 const JOURS=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'];
 const LITURGIE={non:'Non',dimanche:'Oui — lectures du dimanche suivant',jour:'Oui — lectures du jour de l’envoi'};
 function envSummary(e){const fr=e.freq==='mois'?`chaque mois le ${e.jour_mois}`:(e.jours||[]).length===7?'chaque jour':(e.jours||[]).map(j=>JOURS[j-1]).join(', ');
  const src=e.source==='liste'?'liste « '+(LISTES.find(l=>l.id===e.liste_id)?.nom||'?')+' »':e.source==='auteurs'?(e.auteurs||[]).join(', '):(e.cats||[]).map(p=>p.join(' › ')).join(' ; ')+((e.exclus||[]).length?' (sauf '+(e.exclus).map(p=>p[p.length-1]).join(', ')+')':'');
  return `${fr}, vers ${e.heure} h · ${e.nb} citation${e.nb>1?'s':''} ${e.ordre==='hasard'?'au hasard':'dans l’ordre'} · ${src||'aucune source'}${e.liturgie!=='non'?' · selon la liturgie':''}`}
-async function envLoad(){const [a,b]=await Promise.all([sb.from('envois').select('*').order('id'),sb.from('envoi_destinataires').select('*').order('id')]);
- if(a.error||b.error)throw (a.error||b.error);ENVOIS=a.data;EDESTS=b.data}
+async function envLoad(){const [a,b,o]=await Promise.all([sb.from('envois').select('*').order('id'),sb.from('envoi_destinataires').select('*').order('id'),sb.from('envois').select('ouvert').limit(1)]);
+ if(a.error||b.error)throw (a.error||b.error);ENVOIS=a.data;EDESTS=b.data;ENV_OUV=!o.error}
 async function openEnvois(){$('menu-list').hidden=true;$('env-err').textContent='';$('env-body').innerHTML='<p class="meta">Chargement…</p>';$('dlg-env').showModal();
  try{await envLoad();envList()}catch(e){$('env-body').innerHTML='';$('env-err').textContent=isNet(e)?'Pas de connexion internet.':e.message}}
 function envList(){$('env-title').textContent='Envois de citations par e-mail';
  $('env-body').innerHTML=`<p class="meta" style="font-size:13.5px;margin:6px 0 10px">Des citations envoyées automatiquement par e-mail, depuis l’adresse d’envoi du logiciel, à des personnes de votre choix. Chacun reçoit son propre message, jamais deux fois la même citation, avec un lien pour se désinscrire.</p>`+
   (ENVOIS.length?ENVOIS.map(e=>{const D=EDESTS.filter(d=>d.envoi_id===e.id),act=D.filter(d=>d.actif).length;
-   return `<div class="ev-row"><div><b>${esc(e.nom)}</b> ${e.actif?'':'<span class="why">en pause</span>'}<br><span class="meta">${esc(envSummary(e))}<br>${act} destinataire${act>1?'s':''}${D.length>act?` (+${D.length-act} désinscrit${D.length-act>1?'s':''})`:''}${e.dernier_envoi?' · dernier envoi le '+esc(new Date(e.dernier_envoi+'T12:00').toLocaleDateString('fr-FR')):''}</span></div><button type="button" data-ev="${e.id}">Modifier</button></div>`}).join(''):'<p class="meta">Aucun envoi pour l’instant.</p>')+
+   return `<div class="ev-row"><div><b>${esc(e.nom)}</b> ${e.actif?'':'<span class="why">en pause</span>'}${e.ouvert?' <span class="meta">· ouvert aux inscriptions</span>':''}<br><span class="meta">${esc(envSummary(e))}<br>${act} destinataire${act>1?'s':''}${D.length>act?` (+${D.length-act} désinscrit${D.length-act>1?'s':''})`:''}${e.dernier_envoi?' · dernier envoi le '+esc(new Date(e.dernier_envoi+'T12:00').toLocaleDateString('fr-FR')):''}</span></div><button type="button" data-ev="${e.id}">Modifier</button></div>`}).join(''):'<p class="meta">Aucun envoi pour l’instant.</p>')+
   `<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="pri" id="env-new">+ Nouvel envoi</button><button type="button" id="env-hist">Historique des envois</button></div>`}
 // Arbre des catégories à cocher : cocher une catégorie coche tout ce qu'elle contient ; on peut ensuite décocher des sous-catégories.
 // Enregistré sous forme de catégories incluses (cats) et de sous-catégories exclues (exclus) : la plus précise l'emporte.
@@ -1445,6 +1446,8 @@ function envForm(e){ECUR=e;const D=e.id?EDESTS.filter(d=>d.envoi_id===e.id):[];
  <fieldset><legend>Destinataires</legend>
   <textarea id="ev-dest" rows="4" placeholder="Une personne par ligne : adresse, ou Nom &lt;adresse&gt;&#10;Frère Jean &lt;jean@exemple.fr&gt;&#10;marie@exemple.fr">${esc(D.filter(d=>d.actif).map(d=>d.nom?`${d.nom} <${d.email}>`:d.email).join('\n'))}</textarea>
   ${D.some(d=>!d.actif)?`<div class="hint">Désinscrits (ne recevront plus rien) : ${esc(D.filter(d=>!d.actif).map(d=>d.email).join(', '))}</div>`:''}
+  ${ENV_OUV?`<label style="display:flex;gap:6px;align-items:center;margin:10px 0 0;font-weight:400"><input type="checkbox" id="ev-ouvert" ${e.ouvert?'checked':''}> Ouvert aux inscriptions</label>
+  <div class="hint">Toute personne ayant l’adresse <a href="inscription.html" target="_blank" rel="noopener">${esc(new URL('inscription.html',location.href).href)}</a> peut alors s’inscrire elle-même, après confirmation par e-mail. Le nom et le rythme de l’envoi sont visibles sur cette page.</div>`:''}
  </fieldset>
  <fieldset><legend>Quelles citations</legend>
   <div class="rad"><label><input type="radio" name="ev-src" value="cats" ${(e.source||'cats')==='cats'?'checked':''}> Catégories</label><label><input type="radio" name="ev-src" value="auteurs" ${e.source==='auteurs'?'checked':''}> Auteurs</label><label><input type="radio" name="ev-src" value="liste" ${e.source==='liste'?'checked':''}> Une de mes listes</label></div>
@@ -1492,7 +1495,7 @@ function parseDests(t){const out=[],bad=[];for(const line of String(t).split(/\n
   const m=l.match(/^(.*?)\s*<\s*([^<>\s]+@[^<>\s]+)\s*>$/)||l.match(/^()([^\s<>]+@[^\s<>]+\.[a-z]{2,})$/i);
   if(m)out.push({nom:m[1].replace(/^["']|["']$/g,'').trim(),email:m[2].toLowerCase()});else bad.push(l)}return {out,bad}}
 function envRead(){const q=s=>document.querySelector(s);
- return {nom:$('ev-nom').value.trim(),actif:$('ev-actif').checked,source:q('input[name=ev-src]:checked').value,
+ return {nom:$('ev-nom').value.trim(),actif:$('ev-actif').checked,...($('ev-ouvert')?{ouvert:$('ev-ouvert').checked}:{}),source:q('input[name=ev-src]:checked').value,
   cats:catRead($('ev-s-cats')).inc,exclus:catRead($('ev-s-cats')).exc,
   auteurs:[...$('ev-aut').querySelectorAll('input:checked')].map(i=>i.value),liste_id:+$('ev-liste').value||null,
   ordre:$('ev-ordre').value,liturgie:$('ev-lit').value,nb:+$('ev-nb').value,max_len:+$('ev-max').value,
@@ -1528,7 +1531,7 @@ function envPreview(e){const P=e.source==='liste'?(()=>{const m=ITEMS.get(e.list
  $('ev-preview').innerHTML=`<p class="meta" style="margin:14px 0 4px">${L.length} citation${L.length>1?'s':''} dans la source${e.liturgie!=='non'?' (plus, en tête, une citation liée aux lectures)':''}. Exemple d’e-mail :</p>
   <div class="prev"><div style="background:#f6f3ec;padding:6px"><div style="max-width:620px;margin:0 auto;padding:22px;background:#fffdf8"><div style="font:13px Arial,sans-serif;color:#666;margin-bottom:8px">Objet : <b>${esc(e.objet)}</b></div>
   ${e.intro?`<div style="font:16px/1.5 Georgia,serif;color:#333;white-space:pre-line">${esc(e.intro)}</div>`:''}${pick.map(cit).join('')||'<p>(aucune citation dans la source)</p>'}${e.signature?`<div style="font:16px/1.5 Georgia,serif;color:#333;margin-top:18px;white-space:pre-line">${esc(e.signature)}</div>`:''}
-  <div style="margin-top:28px;padding-top:10px;border-top:1px solid #e4dccb;font:12px/1.5 Arial,sans-serif;color:#888">Vous recevez ces citations parce qu’on vous a inscrit à « ${esc(e.nom)} ». Message automatique : merci de ne pas y répondre. <u>Ne plus recevoir ces envois</u>.</div></div></div></div>`;
+  <div style="margin-top:28px;padding-top:10px;border-top:1px solid #e4dccb;font:12px/1.5 Arial,sans-serif;color:#888">Vous recevez ces citations car votre adresse est inscrite à « ${esc(e.nom)} ». Message automatique : merci de ne pas y répondre. <u>Ne plus recevoir ces envois</u>.</div></div></div></div>`;
  $('ev-preview').scrollIntoView({behavior:'smooth',block:'start'})}
 async function envHist(){$('env-title').textContent='Historique des envois';$('env-body').innerHTML='<p class="meta">Chargement…</p>';
  const {data,error}=await sb.from('envois_log').select('*').order('le',{ascending:false}).limit(200);
@@ -1705,7 +1708,9 @@ addEventListener('resize',()=>{if(CBX.el)cbxPlace()});
 document.addEventListener('scroll',e=>{if(CBX.box&&!CBX.box.contains(e.target))cbxPlace()},true);
 
 /* ---------- connexion ---------- */
-function showLogin(msg){$('app').hidden=true;$('login').hidden=false;$('l-err').textContent=msg||'';started=false}
+// Lien vers l'inscription libre, seulement si au moins un envoi est « ouvert aux inscriptions »
+function inscLien(){sb.rpc('envois_ouverts').then(({data})=>{$('l-insc').hidden=!(data&&data.length)},()=>{})}
+function showLogin(msg){inscLien();$('app').hidden=true;$('login').hidden=false;$('l-err').textContent=msg||'';started=false}
 async function start(session,cache){
  if(started)return;started=true;
  QUEUE=(await kvGet('queue'))||[];
