@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><title>Recevoir des citations par e-mail</title>
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f6f3ec;font:17px/1.5 Georgia,serif;color:#1d1b16;padding:0 14px}main{max-width:520px;margin:10vh auto;padding:28px;background:#fffdf8;border:1px solid #e4dccb;border-radius:10px}h1{font-size:22px;margin-top:0}button{font:16px Arial,sans-serif;padding:10px 18px;border-radius:8px;border:1px solid #1d3a6b;background:#1d3a6b;color:#fff;cursor:pointer}button:disabled{opacity:.6}.m{color:#666;font-size:15px}.err{color:#a32020;font-size:15px}label.c{display:block;margin:16px 0 4px}input[type=text],input[type=email]{width:100%;font:16px Arial,sans-serif;padding:10px;border:1px solid #bdb39c;border-radius:8px;background:#fff;color:inherit}fieldset{border:0;padding:0;margin:18px 0}legend{padding:0;margin-bottom:4px}.o{display:flex;gap:10px;align-items:baseline;padding:6px 0}.o .m{display:block}</style>
+<script src="config.js"></script></head>
+<body><main id="m"><p class="m">Chargement…</p></main>
+<template id="t-form"><h1>Recevoir des citations par e-mail</h1>
+<form id="f"><fieldset><legend>Quel envoi souhaitez-vous recevoir ?</legend><div id="envois"></div></fieldset>
+<label class="c" for="nom">Votre nom (facultatif)</label><input id="nom" type="text" maxlength="80" autocomplete="name">
+<label class="c" for="email">Votre adresse e-mail</label><input id="email" type="email" maxlength="200" autocomplete="email" required>
+<p class="m">Vous recevrez d’abord un e-mail pour confirmer votre inscription. Votre adresse ne sert qu’à ces envois, et chaque message contient un lien pour vous désinscrire.</p>
+<button id="go">M’inscrire</button><p class="err" id="err" role="alert"></p></form></template>
+<script>
+const M=document.getElementById('m'),$=id=>document.getElementById(id);
+const C=window.CITATIONS_CONFIG||{},URL_=String(C.SUPABASE_URL).replace(/\/+$/,'').replace(/\/rest\/v1$/,'');
+const JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+async function rpc(fn,args){const r=await fetch(URL_+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:C.SUPABASE_ANON_KEY,Authorization:'Bearer '+C.SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok)throw new Error(j&&j.message||r.status);return j}
+function dire(titre,...textes){M.replaceChildren();const h=document.createElement('h1');h.textContent=titre;M.append(h);
+ for(const t of textes){const p=document.createElement('p');p.textContent=t;M.append(p)}}
+function rythme(e){const j=e.jours||[];
+ const q=e.freq==='mois'?'une fois par mois, le '+e.jour_mois:j.length===7?'chaque jour':'le '+j.map(n=>JOURS[n-1]).join(', le ');
+ return q+', vers '+e.heure+' h'+(e.nb>1?' ('+e.nb+' citations)':'')}
+const ERREURS={adresse_invalide:'Cette adresse e-mail ne semble pas correcte. Vérifiez-la.',
+ envoi_ferme:'Cet envoi n’accepte plus d’inscriptions.',
+ trop_de_demandes:'Trop de demandes ont été faites aujourd’hui. Réessayez demain.'};
+async function formulaire(){
+ let L;try{L=await rpc('envois_ouverts')}catch(e){dire('Page indisponible','Les inscriptions ne sont pas accessibles pour le moment. Réessayez plus tard.');return}
+ if(!L.length){dire('Inscriptions fermées','Aucun envoi n’accepte d’inscription pour le moment.');return}
+ M.replaceChildren($('t-form').content.cloneNode(true));
+ L.forEach((e,i)=>{const l=document.createElement('label');l.className='o';const r=document.createElement('input');r.type='radio';r.name='envoi';r.value=e.id;r.required=true;r.checked=L.length===1;
+  const s=document.createElement('span'),b=document.createElement('b'),m=document.createElement('span');b.textContent=e.nom;m.className='m';m.textContent=rythme(e);s.append(b,m);l.append(r,s);$('envois').append(l)});
+ $('f').addEventListener('submit',async ev=>{ev.preventDefault();$('go').disabled=true;$('err').textContent='';const email=$('email').value.trim();
+  try{await rpc('demander_inscription',{p_envoi:+document.querySelector('input[name=envoi]:checked').value,p_nom:$('nom').value,p_email:email});
+   dire('Encore une étape','Si '+email+' n’est pas déjà inscrite, un e-mail de confirmation y arrivera dans l’heure environ. Cliquez sur le lien qu’il contient pour valider votre inscription.','Pensez à regarder dans les courriers indésirables.')}
+  catch(e){$('go').disabled=false;$('err').textContent=ERREURS[e.message]||'La demande n’a pas abouti. Réessayez dans un instant.'}})}
+// Un bouton, et non une confirmation dès l'ouverture : certaines messageries ouvrent les liens toutes seules.
+function confirmation(j){dire('Confirmer votre inscription','Souhaitez-vous recevoir ces citations par e-mail ?');
+ const b=document.createElement('button'),p=document.createElement('p');b.textContent='Confirmer mon inscription';p.className='err';p.setAttribute('role','alert');M.append(b,p);
+ b.addEventListener('click',async()=>{b.disabled=true;p.textContent='';
+  try{const nom=await rpc('confirmer_inscription',{p_jeton:j});
+   if(nom)dire('C’est fait','Votre inscription à « '+nom+' » est confirmée. Vous recevrez le prochain envoi.');
+   else perime()}
+  catch(e){if(/uuid/.test(e.message)){perime();return}b.disabled=false;p.textContent='La confirmation n’a pas abouti. Réessayez dans un instant.'}})}
+function perime(){dire('Lien périmé','Ce lien n’est plus valable. Vous pouvez refaire une demande d’inscription.');const a=document.createElement('a');a.href='inscription.html';a.textContent='Refaire une demande';M.append(a)}
+const j=new URLSearchParams(location.search).get('j');
+if(j)confirmation(j);else formulaire();
+</script></body></html>

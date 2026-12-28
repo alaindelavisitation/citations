@@ -9,7 +9,8 @@ Pour chaque envoi actif dont c'est le jour et l'heure (heure de Paris) :
     (du jour ou du dimanche suivant, d'après l'AELF), cherchée dans tout le fichier ;
   - envoie un e-mail à chacun (jamais de copie groupée), avec un lien de désinscription ;
   - prévient l'éditeur quand une personne a reçu toutes les citations de la source.
-Traite aussi les demandes d'« essai » faites depuis le logiciel.
+Traite aussi les demandes d'« essai » faites depuis le logiciel, et envoie l'e-mail de confirmation
+aux personnes qui se sont inscrites elles-mêmes (inscription.html ; base : outils/inscription-libre.sql).
 
 Aucun contenu de citation ni aucune adresse n'est écrit dans le journal de GitHub.
 
@@ -19,7 +20,7 @@ Facultatifs :
   EXPEDITEUR_NOM     nom affiché comme expéditeur (variable GitHub ; par défaut « Citations du Carmel ») ;
   EDITEUR_ADRESSE    où envoyer les essais et les avis à l'éditeur (secret ; par défaut GMAIL_ADRESSE).
 """
-import calendar, datetime, html, json, os, random, re, smtplib, ssl, sys, unicodedata, urllib.request
+import calendar, datetime, html, json, os, random, re, smtplib, ssl, sys, unicodedata, urllib.error, urllib.request
 from email.message import EmailMessage
 from email.utils import formataddr
 from zoneinfo import ZoneInfo
@@ -316,7 +317,7 @@ def fabriquer(e, cits, jeton, essai=False):
 {('<div style="font:16px/1.5 Georgia,serif;color:#333;margin-top:18px">' + sign + '</div>') if sign else ''}
 <div style="margin-top:34px;padding-top:12px;border-top:1px solid #e4dccb;font:12px/1.5 Arial,sans-serif;color:#888">
 {'<b>Ceci est un essai : ce message n’est envoyé qu’à vous.</b><br>' if essai else ''}
-Vous recevez ces citations parce qu’on vous a inscrit à « {html.escape(e.get('nom') or '')} ».
+Vous recevez ces citations car votre adresse est inscrite à « {html.escape(e.get('nom') or '')} ».
 Message automatique : merci de ne pas y répondre.
 <a href="{lien}" style="color:#888">Ne plus recevoir ces envois</a>.</div></div></body></html>'''
     texte = ((e.get('intro') or '') + '\n\n' if e.get('intro') else '') + '\n\n'.join(txt) + \
@@ -331,10 +332,41 @@ def envoyer(smtp, exp, dest, objet, corps, texte, lien):
     msg = EmailMessage()
     msg['From'], msg['To'], msg['Subject'] = formataddr((NOM_EXP, exp)), dest, objet
     msg['Auto-Submitted'] = 'auto-generated'
-    msg['List-Unsubscribe'] = f'<{lien}>'
+    if lien:
+        msg['List-Unsubscribe'] = f'<{lien}>'
     msg.set_content(texte)
     msg.add_alternative(corps, subtype='html')
     smtp.send_message(msg)
+
+
+def refus_individuel(x):
+    """Vrai si l'erreur ne concerne que ce destinataire : on peut continuer avec les suivants."""
+    return isinstance(x, (smtplib.SMTPRecipientsRefused, smtplib.SMTPNotSupportedError, ValueError))
+
+
+# ---------- inscriptions libres ----------
+def inscriptions_en_attente(url, key, cle):
+    try:
+        return rpc(url, key, 'inscriptions_a_confirmer', {'p_cle': cle}) or []
+    except urllib.error.HTTPError as x:
+        if x.code != 404:   # 404 : outils/inscription-libre.sql n'a pas encore été passé dans Supabase
+            print('Inscriptions : lecture impossible, code', x.code)
+        return []
+
+
+def confirmer(smtp, exp, i):
+    lien = f"{SITE}inscription.html?j={i['jeton']}"
+    texte = (f"Bonjour,\n\nUne inscription à « {i['envoi']} » (citations par e-mail) a été demandée pour cette adresse.\n\n"
+             f"Pour la confirmer, ouvrez ce lien (valable 7 jours) :\n{lien}\n\n"
+             "Si vous n’avez rien demandé, ignorez ce message : vous ne recevrez rien d’autre.\n\n"
+             "Message automatique : merci de ne pas y répondre.")
+    corps = f'''<!doctype html><html lang="fr"><body style="margin:0;background:#f6f3ec">
+<div style="max-width:620px;margin:0 auto;padding:28px 22px;background:#fffdf8;font:16px/1.5 Georgia,serif;color:#1d1b16">
+<p>Bonjour,</p><p>Une inscription à « {html.escape(i['envoi'])} » (citations par e-mail) a été demandée pour cette adresse.</p>
+<p><a href="{lien}" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#1d3a6b;color:#fff;text-decoration:none">Confirmer mon inscription</a></p>
+<p>Ce lien est valable 7 jours. Si vous n’avez rien demandé, ignorez ce message : vous ne recevrez rien d’autre.</p>
+<p style="font:12px/1.5 Arial,sans-serif;color:#888">Message automatique : merci de ne pas y répondre.</p></div></body></html>'''
+    envoyer(smtp, exp, i['email'], 'Confirmez votre inscription', corps, texte, None)
 
 
 # ---------- programme principal ----------
@@ -367,7 +399,8 @@ def main():
     envois = D['envois']
     a_faire = [e for e in envois if due(e, now)]
     essais = [e for e in envois if e.get('essai')]
-    if not a_faire and not essais:
+    attente = inscriptions_en_attente(url, key, cle)
+    if not a_faire and not essais and not attente:
         print('Rien à envoyer à', now.strftime('%H:%M'))
         return
     cites = D['citations']
@@ -397,46 +430,81 @@ def main():
             lect_cache[d] = lectures_du(d)
         return lect_cache[d]
 
-    log, maj, prevenus, n_env = [], [], [], 0
+    log, maj, prevenus, confirmes, refuses, n_env = [], [], [], [], [], 0
+    panne = None      # erreur générale (connexion coupée, quota Gmail atteint…) : on s'arrête, mais on note ce qui est parti
     ctx = ssl.create_default_context()
-    with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=ctx) as smtp:
-        smtp.login(exp, mdp)
-        for e in essais:
-            cits, _ = choisir(e, '', cites, items, cat_rang, {}, lectures_pour(e))
-            if cits:
-                corps, texte, lien = fabriquer(e, cits, None, essai=True)
-                envoyer(smtp, exp, edit, '[Essai] ' + (e.get('objet') or ''), corps, texte, lien)
-            else:
-                envoyer(smtp, exp, edit, '[Essai] ' + (e.get('objet') or ''), '<p>La source de cet envoi ne contient aucune citation.</p>',
-                        'La source de cet envoi ne contient aucune citation.', SITE)
-            maj.append({'id': e['id'], 'essai_fait': True})
-        for e in a_faire:
-            lect = lectures_pour(e)
-            for d in [d for d in dests if d['envoi_id'] == e['id'] and d.get('actif')]:
-                cits, restant = choisir(e, d['email'], cites, items, cat_rang, envoyees, lect)
-                if not cits:
-                    if not d.get('fin_stock_prevenu'):
-                        qui = (d.get('nom') or '') + f" <{d['email']}>"
-                        msg = (f"Bonjour,\n\nL’envoi « {e.get('nom')} » n’a plus de citation à proposer à {qui} : "
-                               "cette personne a déjà reçu toutes les citations de la source choisie.\n\n"
-                               "Ajoutez des citations à la source, élargissez-la (autres catégories, autres auteurs, "
-                               f"autre liste), ou retirez cette personne de l’envoi.\n\n{SITE}")
-                        envoyer(smtp, exp, edit, f"Envoi « {e.get('nom')} » : plus de citation pour {d.get('nom') or d['email']}",
-                                '<p>' + html.escape(msg).replace('\n', '<br>') + '</p>', msg, SITE)
-                        prevenus.append({'id': d['id'], 'prevenu': True})
-                    continue
-                if d.get('fin_stock_prevenu'):
-                    prevenus.append({'id': d['id'], 'prevenu': False})
-                corps, texte, lien = fabriquer(e, cits, d['jeton'])
-                dest = f"{d['nom']} <{d['email']}>" if d.get('nom') else d['email']
-                envoyer(smtp, exp, dest, e.get('objet') or 'Une pensée', corps, texte, lien)
-                n_env += 1
-                for c in cits:
-                    log.append({'envoi_id': e['id'], 'email': d['email'].lower(), 'citation_id': c['id']})
-                    envoyees.setdefault(d['email'].lower(), {})[c['id']] = now.isoformat()
-            maj.append({'id': e['id'], 'dernier_envoi': now.date().isoformat()})
-    rpc(url, key, 'envois_noter', {'p_cle': cle, 'p_log': log, 'p_envois': maj, 'p_prevenus': prevenus})
-    print(f'{len(a_faire)} envoi(s) traité(s), {n_env} e-mail(s) envoyé(s), {len(essais)} essai(s).')
+    try:
+        with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=ctx) as smtp:
+            smtp.login(exp, mdp)
+            for e in essais:
+                cits, _ = choisir(e, '', cites, items, cat_rang, {}, lectures_pour(e))
+                if cits:
+                    corps, texte, lien = fabriquer(e, cits, None, essai=True)
+                    envoyer(smtp, exp, edit, '[Essai] ' + (e.get('objet') or ''), corps, texte, lien)
+                else:
+                    envoyer(smtp, exp, edit, '[Essai] ' + (e.get('objet') or ''), '<p>La source de cet envoi ne contient aucune citation.</p>',
+                            'La source de cet envoi ne contient aucune citation.', SITE)
+                maj.append({'id': e['id'], 'essai_fait': True})
+            for e in a_faire:
+                lect = lectures_pour(e)
+                partis = 0
+                try:
+                    for d in [d for d in dests if d['envoi_id'] == e['id'] and d.get('actif')]:
+                        cits, restant = choisir(e, d['email'], cites, items, cat_rang, envoyees, lect)
+                        if not cits:
+                            if not d.get('fin_stock_prevenu'):
+                                qui = (d.get('nom') or '') + f" <{d['email']}>"
+                                msg = (f"Bonjour,\n\nL’envoi « {e.get('nom')} » n’a plus de citation à proposer à {qui} : "
+                                       "cette personne a déjà reçu toutes les citations de la source choisie.\n\n"
+                                       "Ajoutez des citations à la source, élargissez-la (autres catégories, autres auteurs, "
+                                       f"autre liste), ou retirez cette personne de l’envoi.\n\n{SITE}")
+                                envoyer(smtp, exp, edit, f"Envoi « {e.get('nom')} » : plus de citation pour {d.get('nom') or d['email']}",
+                                        '<p>' + html.escape(msg).replace('\n', '<br>') + '</p>', msg, SITE)
+                                prevenus.append({'id': d['id'], 'prevenu': True})
+                            continue
+                        corps, texte, lien = fabriquer(e, cits, d['jeton'])
+                        try:
+                            envoyer(smtp, exp, formataddr((d.get('nom') or '', d['email'])), e.get('objet') or 'Une pensée', corps, texte, lien)
+                        except Exception as x:
+                            if not refus_individuel(x):
+                                raise
+                            refuses.append(f"{d['email']} (« {e.get('nom')} »)")
+                            continue
+                        partis += 1
+                        if d.get('fin_stock_prevenu'):
+                            prevenus.append({'id': d['id'], 'prevenu': False})
+                        for c in cits:
+                            log.append({'envoi_id': e['id'], 'email': d['email'].lower(), 'citation_id': c['id']})
+                            envoyees.setdefault(d['email'].lower(), {})[c['id']] = now.isoformat()
+                except Exception:
+                    # Si une partie des messages est partie, l'envoi compte comme fait : personne ne le recevra deux fois.
+                    if partis:
+                        maj.append({'id': e['id'], 'dernier_envoi': now.date().isoformat()})
+                    raise
+                finally:
+                    n_env += partis
+                maj.append({'id': e['id'], 'dernier_envoi': now.date().isoformat()})
+            for i in attente:
+                try:
+                    confirmer(smtp, exp, i)
+                except Exception as x:
+                    if not refus_individuel(x):
+                        raise
+                confirmes.append(i['id'])     # une adresse refusée n'est pas réessayée
+            if refuses:
+                msg = ('Bonjour,\n\nGmail a refusé ces adresses, qui n’ont donc rien reçu :\n' + '\n'.join(refuses) +
+                       f'\n\nCorrigez-les ou retirez-les dans « Envois de citations par e-mail ».\n\n{SITE}')
+                envoyer(smtp, exp, edit, 'Envois de citations : adresse refusée', '<p>' + html.escape(msg).replace('\n', '<br>') + '</p>', msg, None)
+    except Exception as x:
+        panne = x
+    if log or maj or prevenus:
+        rpc(url, key, 'envois_noter', {'p_cle': cle, 'p_log': log, 'p_envois': maj, 'p_prevenus': prevenus})
+    if confirmes:
+        rpc(url, key, 'inscriptions_noter', {'p_cle': cle, 'p_ids': confirmes})
+    print(f'{len(a_faire)} envoi(s) à traiter, {n_env} e-mail(s) envoyé(s), {len(refuses)} adresse(s) refusée(s), '
+          f'{len(essais)} essai(s), {len(confirmes)} confirmation(s) d’inscription.')
+    if panne:       # le type seulement : le message d'erreur peut contenir une adresse
+        sys.exit(f'Interrompu : {type(panne).__name__} {getattr(panne, "smtp_code", "")}')
 
 
 if __name__ == '__main__':
