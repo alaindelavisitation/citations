@@ -98,20 +98,30 @@ BOOKS.forEach(([ab,name,alts],i)=>{
  const k=bkey(ab);BOOK_KEY.set(k,i);
  for(const a of alts.split(' '))if(!BOOK_KEY.has(a))BOOK_KEY.set(a,i);
 });
+// Les quatre livres des Rois de la Septante : 1 R LXX = 1 S, 2 R LXX = 2 S, 3 R = 1 R, 4 R = 2 R.
+// 3 R et 4 R n'existent que dans la LXX ; 1 R et 2 R n'y renvoient que si « LXX » suit la référence
+// (« 1 R 17,45 LXX », « 1 R 17,45 (LXX) », « 1 R 17,45 selon la LXX »). Seul le livre est converti, pas le chapitre ni le verset.
+const LXX_APRES=/^(?:(?:[a-d]|ss?)(?![A-Za-z]))?(?:[\s,.:;()\[\]–-]|\d+(?:[a-d]|ss?)?(?![\dA-Za-z]))*(?:selon\s+)?(?:la\s+|les\s+)?(?:LXX|lxx)(?![A-Za-zÀ-ÿ])/;
+function bookOf(k,suite){   // clé normalisée + ce qui suit dans le texte -> n° du livre
+ const m=/^([1-4])(?:r|ro|rois)$/.exec(k);
+ if(m&&(m[1]>2||LXX_APRES.test(suite)))return BOOK_KEY.get(['1s','2s','1r','2r'][m[1]-1]);
+ return BOOK_KEY.get(k);
+}
 // Une fiche est « biblique » si « Qui ? » commence par un livre suivi d'un chapitre (Gn 34,5),
 // ou si elle est rangée dans une rubrique AT / NT (« Rm », « Psaumes »).
 // Ainsi « Jean Cassien » ou « Jean-Paul II » ne sont pas pris pour l'Évangile de Jean.
 const BIB_RUB=new Set(['at','nt','ancien testament','nouveau testament','bible','ecriture']);
-const TOKEN=/(?:^|[\s;(\/])((?:[1-3]\s?|i{1,3}\s))?([a-zà-ÿ]+)\.?(?=$|[\s\d,.;)])\s*(\d+)?(?:\s*[,.:]\s*(\d+))?/gi;
+const TOKEN=/(?:^|[\s;(\/])((?:[1-3]\s?|4\s?(?=[Rr](?:ois|o)?(?![A-Za-zÀ-ÿ]))|i{1,3}\s|iv\s(?=r(?:ois|o)?(?![a-zà-ÿ]))))?([a-zà-ÿ]+)\.?(?=$|[\s\d,.;)])\s*(\d+)?(?:\s*[,.:]\s*(\d+))?/gi;
 function parseBible(qui,rub){
  const s=String(qui||'').trim();if(!s)return null;
  const inBible=BIB_RUB.has(norm(rub||''));
  TOKEN.lastIndex=0;let m,first=null;
  while((m=TOKEN.exec(s))){
-  let pre=(m[1]||'').replace(/\s/g,'').toLowerCase();pre=pre==='iii'?'3':pre==='ii'?'2':pre==='i'?'1':pre;
+  let pre=(m[1]||'').replace(/\s/g,'').toLowerCase();pre=pre==='iv'?'4':pre==='iii'?'3':pre==='ii'?'2':pre==='i'?'1':pre;
   const k=pre+norm(m[2]);
-  if(!BOOK_KEY.has(k)){if(!first)return null;continue}   // le 1er mot doit être un livre
-  const idx=BOOK_KEY.get(k),chap=m[3]?+m[3]:0,vers=m[4]?+m[4]:0;
+  const idx=bookOf(k,s.slice(m.index+m[0].length));
+  if(idx==null){if(!first)return null;continue}   // le 1er mot doit être un livre
+  const chap=m[3]?+m[3]:0,vers=m[4]?+m[4]:0;
   if(!first){
    if(m.index>0&&s.slice(0,m.index).trim())return null;
    if(!chap&&!inBible)return null;

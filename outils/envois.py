@@ -66,15 +66,26 @@ for i, (ab, name, alts) in enumerate(re.findall(r"\['([^']+)','([^']+)','([^']*)
         BOOK_KEY.setdefault(a, i)
 PS = BOOK_KEY.get('ps')
 
+# Rois de la Septante : 1 R LXX = 1 S, 2 R LXX = 2 S, 3 R = 1 R, 4 R = 2 R (voir bookOf dans index.html)
+LXX_APRES = re.compile(r'(?:(?:[a-d]|ss?)(?![A-Za-z]))?(?:[\s,.:;()\[\]–-]|\d+(?:[a-d]|ss?)?(?![\dA-Za-z]))*(?:selon\s+)?(?:la\s+|les\s+)?(?:LXX|lxx)(?![A-Za-zÀ-ÿ])')
+
+
+def book_of(k, suite):
+    m = re.match(r'^([1-4])(?:r|ro|rois)$', k)
+    if m and (int(m.group(1)) > 2 or LXX_APRES.match(suite)):
+        k = ('1s', '2s', '1r', '2r')[int(m.group(1)) - 1]
+    return BOOK_KEY.get(k)
+
 
 def parse_ref(ref):
-    m = re.match(r'^((?:[1-3]\s?)?[A-Za-zÀ-ÿ]+)\.?\s*(.*)$', str(ref or '').strip())
+    m = re.match(r'^((?:[1-3]\s?|4\s?(?=[Rr](?:ois|o)?(?![A-Za-zÀ-ÿ])))?[A-Za-zÀ-ÿ]+)\.?\s*(.*)$', str(ref or '').strip())
     if not m:
         return None
-    idx = BOOK_KEY.get(bkey(m.group(1)))
+    idx = book_of(bkey(m.group(1)), m.group(2))
     if idx is None:
         return None
-    rest = re.sub(r'\s+', ' ', re.sub(r'[a-d](?=[\s.,;\-–]|$)', '', m.group(2)))
+    suite = re.sub(r'(?i)\s*\(?\s*(?:selon\s+)?(?:la\s+|les\s+)?LXX(?![A-Za-zÀ-ÿ])\s*\)?', '', m.group(2))
+    rest = re.sub(r'\s+', ' ', re.sub(r'[a-d](?=[\s.,;\-–]|$)', '', suite))
     spans = []
     for seg in rest.split(';'):
         seg = seg.strip()
@@ -131,7 +142,7 @@ def episode(p):
     return [(max(a // 1000 * 1000 + 1, a - 5), b + 5) for a, b in p[1]]
 
 
-REFRX = re.compile(r'(?:^|[\s(\[;/])((?:[1-3]\s?)?[A-ZÉ][a-zé]{0,11})\.?\s?(\d{1,3})\s?[,.:]\s?(\d{1,3})(?:\s?[-–]\s?(\d{1,3}))?')
+REFRX = re.compile(r'(?:^|[\s(\[;/])((?:[1-3]\s?|4\s?(?=[Rr](?:ois|o)?(?![A-Za-zÀ-ÿ])))?[A-ZÉ][a-zé]{0,11})\.?\s?(\d{1,3})\s?[,.:]\s?(\d{1,3})(?:\s?[-–]\s?(\d{1,3}))?')
 
 
 def plain(h):
@@ -142,8 +153,8 @@ def plain(h):
 def refs_of(c):
     out = []
     qui = str(c.get('qui') or '')
-    if norm(c.get('rubrique')) in ('ecriture sainte', 'at', 'nt', 'bible') or re.match(r'^\s*(?:[1-3]\s?)?[A-Za-zÀ-ÿ]+\.?\s*\d', qui):
-        m0 = re.search(r'(?:(?<=\s)|^)(?:[1-3]\s?)?[A-Za-zÀ-ÿ]+\.?\s*\d', qui)
+    if norm(c.get('rubrique')) in ('ecriture sainte', 'at', 'nt', 'bible') or re.match(r'^\s*(?:[1-3]\s?|4\s?(?=[Rr](?:ois|o)?(?![A-Za-zÀ-ÿ])))?[A-Za-zÀ-ÿ]+\.?\s*\d', qui):
+        m0 = re.search(r'(?:(?<=\s)|^)(?:[1-3]\s?|4\s?(?=[Rr](?:ois|o)?(?![A-Za-zÀ-ÿ])))?[A-Za-zÀ-ÿ]+\.?\s*\d', qui)
         p = parse_ref(qui[m0.start():]) if m0 else None
         if p:
             out.append((p[0], p[1], True))
@@ -151,8 +162,9 @@ def refs_of(c):
         p = parse_ref(r) if r.strip() else None
         if p:
             out.append((p[0], p[1], True))
-    for m in REFRX.finditer(plain(c.get('texte')) + ' ' + plain(c.get('reference'))):
-        idx = BOOK_KEY.get(bkey(m.group(1)))
+    txt = plain(c.get('texte')) + ' ' + plain(c.get('reference'))
+    for m in REFRX.finditer(txt):
+        idx = book_of(bkey(m.group(1)), txt[m.end():])
         if idx is None:
             continue
         ch, v1 = int(m.group(2)), int(m.group(3))
