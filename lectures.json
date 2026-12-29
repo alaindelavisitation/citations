@@ -1,45 +1,4 @@
 {
-"2026-12-26": {
-"informations": {
-"date": "2026-12-26",
-"zone": "romain",
-"couleur": "rouge",
-"annee": null,
-"temps_liturgique": null,
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "Saint Etienne, premier martyr",
-"fete": "Fête",
-"degre": "Fête",
-"ligne1": "Saint Etienne, premier martyr",
-"ligne2": "Fête",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Ac 6, 8-10; 7, 54-60",
-"titre": "« Voici que je contemple les cieux ouverts »"
-},
-{
-"type": "psaume",
-"ref": "Ps 30, 3bc.4b, 6.8a.9b, 17.20cd",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Mt 10, 17-22",
-"titre": "« Ce n'est pas vous qui parlerez, c'est l'Esprit de votre Père »"
-}
-]
-}
-]
-},
 "2026-12-27": {
 "informations": {
 "date": "2026-12-27",
@@ -716,6 +675,47 @@
 "type": "evangile",
 "ref": "Mc 1, 14-20",
 "titre": "« Convertissez- vous et croyez à l’Évangile »"
+}
+]
+}
+]
+},
+"2027-01-12": {
+"informations": {
+"date": "2027-01-12",
+"zone": "romain",
+"couleur": "vert",
+"annee": "Impaire",
+"temps_liturgique": "ordinaire",
+"semaine": "1ère Semaine du Temps Ordinaire",
+"jour": "mardi",
+"jour_liturgique_nom": "de la férie",
+"fete": "de la férie",
+"degre": "",
+"ligne1": "mardi, 1ère Semaine du Temps Ordinaire",
+"ligne2": "de la férie",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "He 2, 5-12",
+"titre": "« Il convenait que Dieu mène à sa perfection, par des souffrances, celui qui est à l'origine du salut »"
+},
+{
+"type": "psaume",
+"ref": "8, 2abc.5, 6-7, 8-9",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mc 1, 21-28",
+"titre": "« Il enseignait en homme qui a autorité »"
 }
 ]
 }
