@@ -1,55 +1,4 @@
 {
-"2026-12-27": {
-"informations": {
-"date": "2026-12-27",
-"zone": "romain",
-"couleur": "blanc",
-"annee": "B",
-"temps_liturgique": "noel",
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "La Sainte Famille de Jésus, Marie et Joseph",
-"fete": "Fête",
-"degre": "Fête du Seigneur",
-"ligne1": "La Sainte Famille de Jésus, Marie et Joseph",
-"ligne2": "Fête",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "Gn 15, 1-6 ; 21, 1-3",
-"titre": "« Ton héritier sera quelqu’un de ton sang »"
-},
-{
-"type": "psaume",
-"ref": "104 (105), 1-2, 3-4, 5-6, 8-9",
-"titre": null
-},
-{
-"type": "lecture_2",
-"ref": "He 11, 8.11-12.17-19",
-"titre": "La foi d’Abraham, de Sara et d’Isaac"
-},
-{
-"type": "evangile",
-"ref": "Lc 2, 22-40",
-"titre": "« L’enfant grandissait et se fortifiait, rempli de sagesse »"
-},
-{
-"type": "evangile",
-"ref": "Lc 2, 22.39-40",
-"titre": "« L’enfant grandissait et se fortifiait, rempli de sagesse »"
-}
-]
-}
-]
-},
 "2026-12-28": {
 "informations": {
 "date": "2026-12-28",
@@ -716,6 +665,47 @@
 "type": "evangile",
 "ref": "Mc 1, 21-28",
 "titre": "« Il enseignait en homme qui a autorité »"
+}
+]
+}
+]
+},
+"2027-01-13": {
+"informations": {
+"date": "2027-01-13",
+"zone": "romain",
+"couleur": "vert",
+"annee": "Impaire",
+"temps_liturgique": "ordinaire",
+"semaine": "1ère Semaine du Temps Ordinaire",
+"jour": "mercredi",
+"jour_liturgique_nom": "de la férie",
+"fete": "S. Hilaire, évêque et docteur de l'Eglise",
+"degre": "",
+"ligne1": "mercredi, 1ère Semaine du Temps Ordinaire",
+"ligne2": "S. Hilaire, évêque et docteur de l'Eglise",
+"ligne3": "Mémoire facultative",
+"couleur2": "blanc",
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "He 2, 14-18",
+"titre": "« Il lui fallait se rendre en tout semblable à ses frères, pour devenir un grand prêtre miséricordieux »"
+},
+{
+"type": "psaume",
+"ref": "104 (105), 1-2, 3-4, 6-7, 8-9",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mc 1, 29-39",
+"titre": "« Il guérit beaucoup de gens atteints de toutes sortes de maladies »"
 }
 ]
 }
