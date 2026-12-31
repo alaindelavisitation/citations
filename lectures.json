@@ -1,45 +1,4 @@
 {
-"2026-12-28": {
-"informations": {
-"date": "2026-12-28",
-"zone": "romain",
-"couleur": "rouge",
-"annee": null,
-"temps_liturgique": null,
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "Les Saints Innocents, martyrs",
-"fete": "Fête",
-"degre": "Fête",
-"ligne1": "Les Saints Innocents, martyrs",
-"ligne2": "Fête",
-"ligne3": "(semaine I dans le Psautier)",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "1 Jn 1, 5 – 2, 2",
-"titre": "« Le sang de Jésus nous purifie de tout péché »"
-},
-{
-"type": "psaume",
-"ref": "Ps 123 (124), 2-3, 4-5, 6a.7cd-8",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Mt 2, 13-18",
-"titre": "« Hérode envoya tuer tous les enfants de Bethléem »"
-}
-]
-}
-]
-},
 "2026-12-29": {
 "informations": {
 "date": "2026-12-29",
@@ -706,6 +665,47 @@
 "type": "evangile",
 "ref": "Mc 1, 29-39",
 "titre": "« Il guérit beaucoup de gens atteints de toutes sortes de maladies »"
+}
+]
+}
+]
+},
+"2027-01-14": {
+"informations": {
+"date": "2027-01-14",
+"zone": "romain",
+"couleur": "vert",
+"annee": "Impaire",
+"temps_liturgique": "ordinaire",
+"semaine": "1ère Semaine du Temps Ordinaire",
+"jour": "jeudi",
+"jour_liturgique_nom": "de la férie",
+"fete": "de la férie",
+"degre": "",
+"ligne1": "jeudi, 1ère Semaine du Temps Ordinaire",
+"ligne2": "de la férie",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "He 3, 7-14",
+"titre": "« Encouragez-vous les uns les autres, aussi longtemps que retentit l’“aujourd’hui” »"
+},
+{
+"type": "psaume",
+"ref": "94 (95), 6-7abc, 7d-9, 10-11",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mc 1, 40-45",
+"titre": "« La lèpre le quitta et il fut purifié »"
 }
 ]
 }
