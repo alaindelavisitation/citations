@@ -1,45 +1,4 @@
 {
-"2026-12-29": {
-"informations": {
-"date": "2026-12-29",
-"zone": "romain",
-"couleur": "blanc",
-"annee": "B",
-"temps_liturgique": "noel",
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "5ème jour dans l'octave de Noël",
-"fete": "S. Thomas Becket, évêque, martyr",
-"degre": "",
-"ligne1": "5ème jour dans l'octave de Noël",
-"ligne2": "S. Thomas Becket, évêque, martyr",
-"ligne3": "Mémoire facultative",
-"couleur2": "rouge",
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "1 Jn 2, 3-11",
-"titre": "« Celui qui aime son frère demeure dans la lumière »"
-},
-{
-"type": "psaume",
-"ref": "95 (96), 1-2a, 2b-3, 5b-6",
-"titre": null
-},
-{
-"type": "evangile",
-"ref": "Lc 2, 22-35",
-"titre": "« Lumière qui se révèle aux nations »"
-}
-]
-}
-]
-},
 "2026-12-30": {
 "informations": {
 "date": "2026-12-30",
@@ -706,6 +665,47 @@
 "type": "evangile",
 "ref": "Mc 1, 40-45",
 "titre": "« La lèpre le quitta et il fut purifié »"
+}
+]
+}
+]
+},
+"2027-01-15": {
+"informations": {
+"date": "2027-01-15",
+"zone": "france",
+"couleur": "vert",
+"annee": "Impaire",
+"temps_liturgique": "ordinaire",
+"semaine": "1ère Semaine du Temps Ordinaire",
+"jour": "vendredi",
+"jour_liturgique_nom": "de la férie",
+"fete": "S. Remi, évêque",
+"degre": "",
+"ligne1": "vendredi 1ère Semaine du Temps Ordinaire",
+"ligne2": "S. Remi, évêque",
+"ligne3": "Mémoire facultative",
+"couleur2": "blanc",
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "He 4, 1-5.11",
+"titre": "« Empressons-nous d’entrer dans ce repos-là »"
+},
+{
+"type": "psaume",
+"ref": "77 (78), 3.4cd, 6ab.7bc, 8",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mc 2, 1-12",
+"titre": "« Le Fils de l’homme a autorité pour pardonner les péchés sur la terre »"
 }
 ]
 }
