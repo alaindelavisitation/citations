@@ -1,45 +1,4 @@
 {
-"2026-12-30": {
-"informations": {
-"date": "2026-12-30",
-"zone": "romain",
-"couleur": "blanc",
-"annee": "B",
-"temps_liturgique": "noel",
-"semaine": null,
-"jour": null,
-"jour_liturgique_nom": "6ème jour dans l'octave de Noël",
-"fete": "",
-"degre": "",
-"ligne1": "6ème jour dans l'octave de Noël",
-"ligne2": "",
-"ligne3": "",
-"couleur2": null,
-"couleur3": null
-},
-"messes": [
-{
-"nom": "Messe du jour",
-"lectures": [
-{
-"type": "lecture_1",
-"ref": "1 Jn 2, 12-17",
-"titre": "« Celui qui fait la volonté de Dieu demeure pour toujours »"
-},
-{
-"type": "psaume",
-"ref": "Ps 95 (96), 7-8a, 8b-9, 10",
-"titre": ""
-},
-{
-"type": "evangile",
-"ref": "Lc 2, 36-40",
-"titre": "« Elle parlait de l’enfant à tous ceux qui attendaient la délivrance de Jérusalem »"
-}
-]
-}
-]
-},
 "2026-12-31": {
 "informations": {
 "date": "2026-12-31",
@@ -706,6 +665,47 @@
 "type": "evangile",
 "ref": "Mc 2, 1-12",
 "titre": "« Le Fils de l’homme a autorité pour pardonner les péchés sur la terre »"
+}
+]
+}
+]
+},
+"2027-01-16": {
+"informations": {
+"date": "2027-01-16",
+"zone": "romain",
+"couleur": "vert",
+"annee": "Impaire",
+"temps_liturgique": "ordinaire",
+"semaine": "1ère Semaine du Temps Ordinaire",
+"jour": "samedi",
+"jour_liturgique_nom": "de la férie",
+"fete": "de la férie",
+"degre": "",
+"ligne1": "samedi, 1ère Semaine du Temps Ordinaire",
+"ligne2": "de la férie",
+"ligne3": "",
+"couleur2": null,
+"couleur3": null
+},
+"messes": [
+{
+"nom": "Messe du jour",
+"lectures": [
+{
+"type": "lecture_1",
+"ref": "He 4, 12-16",
+"titre": "Avançons-nous avec assurance vers le Trône de la grâce"
+},
+{
+"type": "psaume",
+"ref": "18B (19), 8, 9, 10, 15",
+"titre": null
+},
+{
+"type": "evangile",
+"ref": "Mc 2, 13-17",
+"titre": "Je ne suis pas venu appeler des justes, mais des pécheurs"
 }
 ]
 }
